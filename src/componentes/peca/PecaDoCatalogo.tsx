@@ -2,21 +2,29 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useNoNavegador, useProduto } from "@/estado/loja";
 import { FichaPeca } from "./FichaPeca";
 
 /** O artigo com o que estiver gravado: o publicado ou, neste navegador, o que se mudou no painel. */
 export function PecaDoCatalogo({ id }: { id: string }) {
+  // A cor vem no endereço, que só se conhece no navegador. Até lá mostra-se a página inteira na primeira cor.
+  return <Suspense fallback={<Peca id={id} cor={null} />}><PecaComEndereco id={id} /></Suspense>;
+}
+const PecaComEndereco = ({ id }: { id: string }) => <Peca id={id} cor={useSearchParams().get("cor")} />;
+
+function Peca({ id, cor }: { id: string; cor: string | null }) {
   const produto = useProduto(id);
-  return produto?.visivel ? <FichaPeca key={id} produto={produto} /> : <SemArtigo />;
+  return produto?.visivel ? <FichaPeca key={id} produto={produto} corPedida={cor} /> : <SemArtigo />;
 }
 
 /** Os artigos criados no painel ainda não foram publicados: só existem no navegador onde se criaram. */
 export function PecaRascunho() {
-  const id = useSearchParams().get("id") ?? "";
+  const params = useSearchParams();
+  const id = params.get("id") ?? "";
   const produto = useProduto(id);
   if (!useNoNavegador()) return <div className="h-[calc(70*var(--svh))]" />;
-  return produto?.visivel ? <FichaPeca key={id} produto={produto} /> : <SemArtigo />;
+  return produto?.visivel ? <FichaPeca key={id} produto={produto} corPedida={params.get("cor")} /> : <SemArtigo />;
 }
 
 function SemArtigo() {

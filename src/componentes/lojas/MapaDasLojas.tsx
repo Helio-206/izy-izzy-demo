@@ -13,7 +13,7 @@ const y = (lat: number) => ((NORTE - lat) / (NORTE - SUL)) * ALTURA;
 const COSTA: [number, number][] = [[-8.775, 13.262], [-8.798, 13.236], [-8.812, 13.219], [-8.835, 13.207], [-8.862, 13.193], [-8.89, 13.176], [-8.912, 13.158], [-8.934, 13.139], [-8.962, 13.122], [-8.995, 13.112], [-9.05, 13.1]];
 const costa = COSTA.map(([lat, lng]) => `${x(lng).toFixed(1)} ${y(lat).toFixed(1)}`);
 /** De que lado do ponto cabe o nome, para não se taparem uns aos outros. */
-const LADO: Record<string, "esquerda" | "direita"> = { talatona: "esquerda", "zango-0": "esquerda" };
+const LADO: Record<string, "esquerda" | "direita"> = { talatona: "esquerda", "zango-0": "esquerda", kilamba: "esquerda" };
 
 type Props = { lojas: Estabelecimento[]; escolhida: string | null; aoEscolher: (loja: Estabelecimento) => void; aqui: Local | null; className?: string };
 

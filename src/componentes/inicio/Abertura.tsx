@@ -45,7 +45,7 @@ export function Abertura({ produto: base }: { produto: Produto }) {
       </div>
 
       <div className="abertura__texto margens absolute inset-x-0 bottom-0 pt-20 pb-4 md:pb-10 lg:top-[calc(var(--topo)+22vw)] lg:right-0 lg:left-[64%] lg:flex lg:flex-col lg:justify-center lg:pt-0 lg:pl-0">
-        <h1 className="titulo max-w-[9ch] text-[clamp(2.5rem,min(15.500vw,8.600*var(--svh)),4.5rem)] lg:max-w-none lg:text-[clamp(3.75rem,6.700vw,7rem)]">Veste a tua elegância</h1>
+        <h1 className="titulo max-w-[9ch] text-[clamp(2.5rem,min(15.500vw,7.700*var(--svh)),4.5rem)] lg:max-w-none lg:text-[clamp(3.75rem,6.700vw,7rem)]">Veste a tua elegância</h1>
         <div className="mt-3.5 flex items-center justify-between gap-3 lg:mt-6 lg:justify-start lg:gap-5">
           <p className="text-[0.9375rem] leading-tight font-medium lg:text-[1.0625rem]">{produto.nome}<br /><span key={cor.id} className="conta inline-block">{cor.nome.toLowerCase()}</span></p>
           {/* A cápsula azul com o preço, como a marca faz nas fotografias. */}

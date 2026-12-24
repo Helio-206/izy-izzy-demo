@@ -25,10 +25,14 @@ export function retirarProduto(c: Catalogo, id: string): Catalogo {
   };
 }
 
+/** O mesmo texto para o mesmo conteúdo, seja qual for a ordem dos campos: ao ler do navegador ou de um ficheiro, a ordem muda. */
+const porEscrito = (x: unknown) => JSON.stringify(x, (_, v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+export const igual = (a: unknown, b: unknown) => porEscrito(a) === porEscrito(b);
+
 function diferentes<T extends { id: string }>(antes: T[], agora: T[]): number {
-  const mapa = new Map(antes.map((x) => [x.id, JSON.stringify(x)]));
+  const mapa = new Map(antes.map((x) => [x.id, porEscrito(x)]));
   const ids = new Set(agora.map((x) => x.id));
-  return agora.filter((x) => mapa.get(x.id) !== JSON.stringify(x)).length + antes.filter((x) => !ids.has(x.id)).length;
+  return agora.filter((x) => mapa.get(x.id) !== porEscrito(x)).length + antes.filter((x) => !ids.has(x.id)).length;
 }
 type Dados = { catalogo: Catalogo; lojas: Lojas };
 /** Quantas coisas estão diferentes do que está publicado. */

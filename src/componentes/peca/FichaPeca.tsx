@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useRef, useState, ViewTransition } from "react";
 import type { Produto } from "@/dominio/esquemas";
 import { pedidoVazio, chaveDe } from "@/dominio/pedido";
@@ -26,17 +25,15 @@ import { Calculadora } from "../tamanho/Calculadora";
 import { Fita } from "../tamanho/Fita";
 import { BOLSOS } from "./bolsos";
 
-export function FichaPeca({ produto }: { produto: Produto }) {
-  const params = useSearchParams();
+export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor que vinha no endereço. */ corPedida: string | null }) {
   const noNavegador = useNoNavegador();
   const { produtos, promocoes, categorias } = useCatalogo();
   const cliente = useCliente();
   const contexto = useContextoDoPedido();
   const { loja, agora } = contexto;
 
-  const doEndereco = noNavegador ? params.get("cor") : null;
   const [corEscolhida, setCor] = useState<string | null>(null);
-  const cor = produto.cores.find((c) => c.id === (corEscolhida ?? doEndereco)) ?? produto.cores[0]!;
+  const cor = produto.cores.find((c) => c.id === (corEscolhida ?? corPedida)) ?? produto.cores[0]!;
   const temTamanho = produto.grelha !== "unico";
   const guardado = noNavegador && temTamanho && cliente.tamanho && (produto.grelha === "fato" || produto.grelha === "safari") ? tamanhoVizinho(cliente.tamanho, produto.tamanhos) : null;
   const [tamanhoEscolhido, setTamanho] = useState<string | null>(null);

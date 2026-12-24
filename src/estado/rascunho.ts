@@ -1,12 +1,11 @@
 "use client";
 
 import type { Catalogo, Lojas } from "@/dominio/esquemas";
-import { contarAlteracoes } from "@/dominio/painel";
+import { contarAlteracoes, igual } from "@/dominio/painel";
 import { fecharAviso, mostrarAviso } from "./avisos";
 import { armazens, base, useArmazem, type Rascunho } from "./loja";
 
 const { rascunho } = armazens;
-const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Muda o rascunho deste navegador. Devolve false, sem mudar nada, se já não houver espaço para guardar. */
 function mudar(novo: (r: Rascunho) => Rascunho, aviso?: string): boolean {

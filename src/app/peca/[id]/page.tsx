@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import catalogo from "#dados/catalogo.json";
 import { PecaDoCatalogo } from "@/componentes/peca/PecaDoCatalogo";
@@ -17,5 +16,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Pagina({ params }: Props) {
   const { id } = await params;
   if (!catalogo.produtos.some((p) => p.id === id)) notFound();
-  return <Suspense><PecaDoCatalogo id={id} /></Suspense>;
+  return <PecaDoCatalogo id={id} />;
 }

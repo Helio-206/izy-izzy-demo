@@ -22,7 +22,8 @@ export function VistaCatalogo({ filtros, aoMudar }: { filtros: Filtros; aoMudar:
   const visiveis = produtos.filter((p) => p.visivel);
   const lista = ordenar(filtrar(produtos, filtros, { categorias, promocoes, agora }), filtros.ordem, { promocoes, agora });
   const escolher = (m: Partial<Filtros>) => aoMudar({ ...filtros, ...m }, "escolha");
-  const n = quantosFiltros(filtros);
+  // A categoria já se vê escolhida ao lado: o número do botão conta só o que está lá dentro.
+  const n = quantosFiltros({ ...filtros, categoria: null });
   const categoria = categorias.find((c) => c.id === filtros.categoria);
   const familias = [...new Set(visiveis.flatMap((p) => p.cores.map((c) => c.familia)))];
   const tamanhos = [...new Set(visiveis.filter((p) => p.grelha === "fato" || p.grelha === "safari").flatMap((p) => p.tamanhos))].sort((a, b) => Number(a) - Number(b));
@@ -84,7 +85,7 @@ export function VistaCatalogo({ filtros, aoMudar }: { filtros: Filtros; aoMudar:
         <p role="status" aria-live="polite" className="algarismos text-[0.9375rem]">
           {lista.length} {lista.length === 1 ? "artigo" : "artigos"}{filtros.texto && <> para <strong>{filtros.texto}</strong></>}
         </p>
-        {(n > 0 || filtros.texto) && <button type="button" onClick={() => aoMudar({ ...filtrosVazios, ordem: filtros.ordem }, "escolha")} className="ligacao py-2 text-[0.9375rem]">Limpar tudo</button>}
+        {(n > 0 || filtros.categoria || filtros.texto) && <button type="button" onClick={() => aoMudar({ ...filtrosVazios, ordem: filtros.ordem }, "escolha")} className="ligacao py-2 text-[0.9375rem]">Limpar tudo</button>}
       </div>
 
       {lista.length ? (

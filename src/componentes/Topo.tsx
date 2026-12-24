@@ -18,9 +18,10 @@ function usePassouDoCenario(caminho: string) {
       setPassou(!c || c.getBoundingClientRect().bottom < 72);
     };
     ver();
+    const quadro = requestAnimationFrame(ver);
     addEventListener("scroll", ver, { passive: true });
     addEventListener("resize", ver);
-    return () => { removeEventListener("scroll", ver); removeEventListener("resize", ver); };
+    return () => { cancelAnimationFrame(quadro); removeEventListener("scroll", ver); removeEventListener("resize", ver); };
   }, [caminho]);
   return passou;
 }
@@ -53,13 +54,15 @@ export function Topo() {
           <button type="button" onClick={abrirPesquisa} className="botao botao-pequeno px-3" aria-label="Procurar">
             <Icone nome="procurar" />
           </button>
-          <Link href="/lojas/" className="botao botao-pequeno min-w-0 gap-1.5 px-3" aria-label={loja ? `A tua loja: ${loja.nome}. Mudar` : "Escolher a loja"}>
+          <Link href="/lojas/" className="botao botao-pequeno min-w-0 gap-1.5 px-3">
             <Icone nome="botao" />
-            <span className={`max-w-28 truncate ${loja ? "" : "hidden md:inline"}`}>{loja?.nome ?? "Lojas"}</span>
+            <span className="sr-only">{loja ? "A tua loja: " : "Escolher entre as "}</span>
+            <span className={`max-w-28 truncate ${loja ? "" : "sr-only md:not-sr-only"}`}>{loja?.nome ?? "Lojas"}</span>
           </Link>
-          <Link href="/pedido/" className="botao botao-pequeno relative hidden px-3 md:inline-flex" aria-label={quantos ? `Pedido, ${quantos} ${quantos === 1 ? "artigo" : "artigos"}` : "Pedido"}>
+          <Link href="/pedido/" className="botao botao-pequeno relative hidden px-3 md:inline-flex">
             <Icone nome="saco" />
-            <span className="hidden lg:inline">Pedido</span>
+            <span className="sr-only lg:not-sr-only">Pedido</span>
+            {quantos > 0 && <span className="sr-only">, {quantos} {quantos === 1 ? "artigo" : "artigos"}</span>}
             <Contador n={quantos} />
           </Link>
         </div>

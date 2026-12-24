@@ -29,9 +29,10 @@ export function BarraInferior() {
       <ul className="grid grid-cols-5">
         {DESTINOS.map(({ href, nome, icone }, i) => (
           <li key={href}>
-            <Link href={href} aria-current={i === actual ? "page" : undefined} aria-label={icone === "saco" && quantos ? `${nome}, ${quantos} ${quantos === 1 ? "artigo" : "artigos"}` : undefined} className="relative flex h-16 flex-col items-center justify-end gap-1 pb-2.5 text-xs leading-none font-medium text-noite-2 aria-[current=page]:font-semibold aria-[current=page]:text-noite">
+            <Link href={href} aria-current={i === actual ? "page" : undefined} className="relative flex h-16 flex-col items-center justify-end gap-1 pb-2.5 text-xs leading-none font-medium text-noite-2 aria-[current=page]:font-semibold aria-[current=page]:text-noite">
               <Icone nome={icone} className="size-6" />
               {nome}
+              {icone === "saco" && quantos > 0 && <span className="sr-only">, {quantos} {quantos === 1 ? "artigo" : "artigos"}</span>}
               {icone === "saco" && <Contador n={quantos} className="absolute top-1.5 left-1/2 ml-1.5" />}
             </Link>
           </li>

@@ -259,8 +259,11 @@ body:has([data-abertura]) .topo:not([data-opaco="true"]) [data-logo]:not(:focus-
 @media (min-width: 48rem) { .carcela::before { width: 7rem; } }
 
 /* O noivo e os padrinhos: tudo se mede em cabeças, para homens de fotografias diferentes ficarem à mesma escala. */
-.comitiva { --cabeca: calc(100cqw / var(--larga)); }
-@media (min-width: 64rem) { .comitiva { --cabeca: calc(100cqw / var(--larga-computador)); } }
+.comitiva { --cabeca: min(calc(100cqw / var(--larga)), var(--limite, 100vw)); }
+@media (min-width: 64rem) { .comitiva { --cabeca: min(calc(100cqw / var(--larga-computador)), var(--limite, 100vw)); } }
+/* Na página dos noivos o grupo tem de caber entre o título e o fim do cenário, seja qual for a altura do ecrã. */
+.comitiva-grande { --limite: calc(8.1 * var(--svh)); }
+@media (min-width: 64rem) { .comitiva-grande { --limite: calc(15 * var(--svh)); } }
 
 /* No computador estas páginas dividem-se em duas: a fotografia fica por baixo do topo, e o topo fica branco. */
 @media (min-width: 64rem) {

@@ -1,0 +1,166 @@
+import { expect, test } from "@playwright/test";
+import { abrir, corDoPano, mensagemDe, semFalhasDeAcessibilidade } from "./apoio";
+
+test("na abertura, tocar numa amostra veste o fato e o cenário dessa cor", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await abrir(page, "");
+  const abertura = page.getByRole("region", { name: "Abertura" });
+  const antes = await corDoPano(page, "[data-abertura]");
+  await abertura.getByRole("radio", { name: "Bordeaux" }).check();
+  await expect(abertura.getByRole("img", { name: "Fato Marginal, bordeaux" })).toBeVisible();
+  expect(await corDoPano(page, "[data-abertura]")).not.toBe(antes);
+  await abertura.getByRole("link", { name: /ver Fato Marginal em bordeaux/ }).click();
+  await expect(page).toHaveURL(/peca\/fato-marginal\/\?cor=bordeaux/);
+  await expect(page.getByRole("region", { name: "Cor", exact: true }).getByRole("radio", { name: "Bordeaux" })).toBeChecked();
+});
+
+test("da pesquisa ao pedido: cor, tamanho e loja chegam à mensagem", async ({ page }) => {
+  await abrir(page, "");
+  await page.getByRole("button", { name: "Procurar" }).click();
+  await page.getByRole("searchbox", { name: "O que procuras?" }).fill("trespassado bordeaux 52");
+  await expect(page.getByRole("dialog", { name: "Procurar" }).getByRole("status")).toContainText("Vermelho, tamanho 52");
+  await page.getByRole("dialog", { name: "Procurar" }).getByRole("link", { name: /Fato Baía/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fato Baía");
+  await expect(page.getByRole("region", { name: "Cor", exact: true }).getByRole("radio", { name: "Bordeaux" })).toBeChecked();
+  await page.getByRole("radio", { name: "52", exact: true }).check();
+  await page.getByRole("button", { name: /Escolher a loja/ }).click();
+  await page.getByRole("dialog", { name: "Qual é a tua loja?" }).getByRole("button", { name: /Talatona/ }).click();
+  await expect(page.getByRole("button", { name: /Experimentar em Talatona/ })).toBeVisible();
+
+  const { numero, texto } = await mensagemDe(page, "Perguntar no WhatsApp");
+  expect(numero).toBe("244942809921");
+  expect(texto.split("\n")[0]).toBe("*DEMONSTRAÇÃO: isto não é um pedido real*");
+  for (const parte of ["1. Fato Baía", "Cor: Bordeaux", "Tamanho: 52", "Preço visto no site: 109.000 Kz", "/peca/fato-baia/?cor=bordeaux", "*Loja*\nTalatona"]) expect(texto).toContain(parte);
+
+  await page.getByRole("button", { name: "Juntar ao pedido" }).click();
+  await expect(page.getByText("No pedido: Fato Baía, bordeaux, tamanho 52")).toBeVisible();
+});
+
+test("o tamanho medido fica guardado e aparece escolhido nos fatos", async ({ page }) => {
+  await abrir(page, "tamanhos/");
+  await page.getByRole("slider", { name: "Peito" }).fill("107");
+  await page.getByRole("slider", { name: "Cintura" }).fill("95");
+  await expect(page.getByRole("status").filter({ hasText: "O teu tamanho" })).toContainText("Casaco 54, calça 54");
+  await page.getByRole("button", { name: "Guardar o meu tamanho" }).click();
+  await abrir(page, "peca/fato-ilha/");
+  await expect(page.getByRole("radio", { name: "54", exact: true })).toBeChecked();
+  await expect(page.getByText("54, o que guardaste")).toBeVisible();
+});
+
+test("sem saber o tamanho, a mensagem leva as medidas e pede conselho", async ({ page }) => {
+  await abrir(page, "peca/fato-miramar/");
+  await page.getByRole("button", { name: "Não sei o meu tamanho" }).click();
+  await semFalhasDeAcessibilidade(page, "guia de tamanhos");
+  await page.getByRole("dialog").getByRole("slider", { name: "Peito" }).fill("98");
+  await page.getByRole("button", { name: "Usar este tamanho" }).click();
+  await expect(page.getByRole("radio", { name: "50", exact: true })).toBeChecked();
+  await abrir(page, "peca/fato-mussulo/");
+  await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("izy-demo:cliente")!); localStorage.setItem("izy-demo:cliente", JSON.stringify({ ...c, tamanho: null })); });
+  await abrir(page, "peca/fato-mussulo/");
+  const { texto } = await mensagemDe(page, "Perguntar no WhatsApp");
+  expect(texto).toContain("Tamanho: ainda não sei");
+  expect(texto).toContain("*As minhas medidas*\nPeito 98 cm");
+  expect(texto).toContain("Que tamanho me aconselham?");
+});
+
+test("no safari, o bolso preferido segue na mensagem", async ({ page }) => {
+  await abrir(page, "peca/safari-quissama/");
+  await page.getByRole("button", { name: "Fundo redondo com aba" }).click();
+  expect((await mensagemDe(page, "Perguntar no WhatsApp")).texto).toContain("O bolso de que gosto: fundo redondo com aba.");
+});
+
+test("catálogo: filtros somam-se, ficam no endereço e o botão de voltar desfaz", async ({ page }) => {
+  await abrir(page, "catalogo/");
+  const artigos = page.getByRole("article");
+  await expect(artigos).toHaveCount(16);
+  await page.getByRole("button", { name: "Fatos de noivo" }).click();
+  await expect(page).toHaveURL(/catalogo\/noivos\/$/);
+  await expect(artigos).toHaveCount(3);
+  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.getByRole("group", { name: "Cor", exact: true }).getByRole("button", { name: "Preto" }).click();
+  await expect(artigos).toHaveCount(1);
+  await expect(artigos.first().getByRole("img", { name: /preto/ })).toBeVisible();
+  await expect(page).toHaveURL(/cor=preto/);
+  await page.goBack();
+  await expect(artigos).toHaveCount(3);
+  await page.goBack();
+  await expect(artigos).toHaveCount(16);
+});
+
+test("catálogo: sem resultados, diz o que fazer", async ({ page }) => {
+  await abrir(page, "catalogo/?categoria=safari&q=xadrez");
+  await page.goto("catalogo/safari/?q=xadrez");
+  await expect(page.getByText("Nada com essa combinação.")).toBeVisible();
+  await page.getByRole("button", { name: "Ver tudo" }).click();
+  await expect(page.getByRole("article")).toHaveCount(16);
+});
+
+test("pedido: mudar, desfazer, entregar e copiar a mensagem", async ({ page, context }, info) => {
+  await abrir(page, "peca/fato-marginal/?cor=areia");
+  await page.getByRole("radio", { name: "48", exact: true }).check();
+  await page.getByRole("button", { name: "Juntar ao pedido" }).click();
+  await abrir(page, "peca/laco-de-veludo/");
+  await page.getByRole("button", { name: "Juntar ao pedido" }).click();
+  await abrir(page, "pedido/");
+  await semFalhasDeAcessibilidade(page, "pedido com artigos");
+  await page.getByRole("combobox", { name: "Tamanho de Fato Marginal" }).selectOption("54");
+  await page.getByRole("button", { name: "Mais Laço de veludo" }).click();
+  await page.getByRole("button", { name: "Retirar Fato Marginal" }).click();
+  await expect(page.getByRole("heading", { name: "Fato Marginal" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Repor" }).click();
+  await expect(page.getByRole("heading", { name: "Fato Marginal" })).toBeVisible();
+  await page.getByText("Receber em casa").click();
+  await page.getByRole("textbox", { name: "Onde entregam?" }).fill("Saurimo, Lunda-Sul");
+  await page.getByRole("button", { name: "Casamento" }).click();
+  await page.getByLabel("Data (opcional)").fill("2027-03-20");
+  await page.getByLabel("O teu nome (opcional)").fill("Zé *teste*");
+  const { texto } = await mensagemDe(page, "Enviar pelo WhatsApp");
+  for (const parte of ["queria que me entregassem", "Tamanho: 54", "Quantidade: 2", "Preço visto no site: 8.100 Kz (Fim de ano nos acessórios)", "Soma dos preços do site: 115.200 Kz", "*Entrega*\nSaurimo, Lunda-Sul", "Casamento, 20 de Março de 2027", "*Nome*\nZé teste", "Quanto custa a entrega?"]) expect(texto).toContain(parte);
+  if (info.project.name === "computador") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.getByRole("button", { name: "Copiar a mensagem" }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(texto);
+  }
+  await page.reload();
+  await expect(page.getByLabel("O teu nome (opcional)")).toHaveValue("Zé *teste*");
+});
+
+test("noivos: o grupo vai inteiro para o pedido e pergunta pelo preço de grupo", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await abrir(page, "noivos/?noivo=champanhe&padrinhos=garrafa");
+  await expect(page.getByRole("group", { name: "Cor do noivo" }).getByRole("radio", { name: "Champanhe" })).toBeChecked();
+  await page.getByRole("button", { name: "Mais padrinhos" }).click();
+  await expect(page.getByRole("img", { name: /Noivo com 5 padrinhos/ })).toBeVisible();
+  await page.getByText("Tamanhos dos padrinhos").click();
+  await page.getByRole("combobox", { name: "Padrinho 1" }).selectOption("50");
+  await page.getByRole("combobox", { name: "Padrinho 2" }).selectOption("50");
+  await page.getByRole("combobox", { name: "Tamanho do noivo" }).selectOption("52");
+  const { texto } = await mensagemDe(page, "Perguntar no WhatsApp");
+  expect(texto).toContain("Somos 6 no grupo. Fazem preço de grupo?");
+  await page.getByRole("button", { name: "Juntar ao pedido" }).click();
+  await expect(page.getByText("6 fatos no pedido")).toBeVisible();
+  await abrir(page, "pedido/");
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Smoking Luar", "Smoking Alvalade", "Smoking Alvalade"]);
+  await expect(page.getByRole("button", { name: "Casamento" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("lojas: a mais perto vem primeiro e a escolhida fica em todo o site", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: -8.906, longitude: 13.376 });
+  await abrir(page, "lojas/");
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(["Cassenda", "Kilamba", "Nova Vida", "Talatona", "Benfica Mar", "Zango 0", "Viana"]);
+  await page.getByRole("button", { name: "Qual fica mais perto?" }).click();
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 }).first()).toHaveText("Viana");
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Viana" }) })).toContainText(/a uns \d+ m/);
+  await page.locator("#viana").getByRole("button", { name: "Escolher esta" }).click();
+  await expect(page.locator("#viana").getByRole("button", { name: "É a minha loja" })).toBeVisible();
+  await abrir(page, "peca/fato-baia/");
+  await expect(page.getByRole("button", { name: /Experimentar em Viana/ })).toBeVisible();
+});
+
+test("lojas: sem autorização, explica-se e a lista continua a servir", async ({ page }) => {
+  await page.addInitScript(() => { navigator.geolocation.getCurrentPosition = (_ok, falha) => falha?.({ code: 1, PERMISSION_DENIED: 1 } as GeolocationPositionError); });
+  await abrir(page, "lojas/");
+  await page.getByRole("button", { name: "Qual fica mais perto?" }).click();
+  await expect(page.getByRole("main").getByText("Sem acesso à tua localização. Escolhe na lista, pelo bairro.")).toBeVisible();
+});

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { cenarioDe } from "@/dominio/cor";
 import { somar, textoSoma } from "@/dominio/mensagem";
 import { chaveDe, pedidoVazio } from "@/dominio/pedido";
@@ -22,8 +22,14 @@ import { PALETAS } from "./paletas";
 const TAMANHOS = ["46", "48", "50", "52", "54", "56", "58"];
 const valida = (id: string | null) => (CORES_DO_GRUPO.some((c) => c.id === id) ? id : null);
 
-export function MontarGrupo() {
+/** As cores podem vir no endereço, a partir da página inicial. Enquanto não se sabe, mostra-se o primeiro conjunto. */
+export const GrupoDoEndereco = () => <Suspense fallback={<MontarGrupo pedidos={[null, null]} />}><ComEndereco /></Suspense>;
+function ComEndereco() {
   const params = useSearchParams();
+  return <MontarGrupo pedidos={[params.get("noivo"), params.get("padrinhos")]} />;
+}
+
+function MontarGrupo({ pedidos }: { pedidos: [string | null, string | null] }) {
   const noNavegador = useNoNavegador();
   const catalogo = useCatalogo();
   const { tamanho: meu } = useCliente();
@@ -33,8 +39,8 @@ export function MontarGrupo() {
   const [tamanhoDoNoivo, setTamanhoDoNoivo] = useState<string | null | undefined>(undefined);
   const [tamanhos, setTamanhos] = useState<(string | null)[]>([null, null, null, null]);
 
-  const noivo = noivoEscolhido ?? (noNavegador ? valida(params.get("noivo")) : null) ?? PALETAS[0].noivo;
-  const padrinhos = padrinhosEscolhidos ?? (noNavegador ? valida(params.get("padrinhos")) : null) ?? PALETAS[0].padrinhos;
+  const noivo = noivoEscolhido ?? valida(pedidos[0]) ?? PALETAS[0].noivo;
+  const padrinhos = padrinhosEscolhidos ?? valida(pedidos[1]) ?? PALETAS[0].padrinhos;
   const tamanhoNoivo = tamanhoDoNoivo === undefined ? (noNavegador && meu && TAMANHOS.includes(meu) ? meu : null) : tamanhoDoNoivo;
   const quantos = tamanhos.length;
   const linhas = linhasDoGrupo(catalogo, { noivo: { cor: noivo, tamanho: tamanhoNoivo }, padrinhos: { cor: padrinhos, tamanhos } });
@@ -57,7 +63,7 @@ export function MontarGrupo() {
     <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <Cenario cor={cenario} data-por-baixo-do-topo="" data-partido="" className="sticky top-0 z-10 flex h-[calc(52*var(--svh))] min-h-[21rem] flex-col justify-end overflow-hidden lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
         <h1 className="titulo margens relative z-30 mb-auto pt-2 text-[2.5rem] lg:pt-6 lg:text-[4.75rem]">Noivo e padrinhos</h1>
-        <Comitiva noivo={corDe(noivo).tecido} padrinhos={corDe(padrinhos).tecido} quantos={quantos} largura={quantos >= 3 ? (quantos > 4 ? 7.4 : 6.3) : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 9.4 : 8.3) : undefined} altura={quantos >= 3 ? 4.4 : quantos === 2 ? 3.4 : 2.9} prioridade grande />
+        <Comitiva noivo={corDe(noivo).tecido} padrinhos={corDe(padrinhos).tecido} quantos={quantos} largura={quantos >= 3 ? (quantos > 4 ? 7.4 : 6.3) : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 9.4 : 8.3) : undefined} altura={quantos >= 3 ? 4.4 : quantos === 2 ? 3.4 : 2.9} prioridade grande className="comitiva-grande" />
         {quantos > PADRINHOS_A_VISTA && <p className="absolute right-(--margem) bottom-3 z-30 rounded-full bg-branco px-3 py-1 text-sm font-semibold text-noite">e mais {quantos - PADRINHOS_A_VISTA}</p>}
       </Cenario>
 
