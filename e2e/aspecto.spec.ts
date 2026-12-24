@@ -73,3 +73,14 @@ test("em qualquer ecrã há um caminho à vista para os fatos", async ({ page })
   const caminhos = page.getByRole("navigation").filter({ hasNotText: "Noivo e padrinhos" }).getByRole("link", { name: /^Fatos/ }).locator("visible=true");
   await expect(caminhos.first()).toBeInViewport();
 });
+
+test("uma fotografia que chega depois de a página acordar também aparece", async ({ page, context }) => {
+  await context.route(/figuras\/[a-z]+-\d+\.(avif|webp)$/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue().catch(() => {}); });
+  for (const [rota, sitio] of [["painel/", "[data-artigo] .figura"], ["catalogo/", "article .figura"], ["noivos/", ".comitiva .figura"], ["", "[data-abertura] .figura"]] as const) {
+    await abrir(page, rota);
+    for (const figura of [page.locator(sitio).first(), page.locator(sitio).last()]) {
+      await figura.scrollIntoViewIfNeeded();
+      await expect(figura, rota).toHaveCSS("opacity", "1");
+    }
+  }
+});

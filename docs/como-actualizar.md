@@ -26,7 +26,9 @@ Cada cor precisa de `nome`, `familia` (para os filtros), `tecido` e `cenario`. A
 
 ## Juntar uma fotografia própria
 
-No painel, em qualquer cor, **Pôr fotografia desta cor**. A imagem é reduzida no telemóvel. Quando existe, substitui a figura pintada.
+O caminho mais curto é o quadro **Experimente com um fato seu**, no topo do painel: escolhe-se a fotografia, escreve-se o nome e o preço, e o artigo aparece na loja. O fundo da página toma o tom da fotografia.
+
+Para trocar só uma cor de um artigo que já existe, **Pôr fotografia desta cor**. A imagem é reduzida no telemóvel. Quando existe, substitui a figura pintada.
 
 Para um modelo novo que se pinta de todas as cores, a figura precisa de um pano claro e de uma máscara, em `public/img/figuras/`, registada em `src/gerado/figuras.json`.
 

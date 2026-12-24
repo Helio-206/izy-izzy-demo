@@ -18,7 +18,10 @@ var g=t.type=="radio"?"r"+t.name:k(t),x={g:g,i:[].indexOf.call(d.querySelectorAl
 setTimeout(function(){for(var p in t)if(!p.indexOf("__reactProps"))return;c.passos=c.passos.filter(function(y){return y.g!=g});c.passos.push(x);r.setAttribute("data-a-coser","")})};
 n.forEach(function(i){addEventListener(i,o,true)});c.parar=function(){n.forEach(function(i){removeEventListener(i,o,true)})}})()`;
 
-/** Uma figura é uma fotografia mais as máscaras do pano, que são leves e chegam primeiro. Só se mostra quando a fotografia já lá está. */
-const FIGURAS = `document.documentElement.setAttribute("data-js","");addEventListener("load",function(e){var t=e.target,f=t.tagName=="IMG"&&t.closest(".figura");if(f)f.setAttribute("data-pronta","")},true);`;
+/**
+ * Uma figura é uma fotografia mais as máscaras do pano, que são leves e chegam primeiro. Só se mostra quando a fotografia já lá está.
+ * Escuta-se em document e não em window: o aviso de que uma imagem carregou nunca chega à janela.
+ */
+const FIGURAS = `document.documentElement.setAttribute("data-js","");document.addEventListener("load",function(e){var t=e.target,f=t.tagName=="IMG"&&t.closest(".figura");if(f)f.setAttribute("data-pronta","")},true);`;
 
 export const ANTES_DE_TUDO = SEM_TRANSICAO_NA_APPLE + FIGURAS + APONTAR;

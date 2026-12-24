@@ -43,11 +43,14 @@ Cada modelo tem uma só fotografia, com o pano já sem cor e uma máscara que se
 Regras que o trabalho seguiu:
 
 - Só se muda a roupa e o fundo. Caras, corpos e mãos ficam como o fotógrafo os fez.
+- As sombras e os reflexos que guardavam a cor do tecido original foram limpos à mão, para não sobrar castanho num fato azul.
+- A luz fria de duas fotografias foi corrigida, para a pele e a camisa ficarem com o tom natural.
+- Ninguém aparece cortado no ar: o corpo chega ao fim do cenário ou desfaz-se nele.
 - Nenhuma fotografia da Izy Izzy foi usada.
 
 ## Movimento
 
-Só responde a um gesto: a cor espalha-se a partir da amostra tocada, a fita desliza, a linha cose o botão. Quem pede menos movimento no telemóvel não o tem.
+Só responde a um gesto: a cor espalha-se a partir da amostra tocada, a fita desliza, a linha cose o botão. Se a página seguinte demora, uma linha vermelha vai-se cosendo ao alto do ecrã. Quem pede menos movimento no telemóvel não o tem.
 
 ## Voz
 
