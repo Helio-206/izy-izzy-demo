@@ -1,0 +1,67 @@
+# Como actualizar
+
+## Pelo painel
+
+1. Abrir `/painel/` e mudar o que for preciso. O efeito vê-se logo na loja, mas só nesse navegador.
+2. No fundo da página, **Exportar**. Em *Artigos* e *Promoções* sai `catalogo.json`; em *Lojas* sai `lojas.json`.
+3. Substituir o ficheiro com o mesmo nome na pasta `dados/` e enviar para `main`. O site publica-se sozinho em poucos minutos.
+
+O ficheiro é validado ao importar e ao compilar. Se um campo estiver errado, o site antigo continua no ar.
+
+## Directamente no ficheiro
+
+Para mudar um preço em `dados/catalogo.json`:
+
+```json
+{ "id": "fato-marginal", "preco": 99000, "precoFonte": "publicado", "precoPublicadoEm": "2026-11-19" }
+```
+
+- `preco: null` mostra "Preço sob consulta".
+- `precoFonte: "exemplo"` mostra "Preço de exemplo". Só usar `"publicado"` com a data em que a marca o anunciou.
+- `visivel: false` tira o artigo da loja sem o apagar.
+
+## Juntar uma cor
+
+Cada cor precisa de `nome`, `familia` (para os filtros), `tecido` e `cenario`. A figura pinta-se sozinha. Pelo painel basta escolher a cor: o resto é calculado.
+
+## Juntar uma fotografia própria
+
+No painel, em qualquer cor, **Pôr fotografia desta cor**. A imagem é reduzida no telemóvel. Quando existe, substitui a figura pintada.
+
+Para um modelo novo que se pinta de todas as cores, a figura precisa de um pano claro e de uma máscara, em `public/img/figuras/`, registada em `src/gerado/figuras.json`.
+
+## Lojas e códigos QR
+
+Cada loja em `dados/lojas.json` tem um `id`. O endereço `…/?loja=<id>` abre qualquer página já com essa loja escolhida, e serve para um código QR à porta:
+
+| Loja | Endereço |
+|---|---|
+| Cassenda | `/?loja=cassenda` |
+| Kilamba | `/?loja=kilamba` |
+| Talatona | `/?loja=talatona` |
+| Nova Vida | `/?loja=nova-vida` |
+| Benfica Mar | `/?loja=benfica` |
+| Zango 0 | `/?loja=zango-0` |
+| Viana | `/?loja=viana` |
+
+Se uma loja tiver o seu próprio WhatsApp, basta pôr o número em `telefones` com `"whatsapp": true`: os pedidos dessa loja passam a ir para lá.
+
+## Domínio próprio
+
+O caminho e o endereço vêm das variáveis `BASE_PATH` e `SITE_URL`. Em GitHub Pages são preenchidas sozinhas. Noutro alojamento:
+
+```bash
+BASE_PATH= SITE_URL=https://exemplo.ao npm run build
+```
+
+Os motores de busca estão bloqueados enquanto for demonstração. Para abrir, tirar `robots` de `src/app/layout.tsx`.
+
+## O que falta para ser uma loja a sério
+
+| Falta | Porquê |
+|---|---|
+| Base de dados e palavra-passe por pessoa | Hoje o painel guarda só no navegador de quem mexe |
+| Fotografias e logótipo da marca | As de agora são de banco de imagens |
+| Preços, tamanhos e lojas confirmados | Ver [dados e fontes](dados-e-fontes.md#falta-confirmar-com-a-marca) |
+| Tirar o aviso de demonstração | Está em `FaixaDemonstracao.tsx` e em `AVISO`, em `src/dominio/mensagem.ts` |
+| Identificação da empresa no rodapé | Nome, morada, NIF e registo, como a lei pede |

@@ -3,10 +3,10 @@ import { precoDe } from "./promocoes";
 import { distancia, normalizar, palavras } from "./texto";
 
 export const NOMES_OCASIAO: Record<Ocasiao, string> = { casamento: "Casamento", trabalho: "Trabalho", cerimonia: "Cerimónia", "dia-a-dia": "Dia-a-dia" };
-export const NOMES_FAMILIA: Record<Familia, string> = { azul: "Azul", preto: "Preto", cinzento: "Cinzento", branco: "Branco", bege: "Bege", castanho: "Castanho", verde: "Verde", vermelho: "Vermelho", rosa: "Rosa", dourado: "Dourado" };
+export const NOMES_FAMILIA: Record<Familia, string> = { azul: "Azul", roxo: "Roxo", preto: "Preto", cinzento: "Cinzento", branco: "Branco", bege: "Bege", castanho: "Castanho", verde: "Verde", vermelho: "Vermelho", rosa: "Rosa", dourado: "Dourado" };
 
 /** Outras maneiras de dizer a mesma coisa. */
-const DIZ_SE_COR: Record<string, Familia> = { azul: "azul", marinho: "azul", preto: "preto", negro: "preto", cinzento: "cinzento", cinza: "cinzento", chumbo: "cinzento", branco: "branco", creme: "branco", marfim: "branco", perola: "branco", bege: "bege", camel: "bege", areia: "bege", castanho: "castanho", marrom: "castanho", verde: "verde", caqui: "verde", azeitona: "verde", vermelho: "vermelho", bordeaux: "vermelho", bordo: "vermelho", vinho: "vermelho", rosa: "rosa", dourado: "dourado", ouro: "dourado" };
+const DIZ_SE_COR: Record<string, Familia> = { azul: "azul", marinho: "azul", roxo: "roxo", violeta: "roxo", lilas: "roxo", preto: "preto", negro: "preto", cinzento: "cinzento", cinza: "cinzento", chumbo: "cinzento", branco: "branco", creme: "branco", marfim: "branco", perola: "branco", bege: "bege", camel: "bege", areia: "bege", castanho: "castanho", marrom: "castanho", verde: "verde", caqui: "verde", azeitona: "verde", vermelho: "vermelho", bordeaux: "vermelho", bordo: "vermelho", vinho: "vermelho", rosa: "rosa", dourado: "dourado", ouro: "dourado" };
 const DIZ_SE_OCASIAO: Record<string, Ocasiao> = { casamento: "casamento", casar: "casamento", padrinho: "casamento", padrinhos: "casamento", trabalho: "trabalho", escritorio: "trabalho", reuniao: "trabalho", entrevista: "trabalho", cerimonia: "cerimonia", gala: "cerimonia", festa: "cerimonia", baptizado: "cerimonia", batizado: "cerimonia", formatura: "cerimonia", igreja: "cerimonia" };
 
 export type Ordem = "destaque" | "preco" | "preco-desc" | "nome";

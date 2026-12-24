@@ -158,6 +158,16 @@ test("lojas: a mais perto vem primeiro e a escolhida fica em todo o site", async
   await expect(page.getByRole("button", { name: /Experimentar em Viana/ })).toBeVisible();
 });
 
+test("lojas: o código QR de uma loja abre o site com ela já escolhida", async ({ page }) => {
+  await abrir(page, "peca/fato-baia/?cor=marfim&loja=talatona");
+  await expect(page.getByRole("status").filter({ hasText: "A tua loja é Talatona" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Experimentar em Talatona/ })).toBeVisible();
+  // O endereço fica limpo: quem o partilhar leva a cor, mas não a loja.
+  await expect(page).toHaveURL(/\/peca\/fato-baia\/\?cor=marfim$/);
+  await page.getByRole("status").getByRole("button", { name: "Mudar" }).click();
+  await expect(page.getByRole("dialog", { name: "Qual é a tua loja?" })).toBeVisible();
+});
+
 test("lojas: sem autorização, explica-se e a lista continua a servir", async ({ page }) => {
   await page.addInitScript(() => { navigator.geolocation.getCurrentPosition = (_ok, falha) => falha?.({ code: 1, PERMISSION_DENIED: 1 } as GeolocationPositionError); });
   await abrir(page, "lojas/");

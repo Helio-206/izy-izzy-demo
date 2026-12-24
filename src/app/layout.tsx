@@ -9,6 +9,7 @@ import { BarraInferior } from "@/componentes/BarraInferior";
 import { DialogoPesquisa } from "@/componentes/catalogo/DialogoPesquisa";
 import { FaixaDemonstracao } from "@/componentes/FaixaDemonstracao";
 import { DialogoLojas } from "@/componentes/lojas/DialogoLojas";
+import { LojaDoEndereco } from "@/componentes/lojas/LojaDoEndereco";
 import { FormasDaMarca } from "@/componentes/marca/Logo";
 import { Rodape } from "@/componentes/Rodape";
 import { Topo } from "@/componentes/Topo";
@@ -51,6 +52,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <BarraInferior />
         <DialogoPesquisa />
         <DialogoLojas />
+        <LojaDoEndereco />
         <Avisos />
         <AntesDeCarregar />
       </body>

@@ -1,5 +1,78 @@
 # Izy Izzy, demonstração de loja digital
 
-Proposta independente de loja online para uma boutique masculina de Luanda. **Não é o site oficial da Izy Izzy** e nenhum pedido feito aqui é real.
+Uma loja de moda masculina para o telemóvel, com catálogo, tamanhos, sete lojas, pedido escrito para o WhatsApp e um painel para a loja gerir tudo.
 
-Em construção.
+**Proposta independente. Não é o site oficial da Izy Izzy**, a marca não a encomendou nem aprovou, e nenhum pedido feito aqui é real.
+
+**Ver a funcionar:** https://helio-206.github.io/izy-izzy-demo/
+
+<p>
+  <img src="docs/ecras/inicio.jpg" width="24%" alt="Página inicial no telemóvel, com um fato azul sobre fundo azul">
+  <img src="docs/ecras/peca.jpg" width="24%" alt="Página de um fato marfim, com as amostras de cor">
+  <img src="docs/ecras/noivos.jpg" width="24%" alt="Noivo de marfim com os padrinhos de bordeaux">
+  <img src="docs/ecras/painel.jpg" width="24%" alt="Painel da loja, com os preços a editar">
+</p>
+
+## O que faz
+
+| Para o cliente | Para a loja, em `/painel/` |
+|---|---|
+| Muda a cor do fato na própria fotografia | Muda um preço na lista, com um toque |
+| Procura sem acentos e com erros, filtra por categoria, cor, tamanho e preço | Cria artigos e junta cores sem nova fotografia |
+| Acerta o tamanho com a fita métrica, ou pelas medidas do corpo | Marca promoções com início e fim |
+| Vê as sete lojas pela distância e escolhe a sua | Abre, fecha e corrige lojas, horários e dias encerrados |
+| Veste o noivo e os padrinhos, e pede o grupo inteiro | Desfaz, exporta e importa todas as alterações |
+| Envia pelo WhatsApp um pedido já escrito | Vê logo na loja como ficou |
+
+Cada loja pode ter um código QR à porta: `…/?loja=talatona` abre o site já com essa loja escolhida.
+
+Na demonstração, o que se muda no painel fica só no navegador de quem mexeu. Uma loja a sério precisa de base de dados e de acessos protegidos: ver [como actualizar](docs/como-actualizar.md).
+
+## Correr no computador
+
+Precisa de Node.js 20.9 ou mais recente.
+
+```bash
+npm ci
+npm run dev
+```
+
+O site abre em http://localhost:3000.
+
+| Comando | Para quê |
+|---|---|
+| `npm run build` | Gera o site estático em `out/` |
+| `npm run ver` | Serve `out/` tal como o GitHub Pages |
+| `npm test` | Testes das regras: preços, pedidos, mensagens, horários, tamanhos, cores |
+| `npm run test:e2e` | Percursos inteiros em telemóvel, tablet e computador, com acessibilidade |
+| `npm run lint` e `npm run tipos` | Estilo e tipos |
+
+## Como está organizado
+
+```
+dados/          catálogo, lojas e créditos das fotografias. É aqui que se muda o conteúdo
+src/dominio/    as regras, sem ecrã: cada ficheiro tem os seus testes ao lado
+src/estado/     o que fica guardado no navegador
+src/componentes/  o que se vê, por assunto (catálogo, peça, lojas, noivos, painel…)
+src/app/        as páginas
+e2e/            testes de percursos completos
+ferramentas/    servidor local, ícones e imagem de partilha
+docs/           direcção criativa, fontes dos dados, como actualizar e testes
+```
+
+Feito com Next.js 16 (site estático), React 19, TypeScript, Tailwind 4 e Zod. Não há servidor, contas nem recolha de dados.
+
+## Publicar
+
+Cada alteração em `main` é verificada, testada, compilada e publicada pelo GitHub Actions no ramo `gh-pages`. Ver [publicar.yml](.github/workflows/publicar.yml).
+
+## Documentação
+
+- [Direcção criativa](docs/direccao-criativa.md)
+- [Dados e fontes](docs/dados-e-fontes.md): o que é real, o que é exemplo e o que falta confirmar
+- [Como actualizar](docs/como-actualizar.md)
+- [Testes](docs/testes.md)
+
+## Direitos
+
+O nome e o logótipo Izy Izzy pertencem à marca. As fotografias são do Pexels e os créditos estão em [dados e fontes](docs/dados-e-fontes.md#fotografias). As letras têm licença OFL. O código não tem licença de reutilização: para o usar, pede autorização.

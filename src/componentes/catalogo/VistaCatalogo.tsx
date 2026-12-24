@@ -9,7 +9,7 @@ import { useAgora, useCatalogo, useCliente, useNoNavegador } from "@/estado/loja
 import { Icone } from "../Icone";
 import { Cartao } from "./Cartao";
 
-const COR_DA_FAMILIA: Record<Familia, string> = { azul: "#1d49a8", preto: "#1f2024", cinzento: "#8b919c", branco: "#f7f5ee", bege: "#d9b384", castanho: "#6a4632", verde: "#4c5a3a", vermelho: "#8c2438", rosa: "#cf9b96", dourado: "#c9a24a" };
+const COR_DA_FAMILIA: Record<Familia, string> = { azul: "#1d49a8", roxo: "#5b3a8c", preto: "#1f2024", cinzento: "#8b919c", branco: "#f7f5ee", bege: "#d9b384", castanho: "#6a4632", verde: "#4c5a3a", vermelho: "#8c2438", rosa: "#cf9b96", dourado: "#c9a24a" };
 const ORDENS: { id: Ordem; nome: string }[] = [{ id: "destaque", nome: "Escolha da casa" }, { id: "preco", nome: "Preço, do mais baixo" }, { id: "preco-desc", nome: "Preço, do mais alto" }, { id: "nome", nome: "Nome" }];
 
 export function VistaCatalogo({ filtros, aoMudar }: { filtros: Filtros; aoMudar: (f: Filtros, modo: "escolha" | "escrita") => void }) {

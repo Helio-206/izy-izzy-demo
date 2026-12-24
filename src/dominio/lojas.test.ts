@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Estabelecimento } from "./esquemas";
-import { distanciaKm, porProximidade, telefoneWhatsApp, textoDistancia } from "./lojas";
+import { distanciaKm, lojaDoEndereco, porProximidade, telefoneWhatsApp, textoDistancia } from "./lojas";
 
 const a = { id: "a", activa: true, coordenadas: { lat: -8.8484, lng: 13.2347 }, telefones: [{ numero: "222 000 000", whatsapp: false }, { numero: "942 809 921", whatsapp: true }] } as Estabelecimento;
 const b = { id: "b", activa: true, coordenadas: { lat: -8.918, lng: 13.185 }, telefones: [{ numero: "900 000 000", whatsapp: false }] } as Estabelecimento;
@@ -21,5 +21,14 @@ describe("lojas", () => {
   it("escolhe o número com WhatsApp, ou o geral da marca", () => {
     expect(telefoneWhatsApp(a, "911 111 111")).toBe("942 809 921");
     expect(telefoneWhatsApp(b, "911 111 111")).toBe("911 111 111");
+  });
+  it("lê a loja que vem no endereço, como num código QR colado à porta", () => {
+    expect(lojaDoEndereco("?loja=b", [a, b])?.id).toBe("b");
+    expect(lojaDoEndereco("?cor=marfim&loja=A", [a, b])?.id).toBe("a");
+  });
+  it("não inventa loja quando o endereço não a traz, ou traz uma que não está na lista", () => {
+    expect(lojaDoEndereco("", [a, b])).toBeNull();
+    expect(lojaDoEndereco("?loja=", [a, b])).toBeNull();
+    expect(lojaDoEndereco("?loja=c", [a, b])).toBeNull();
   });
 });

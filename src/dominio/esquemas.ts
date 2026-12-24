@@ -13,7 +13,7 @@ const dinheiro = z.number("escreva um valor maior do que zero.").check(z.positiv
 const diaDaSemana = z.int().check(z.minimum(0), z.maximum(6));
 
 /** Famílias em que se filtra. O nome da cor é livre: "Azul-real" e "Azul-noite" são ambos "azul". */
-export const FAMILIAS = ["azul", "preto", "cinzento", "branco", "bege", "castanho", "verde", "vermelho", "rosa", "dourado"] as const;
+export const FAMILIAS = ["azul", "roxo", "preto", "cinzento", "branco", "bege", "castanho", "verde", "vermelho", "rosa", "dourado"] as const;
 export const OCASIOES = ["casamento", "trabalho", "cerimonia", "dia-a-dia"] as const;
 /** De onde vem cada preço. É isto que separa o que a marca publicou do que é exemplo. */
 export const FONTES_PRECO = ["publicado", "exemplo"] as const;

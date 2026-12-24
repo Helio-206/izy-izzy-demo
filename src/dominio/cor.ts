@@ -52,5 +52,5 @@ export function familiaDe(hex: string): Familia {
   if (h < 45) return l < 0.42 ? "castanho" : h >= 36 && croma > 0.4 && l < 0.66 ? "dourado" : "bege";
   if (h < 66) return l > 0.45 ? "dourado" : "verde";
   if (h < 175) return "verde";
-  return h < 275 || l <= 0.6 ? "azul" : "rosa";
+  return h < 252 ? "azul" : "roxo";
 }

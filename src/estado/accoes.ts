@@ -56,6 +56,11 @@ export function escolherLoja(loja: Pick<Estabelecimento, "id" | "nome">) {
   cliente.definir((c) => ({ ...c, lojaId: loja.id }));
   anunciar(`A tua loja é ${loja.nome}`);
 }
+/** Quem chega pelo código QR de uma loja já a encontra escolhida, e vê logo que o está. */
+export function chegarPelaLoja(loja: Pick<Estabelecimento, "id" | "nome">, mudar: () => void) {
+  cliente.definir((c) => ({ ...c, lojaId: loja.id }));
+  mostrarAviso(`A tua loja é ${loja.nome}`, { texto: "Mudar", fazer: () => { fecharAviso(); mudar(); } });
+}
 export const guardarTamanho = (tamanho: string | null, medidas?: Medidas) => cliente.definir((c) => ({ ...c, tamanho, medidas: medidas ?? c.medidas }));
 
 /** Junta um grupo inteiro de uma vez (o noivo e os padrinhos), com um só aviso e um só "Desfazer". */

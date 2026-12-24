@@ -21,6 +21,12 @@ export function textoDistancia(km: number): string {
   return `a uns ${km < 5 ? km.toFixed(1).replace(".", ",").replace(",0", "") : Math.round(km)} km`;
 }
 
+/** A loja que vem no endereço (…?loja=talatona), como num código QR colado à porta. */
+export function lojaDoEndereco(busca: string, abertas: Estabelecimento[]): Estabelecimento | null {
+  const id = new URLSearchParams(busca).get("loja")?.trim().toLowerCase();
+  return abertas.find((l) => l.id === id) ?? null;
+}
+
 /** O número da loja que tem WhatsApp. Se ela não publicou nenhum, o número geral da marca. */
 export const telefoneWhatsApp = (loja: Estabelecimento | null | undefined, geral: string) => loja?.telefones.find((t) => t.whatsapp)?.numero ?? geral;
 

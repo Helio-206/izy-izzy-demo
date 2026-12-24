@@ -37,6 +37,6 @@ describe("a que família pertence uma cor escolhida à mão", () => {
   it.each([
     ["#1f4aa6", "azul"], ["#232c4a", "azul"], ["#6fb3e6", "azul"], ["#1f2024", "preto"], ["#000000", "preto"], ["#46474e", "cinzento"], ["#a7a8b0", "cinzento"],
     ["#ffffff", "branco"], ["#f3efe4", "branco"], ["#e6c9ab", "bege"], ["#d9b384", "bege"], ["#5a2a22", "castanho"], ["#6a4632", "castanho"], ["#274640", "verde"], ["#5a6444", "verde"],
-    ["#6b1f30", "vermelho"], ["#c0202a", "vermelho"], ["#cf9b96", "rosa"], ["#e58fb5", "rosa"], ["#c9a24a", "dourado"],
+    ["#6b1f30", "vermelho"], ["#c0202a", "vermelho"], ["#5a35a8", "roxo"], ["#8e2f8f", "roxo"], ["#cf9b96", "rosa"], ["#e58fb5", "rosa"], ["#c9a24a", "dourado"],
   ] as const)("%s é %s", (hex, familia) => expect(familiaDe(hex)).toBe(familia));
 });
