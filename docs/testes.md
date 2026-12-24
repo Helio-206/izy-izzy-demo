@@ -23,7 +23,7 @@ Os testes "que não se aplicam" são de gestos que só existem noutro ecrã: por
 - **Aspecto:** ninguém aparece cortado no ar, a letra nunca passa por cima de letra, o preço e o WhatsApp estão sempre à mão.
 - **Rede fraca:** as fotografias que chegam tarde aparecem, nenhum fato se mostra vazio ou por pintar, e o telemóvel só descarrega o que está perto de se ver, na medida certa.
 
-Os testes correm sobre o site já compilado, num servidor que imita o GitHub Pages.
+Os testes correm sobre o site já compilado, num servidor que imita o GitHub Pages. Correram também contra o endereço público, nos três tamanhos, com o mesmo resultado (`URL_PUBLICO=https://… npm run test:e2e`).
 
 ## Numa rede fraca
 

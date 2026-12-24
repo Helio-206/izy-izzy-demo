@@ -91,7 +91,8 @@ test("as máscaras dos outros fatos não passam à frente do homem da abertura",
   await context.route(/figuras\/(?!abertura-)[a-z]+-\d+\.(avif|webp)$/, () => { /* as outras fotografias ficam por chegar */ });
   await page.goto("", { waitUntil: "commit" });
   await expect(page.locator("[data-abertura] .figura")).toHaveCSS("opacity", "1");
-  expect([...pedidas].map((n) => n.replace(/-\d+$/, ""))).toEqual(["abertura"]);
+  // A mesma fotografia pode vir em duas medidas, porque também está num cartão mais abaixo.
+  expect([...new Set([...pedidas].map((n) => n.replace(/-\d+$/, "")))]).toEqual(["abertura"]);
 });
 
 test("um fato nunca aparece por pintar", async ({ page, context }) => {
