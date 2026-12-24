@@ -5,9 +5,9 @@
 | Verificação | O que garante | Resultado | Comando |
 |---|---|---|---|
 | Regras | Preços, promoções, pedidos, mensagens, horários, tamanhos, cores e distâncias | 157 testes | `npm test` |
-| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 71 passam, 1 não se aplica | `npm run test:e2e -- --project=telemovel` |
-| Percursos no tablet | Os mesmos, em 820 × 1100 | 66 passam, 6 não se aplicam | `npm run test:e2e -- --project=tablet` |
-| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 67 passam, 5 não se aplicam | `npm run test:e2e -- --project=computador` |
+| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 77 passam, 1 não se aplica | `npm run test:e2e -- --project=telemovel` |
+| Percursos no tablet | Os mesmos, em 820 × 1100 | 71 passam, 7 não se aplicam | `npm run test:e2e -- --project=tablet` |
+| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 72 passam, 6 não se aplicam | `npm run test:e2e -- --project=computador` |
 | Acessibilidade | Regras WCAG 2.2 AA em todas as páginas, com o axe | Sem falhas | incluída nos percursos |
 | Tipos e estilo | TypeScript estrito e ESLint sem avisos | Limpo | `npm run tipos` e `npm run lint` |
 
@@ -21,8 +21,19 @@ Os testes "que não se aplicam" são de gestos que só existem noutro ecrã: por
 - **Painel:** mudar preços, criar artigos e cores, marcar promoções, abrir e fechar lojas, desfazer, exportar e importar, usar uma fotografia própria.
 - **Quando corre mal:** rede lenta, toques dados antes de a página acabar de carregar, navegador que não guarda dados, artigos, cores e tamanhos que entretanto saíram do catálogo, ficheiros estragados, ecrã de 320 px e letra aumentada a 130 %.
 - **Aspecto:** ninguém aparece cortado no ar, a letra nunca passa por cima de letra, o preço e o WhatsApp estão sempre à mão.
+- **Rede fraca:** as fotografias que chegam tarde aparecem, nenhum fato se mostra vazio ou por pintar, e o telemóvel só descarrega o que está perto de se ver, na medida certa.
 
 Os testes correm sobre o site já compilado, num servidor que imita o GitHub Pages.
+
+## Numa rede fraca
+
+Medido a 1,6 Mbit/s com 150 ms de espera, no telemóvel e sem nada em memória: tempo até a primeira fotografia estar completa.
+
+| Página | Antes da última revisão | Agora |
+|---|---|---|
+| Início | mais de 8 s | 2,0 s |
+| Noivo e padrinhos | mais de 8 s | 1,8 s |
+| Fato Baía | 6 a 8 s | 1,8 s |
 
 ## O que ainda não foi testado
 

@@ -82,7 +82,7 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
     <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <Cenario cor={cenario} data-por-baixo-do-topo="" data-partido="" className="deitado-solto sticky top-0 z-10 flex h-[calc(52*var(--svh))] min-h-[21rem] flex-col justify-end overflow-hidden lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
         <h1 className="titulo margens relative z-30 mb-auto pt-2 text-[2.5rem] lg:pt-6 lg:text-[4.75rem]">Noivo e padrinhos</h1>
-        <Comitiva noivo={corDe(noivo).tecido} padrinhos={corDe(padrinhos).tecido} quantos={quantos} largura={quantos >= 3 ? (quantos > 4 ? 7.4 : 6.3) : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 9.4 : 8.3) : undefined} altura={quantos >= 3 ? 4.4 : quantos === 2 ? 3.4 : 2.9} prioridade grande className="comitiva-grande" />
+        <Comitiva noivo={corDe(noivo).tecido} padrinhos={corDe(padrinhos).tecido} quantos={quantos} largura={quantos >= 3 ? (quantos > 4 ? 7.4 : 6.3) : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 9.4 : 8.3) : undefined} altura={quantos >= 3 ? 4.4 : quantos === 2 ? 3.4 : 2.9} prioridade className="comitiva-grande" />
         {quantos > PADRINHOS_A_VISTA && <p className="absolute right-(--margem) bottom-3 z-30 rounded-full bg-branco px-3 py-1 text-sm font-semibold text-noite">e mais {quantos - PADRINHOS_A_VISTA}</p>}
       </Cenario>
 

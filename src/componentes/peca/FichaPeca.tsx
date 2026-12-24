@@ -73,7 +73,7 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
           <Logo gravata="currentColor" className="absolute top-1/2 right-0 h-auto w-[calc(58*var(--svh))] origin-center translate-x-[43%] -translate-y-1/2 rotate-90 opacity-15 lg:w-[calc(80*var(--svh))]" />
           <ViewTransition name={`peca-${produto.id}`} share="peca" default="none">
             <div className={cor.imagem ? "absolute inset-0" : dePe ? "de-pe" : "absolute inset-0 grid place-items-center px-[14%] pt-(--topo) pb-[6%]"} style={dePe ? { "--larga": figura!.largura > figura!.altura * 0.5 ? "min(92%, 34rem)" : "min(64%, 23rem)", "--razao": figura!.largura / figura!.altura } as CSSProperties : undefined}>
-              <ImagemDaCor produto={produto} cor={cor} grande prioridade className={dePe ? "w-full" : "w-full max-w-lg"} />
+              <ImagemDaCor produto={produto} cor={cor} medida={dePe ? "(min-width: 64rem) 30rem, 60vw" : "(min-width: 64rem) 32rem, 62vw"} prioridade className={dePe ? "w-full" : "w-full max-w-lg"} />
             </div>
           </ViewTransition>
           {preco.promocao && <p className="absolute right-(--margem) bottom-5 rounded-full bg-gravata px-3.5 py-2 text-sm leading-none font-semibold text-branco lg:bottom-9">{preco.promocao.etiqueta}</p>}

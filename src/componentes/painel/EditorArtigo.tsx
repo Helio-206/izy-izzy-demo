@@ -99,7 +99,7 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
       <div ref={campos} className="md:grid md:min-h-full md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="md:sticky md:top-0 md:self-start">
           <Cenario cor={cor.cenario} className="relative h-[calc(38*var(--dvh))] overflow-hidden md:h-[calc(100*var(--dvh)-26.500rem)] md:min-h-72">
-            <div className={cor.imagem ? "absolute inset-0" : dePe ? "absolute inset-x-0 top-[6%] mx-auto flex w-[min(62%,17rem)] justify-center md:w-[72%]" : "absolute inset-0 grid place-items-center p-[10%]"}><ImagemDaCor produto={artigo} cor={cor} grande prioridade className="w-full" alt={`Como fica: ${artigo.nome || "artigo novo"}, ${cor.nome}`} /></div>
+            <div className={cor.imagem ? "absolute inset-0" : dePe ? "absolute inset-x-0 top-[6%] mx-auto flex w-[min(62%,17rem)] justify-center md:w-[72%]" : "absolute inset-0 grid place-items-center p-[10%]"}><ImagemDaCor produto={artigo} cor={cor} medida="17rem" prioridade className="w-full" alt={`Como fica: ${artigo.nome || "artigo novo"}, ${cor.nome}`} /></div>
             <p className="abertura__texto absolute inset-x-0 bottom-0 px-4 pt-10 pb-3"><span key={cor.nome} className="titulo block text-[1.75rem]">{cor.nome || NOMES_FAMILIA[cor.familia]}</span><Preco {...final} className="text-[0.9375rem] font-semibold" /></p>
           </Cenario>
           <div className="border-b border-linha p-4 md:border-r md:border-b-0">

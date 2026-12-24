@@ -11,10 +11,10 @@ export const PADRINHOS_A_VISTA = PADRINHOS.length;
 const PRETO = "#1f2024";
 export const DE_GALA: Partes = { lapela: PRETO, calca: PRETO, laco: PRETO };
 
-type Props = { noivo: string; padrinhos: string; quantos: number; /** Largura do quadro em cabeças. Mais pequena, as pontas saem da margem. */ largura?: number; /** A mesma medida, em ecrãs largos. */ noComputador?: number; altura?: number; prioridade?: boolean; grande?: boolean; className?: string };
+type Props = { noivo: string; padrinhos: string; quantos: number; /** Largura do quadro em cabeças. Mais pequena, as pontas saem da margem. */ largura?: number; /** A mesma medida, em ecrãs largos. */ noComputador?: number; altura?: number; prioridade?: boolean; className?: string };
 
 /** O noivo ao centro e os padrinhos à volta, cada grupo com a sua cor. */
-export function Comitiva({ noivo, padrinhos, quantos, largura, noComputador, altura = 4.55, prioridade, grande, className = "" }: Props) {
+export function Comitiva({ noivo, padrinhos, quantos, largura, noComputador, altura = 4.55, prioridade, className = "" }: Props) {
   const n = Math.min(PADRINHOS_A_VISTA, Math.max(0, quantos));
   const sitios = n ? SITIOS[n - 1]! : [];
   const [min, max] = [Math.min(0, ...sitios), Math.max(0, ...sitios)];
@@ -25,7 +25,7 @@ export function Comitiva({ noivo, padrinhos, quantos, largura, noComputador, alt
     const f = registo[figura]!;
     return (
       <div key={figura} className="absolute transition-[left,opacity] duration-700 ease-mola" style={{ left: `calc(50% + ${(x - meio - g.cara / g.cabeca).toFixed(3)} * var(--cabeca))`, top: `calc(${g.desce} * var(--cabeca))`, width: `calc(${(f.largura / g.cabeca).toFixed(3)} * var(--cabeca))`, zIndex: z } as CSSProperties}>
-        <Figura nome={figura} tecido={tecido} partes={partes} prioridade={prioridade} grande={grande} />
+        <Figura nome={figura} tecido={tecido} partes={partes} prioridade={prioridade} medida="(min-width: 64rem) 26vw, 42vw" />
       </div>
     );
   };

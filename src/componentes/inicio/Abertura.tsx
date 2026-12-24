@@ -18,6 +18,12 @@ import { Parede } from "../marca/Parede";
 /** Ao abrir, o fato troca três vezes de cor e pára: chega para se perceber que as cores mexem. */
 const ENTRADA = [1, 2, 0];
 
+/**
+ * A largura do homem da abertura, para o navegador escolher o ficheiro. No telemóvel são 80vw, mas pede-se como se fossem 62:
+ * ficam mais de dois pontos por píxel, que já não se distinguem de três, e descarrega-se metade.
+ */
+const MEDIDA = "(min-width: 64rem) 36rem, (min-width: 48rem) 27rem, 62vw";
+
 /** Quanto se aumenta, desvia e desce cada fotografia, para a cabeça ficar sempre no mesmo sítio e do mesmo tamanho entre IZY e IZZY. */
 function assento(figura: string) {
   const [g, a, f, fa] = [GENTE[figura]!, GENTE.abertura!, registo[figura]!, registo.abertura!];
@@ -37,15 +43,21 @@ export function Abertura({ produto: base }: { produto: Produto }) {
   const { visivel } = produtos.find((p) => p.id === produto.id) ?? { visivel: false };
   const [corId, setCor] = useState(produto.cores[0]!.id);
   const mexeu = useRef(false);
+  const quadro = useRef<HTMLDivElement>(null);
   const cor = produto.cores.find((c) => c.id === corId) ?? produto.cores[0]!;
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const relogios = ENTRADA.map((i, n) => setTimeout(() => {
+    let relogios: ReturnType<typeof setTimeout>[] = [];
+    const comecar = () => { relogios = ENTRADA.map((i, n) => setTimeout(() => {
       const c = produto.cores[i % produto.cores.length];
       if (!mexeu.current && document.visibilityState === "visible" && c) setCor(c.id);
-    }, 1500 * (n + 1)));
-    return () => relogios.forEach(clearTimeout);
+    }, 1500 * (n + 1))); };
+    // Só com o homem à vista: numa rede lenta mudava a cor de uma sala vazia.
+    const pronta = () => Boolean(quadro.current?.querySelector(".figura[data-pronta]") ?? !quadro.current?.querySelector(".figura"));
+    const olho = new MutationObserver(() => { if (pronta()) { olho.disconnect(); comecar(); } });
+    if (pronta()) comecar(); else olho.observe(quadro.current!, { subtree: true, attributes: true, attributeFilter: ["data-pronta"] });
+    return () => { olho.disconnect(); relogios.forEach(clearTimeout); };
     // Só na chegada.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -55,8 +67,8 @@ export function Abertura({ produto: base }: { produto: Produto }) {
     <Cenario cor={cor.cenario} como="section" aria-label="Abertura" data-por-baixo-do-topo="" data-abertura="" className="relative h-[calc(100*var(--svh)-var(--barra)-2.25rem)] max-h-[62rem] min-h-[34rem] overflow-hidden lg:min-h-[40rem]">
       {/* As letras abrem espaço para a cara. O centro desse espaço fica à esquerda do meio, porque IZY é mais curto do que IZZY. */}
       <Parede className="absolute inset-x-(--margem) top-[calc(var(--topo)+0.5rem)] h-[13.200vw] md:top-[calc(var(--topo)+2vh)] md:h-[14vw] lg:h-[min(15.700vw,calc((100vw-2*var(--margem))/5.650),20rem)]" />
-      <div className="entra absolute top-[calc(var(--topo)-0.5rem)] left-[44.800%] w-[min(80vw,21rem)] -translate-x-[48.300%] md:top-[calc(var(--topo)-0.5vh)] md:w-[min(46vw,27rem)] lg:left-[calc(var(--margem)+(100%-2*var(--margem))*0.430)] lg:w-[min(38vw,36rem)]">
-        {produto.figura === base.figura || cor.imagem ? <ImagemDaCor produto={produto} cor={cor} grande prioridade /> : <div className="relative" style={assento(produto.figura!)}><ImagemDaCor produto={produto} cor={cor} grande prioridade /></div>}
+      <div ref={quadro} className="entra absolute top-[calc(var(--topo)-0.5rem)] left-[44.800%] w-[min(80vw,21rem)] -translate-x-[48.300%] md:top-[calc(var(--topo)-0.5vh)] md:w-[min(46vw,27rem)] lg:left-[calc(var(--margem)+(100%-2*var(--margem))*0.430)] lg:w-[min(38vw,36rem)]">
+        {produto.figura === base.figura || cor.imagem ? <ImagemDaCor produto={produto} cor={cor} medida={MEDIDA} prioridade /> : <div className="relative" style={assento(produto.figura!)}><ImagemDaCor produto={produto} cor={cor} medida={MEDIDA} prioridade /></div>}
       </div>
 
       <div className="abertura__texto margens absolute inset-x-0 bottom-0 pt-20 pb-4 md:pb-10 lg:top-[calc(var(--topo)+min(22vw,20rem))] lg:right-0 lg:left-[64%] lg:pr-10 lg:flex lg:flex-col lg:justify-center lg:pt-0 lg:pl-0">

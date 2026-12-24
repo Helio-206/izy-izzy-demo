@@ -106,13 +106,15 @@
   .cenario :focus-visible { outline-color: currentColor; }
 
   /* ---------- figura: uma fotografia, todas as cores ---------- */
-  .figura { position: relative; isolation: isolate; aspect-ratio: var(--razao); mask: var(--silhueta) 0 0 / 100% 100% no-repeat; }
-  .figura { transition: opacity 0.35s; }
+  .figura { position: relative; isolation: isolate; aspect-ratio: var(--razao); transition: opacity 0.35s; }
+  /* Uma máscara escrita aqui descarrega logo, veja-se ou não. Só se escreve quando a fotografia já chegou: ver vestir(), em apontar.ts. */
   [data-js] .figura:not([data-pronta]) { opacity: 0; }
+  html:not([data-js]) .figura, .figura[data-pronta] { mask: var(--silhueta) 0 0 / 100% 100% no-repeat; }
+  html:not([data-js]) :is(.figura__pano, .figura__luz), .figura[data-pronta] :is(.figura__pano, .figura__luz) { mask: var(--pano) 0 0 / 100% 100% no-repeat; }
   .figura > picture, .figura > picture > img { display: block; width: 100%; height: 100%; }
-  .figura__pano { position: absolute; inset: 0; mix-blend-mode: multiply; mask: var(--pano) 0 0 / 100% 100% no-repeat; transition: background-color 0.75s var(--ease-pano); }
+  .figura__pano { position: absolute; inset: 0; mix-blend-mode: multiply; transition: background-color 0.75s var(--ease-pano); }
   /* Nos tecidos claros a luz entra também nas dobras. */
-  .figura__luz { position: absolute; inset: 0; mix-blend-mode: screen; mask: var(--pano) 0 0 / 100% 100% no-repeat; transition: background-color 0.75s var(--ease-pano); }
+  .figura__luz { position: absolute; inset: 0; mix-blend-mode: screen; transition: background-color 0.75s var(--ease-pano); }
 
   /* Quem está de pé chega sempre ao fundo do cenário, seja qual for o feitio do ecrã: um corpo cortado no ar parecia engano. */
   .palco { container-type: size; }

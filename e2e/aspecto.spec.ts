@@ -84,3 +84,53 @@ test("uma fotografia que chega depois de a página acordar também aparece", asy
     }
   }
 });
+
+test("as máscaras dos outros fatos não passam à frente do homem da abertura", async ({ page, context }) => {
+  const pedidas = new Set<string>();
+  page.on("request", (r) => { const m = /figuras\/([a-z]+-\d+)-[a-z]\.webp$/.exec(r.url()); if (m) pedidas.add(m[1]!); });
+  await context.route(/figuras\/(?!abertura-)[a-z]+-\d+\.(avif|webp)$/, () => { /* as outras fotografias ficam por chegar */ });
+  await page.goto("", { waitUntil: "commit" });
+  await expect(page.locator("[data-abertura] .figura")).toHaveCSS("opacity", "1");
+  expect([...pedidas].map((n) => n.replace(/-\d+$/, ""))).toEqual(["abertura"]);
+});
+
+test("um fato nunca aparece por pintar", async ({ page, context }) => {
+  let soltar = () => {};
+  const presas = new Promise<void>((ok) => { soltar = ok; });
+  await context.route(/figuras\/[a-z]+-\d+-p\.webp$/, async (r) => { await presas; await r.continue().catch(() => {}); });
+  await page.goto("catalogo/", { waitUntil: "commit" });
+  const figura = page.getByRole("article").first().locator(".figura");
+  await page.waitForTimeout(900);
+  await expect(figura).toHaveCSS("opacity", "0");
+  soltar();
+  await expect(figura).toHaveCSS("opacity", "1");
+});
+
+test("as cores da abertura só mudam sozinhas com o homem à vista", async ({ page, context }) => {
+  let soltar = () => {};
+  const presa = new Promise<void>((ok) => { soltar = ok; });
+  await context.route(/figuras\/abertura-\d+\.(avif|webp)$/, async (r) => { await presa; await r.continue().catch(() => {}); });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("", { waitUntil: "commit" });
+  const primeira = page.locator("[data-abertura]").getByRole("radio").first();
+  await page.waitForTimeout(3400);
+  await expect(primeira).toBeChecked();
+  soltar();
+  await expect(primeira).not.toBeChecked({ timeout: 4000 });
+});
+
+test("num telemóvel, a abertura pede a medida do meio e não a grande", async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== "telemovel");
+  const contexto = await browser.newContext({ baseURL, viewport: { width: 390, height: 780 }, deviceScaleFactor: 3 });
+  const page = await contexto.newPage();
+  const medidas = new Set<string>();
+  page.on("request", (r) => { const m = /figuras\/abertura-(\d+)[.-]/.exec(r.url()); if (m) medidas.add(m[1]!); });
+  await page.goto("", { waitUntil: "commit" });
+  const figura = page.locator("[data-abertura] .figura");
+  await expect(figura).toHaveCSS("opacity", "1");
+  expect([...medidas]).toContain("760");
+  expect([...medidas]).not.toContain("1080");
+  // As máscaras acompanham a medida da fotografia, para o pano assentar ao pixel.
+  expect(await figura.locator(".figura__pano").first().evaluate((e) => getComputedStyle(e).maskImage)).toMatch(/abertura-760-p\.webp/);
+  await contexto.close();
+});

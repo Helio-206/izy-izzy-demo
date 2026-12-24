@@ -31,7 +31,7 @@ export function Comitivas() {
           <Link href={`/noivos/?noivo=${p.noivo}&padrinhos=${p.padrinhos}`} className="botao botao-claro mt-4 w-full">Montar o meu grupo</Link>
         </div>
       </div>
-      <Comitiva noivo={corDe(p.noivo).tecido} padrinhos={padrinhos} quantos={4} largura={6.3} noComputador={9.6} altura={4.4} grande className="mt-6 lg:mt-4" />
+      <Comitiva noivo={corDe(p.noivo).tecido} padrinhos={padrinhos} quantos={4} largura={6.3} noComputador={9.6} altura={4.4} className="mt-6 lg:mt-4" />
     </Cenario>
   );
 }

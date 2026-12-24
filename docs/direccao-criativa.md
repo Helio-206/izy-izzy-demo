@@ -40,6 +40,8 @@ As duas vão com o site, por isso nada se pede a outros servidores.
 
 Cada modelo tem uma só fotografia, com o pano já sem cor e uma máscara que separa o tecido da pele, da camisa e dos sapatos. O navegador pinta o pano. Uma cor nova criada no painel funciona logo, sem nova imagem.
 
+Há três medidas de cada figura (520, 760 e perto de 1080 píxeis de largura) e o navegador escolhe a mais leve que fica nítida. As máscaras só se pedem com a fotografia, na mesma medida: ver `vestir()` em `src/componentes/apontar.ts`.
+
 Regras que o trabalho seguiu:
 
 - Só se muda a roupa e o fundo. Caras, corpos e mãos ficam como o fotógrafo os fez.
