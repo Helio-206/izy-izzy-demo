@@ -1,3 +1,5 @@
+import type { Familia } from "./esquemas";
+
 type RGB = [number, number, number];
 const lerHex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
 const paraHex = (c: RGB) => `#${c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, "0")).join("")}`;
@@ -27,4 +29,28 @@ export function cenarioDe(tecido: string): string {
     cor = misturar(cor, letra === "clara" ? "#000000" : "#ffffff", 0.05);
   }
   return cor;
+}
+
+/** Na fotografia de base o pano branco à luz normal vale 86%. A tinta compensa, para o fato ficar da cor do tecido. */
+const LUZ = 0.862;
+export const tintaDe = (tecido: string) => paraHex(lerHex(tecido).map((v) => v / LUZ) as RGB);
+/** Quanta luz entra nas dobras: nada nos tecidos escuros, um pouco nos claros. */
+export function luzDe(tecido: string): string {
+  const l = luminancia(tecido);
+  return misturar("#000000", tecido, l < 0.18 ? 0 : Math.min(0.24, (l - 0.18) * 0.42));
+}
+
+/** A família em que se filtra, a partir da cor escolhida no painel. A loja pode sempre trocar. */
+export function familiaDe(hex: string): Familia {
+  const [r, g, b] = lerHex(hex);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const croma = max - min, l = (max + min) / 2;
+  if (l > 0.88) return "branco";
+  if (croma < 0.075) return l < 0.17 ? "preto" : "cinzento";
+  const h = (60 * (max === r ? (g - b) / croma : max === g ? 2 + (b - r) / croma : 4 + (r - g) / croma) + 360) % 360;
+  if (h < 15 || h >= 320) return l > 0.56 ? "rosa" : h >= 5 && h < 15 && croma < 0.3 ? "castanho" : "vermelho";
+  if (h < 45) return l < 0.42 ? "castanho" : h >= 36 && croma > 0.4 && l < 0.66 ? "dourado" : "bege";
+  if (h < 66) return l > 0.45 ? "dourado" : "verde";
+  if (h < 175) return "verde";
+  return h < 275 || l <= 0.6 ? "azul" : "rosa";
 }

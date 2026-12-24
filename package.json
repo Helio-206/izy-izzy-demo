@@ -22,8 +22,8 @@
     "tipos": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "imagens": "node ferramentas/imagens.mjs",
-    "icones": "node ferramentas/icones.mjs"
+    "icones": "node ferramentas/icones.mjs",
+    "partilha": "node ferramentas/partilha.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",

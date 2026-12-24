@@ -33,9 +33,9 @@ export function sugerirTamanho({ peito, cintura, altura }: Medidas): Sugestao | 
   const calca = cintura !== null && dentro(cintura, LIMITES.cintura) ? parDe(cintura + 12) : null;
   const comprimento = altura === null || !dentro(altura, LIMITES.altura) ? null : altura < 170 ? "curto" : altura > 184 ? "longo" : "normal";
   const notas: string[] = [];
-  if (calca !== null && Math.abs(calca - casaco) >= 2) notas.push("Casaco e calça ficam em tamanhos diferentes. Diga à loja, para saber se vendem as peças em separado.");
+  if (calca !== null && Math.abs(calca - casaco) >= 2) notas.push("Casaco e calça ficam em tamanhos diferentes. Diz à loja, para saberes se vendem as peças em separado.");
   if (comprimento === "curto") notas.push("Pela altura, a manga e a bainha devem precisar de subir.");
-  if (comprimento === "longo") notas.push("Pela altura, confirme na prova o comprimento da manga e da calça.");
+  if (comprimento === "longo") notas.push("Pela altura, confirma na prova o comprimento da manga e da calça.");
   return { casaco: String(casaco), calca: calca === null ? null : String(calca), comprimento, notas };
 }
 
@@ -61,3 +61,6 @@ export function textoMedidas({ peito, cintura, altura }: Medidas): string {
   const partes = [peito && `peito ${peito} cm`, cintura && `cintura ${cintura} cm`, altura && `altura ${textoAltura(altura)}`].filter(Boolean).join(", ");
   return partes.charAt(0).toUpperCase() + partes.slice(1);
 }
+
+/** A marca fala em letras (S a 4XL) e os clientes em números. É a equivalência habitual no pronto a vestir masculino. */
+export const LETRAS: Record<string, string> = { "46": "S", "48": "M", "50": "L", "52": "XL", "54": "2XL", "56": "3XL", "58": "4XL" };

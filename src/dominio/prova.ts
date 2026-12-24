@@ -1,7 +1,7 @@
 import type { Catalogo, Produto } from "./esquemas";
 
-const cor = (id: string, nome: string, familia: Produto["cores"][number]["familia"]) => ({ id, nome, familia, tecido: "#123456", cenario: "#234567", imagens: [] });
-const base = { resumo: "", descricao: "", tecido: "", inclui: [], sinonimos: [], combina: [], destaque: false, visivel: true, precoFonte: "exemplo", precoPublicadoEm: null } as const;
+const cor = (id: string, nome: string, familia: Produto["cores"][number]["familia"]) => ({ id, nome, familia, tecido: "#123456", cenario: "#234567", imagem: null });
+const base: Pick<Produto, "figura" | "partes" | "resumo" | "descricao" | "tecido" | "inclui" | "sinonimos" | "combina" | "destaque" | "visivel" | "precoFonte" | "precoPublicadoEm"> = { figura: null, partes: { lapela: null, calca: null, laco: null }, resumo: "", descricao: "", tecido: "", inclui: [], sinonimos: [], combina: [], destaque: false, visivel: true, precoFonte: "exemplo", precoPublicadoEm: null };
 
 /** Catálogo pequeno e fixo, só para os testes. */
 export const catalogoDeProva: Catalogo = {

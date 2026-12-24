@@ -3,9 +3,10 @@ import { formatarKwanzas, lerKwanzas, textoPreco } from "./preco";
 
 describe("formatarKwanzas", () => {
   test("escreve como a loja escreve nas publicações", () => {
-    expect(formatarKwanzas(70000)).toBe("70.000,00 Kz");
-    expect(formatarKwanzas(1250000)).toBe("1.250.000,00 Kz");
-    expect(formatarKwanzas(950)).toBe("950,00 Kz");
+    expect(formatarKwanzas(70000)).toBe("70.000 Kz");
+    expect(formatarKwanzas(1250000)).toBe("1.250.000 Kz");
+    expect(formatarKwanzas(950)).toBe("950 Kz");
+    expect(formatarKwanzas(12500.5)).toBe("12.500,50 Kz");
   });
 });
 
@@ -14,7 +15,7 @@ describe("textoPreco", () => {
     expect(textoPreco(null)).toBe("Preço sob consulta");
   });
   test("com preço, mostra o valor em kwanzas", () => {
-    expect(textoPreco(70000)).toBe("70.000,00 Kz");
+    expect(textoPreco(70000)).toBe("70.000 Kz");
   });
 });
 
@@ -32,7 +33,7 @@ describe("lerKwanzas", () => {
     expect(lerKwanzas("1.000.000.000")).toEqual({ ok: false, erro: "O valor é demasiado alto. Confirme os zeros." });
   });
   test("diz como se escreve um preço", () => {
-    expect(lerKwanzas("barato")).toEqual({ ok: false, erro: "Escreva só o valor, por exemplo 85.000,00, ou deixe vazio." });
+    expect(lerKwanzas("barato")).toEqual({ ok: false, erro: "Escreva só o valor, por exemplo 85.000, ou deixe vazio." });
   });
   test("recusa texto, zero e valores negativos", () => {
     for (const mau of ["barato", "0", "-500", "12,345,67"]) expect(lerKwanzas(mau).ok).toBe(false);

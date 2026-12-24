@@ -1,0 +1,34 @@
+"use client";
+
+import { useId, useState } from "react";
+import type { Produto } from "@/dominio/esquemas";
+import { guardarEm } from "@/dominio/painel";
+import { formatarKwanzas, lerKwanzas } from "@/dominio/preco";
+import { mudarCatalogo } from "@/estado/rascunho";
+
+const mostrar = (p: number | null) => (p === null ? "" : formatarKwanzas(p).replace(" Kz", ""));
+
+/** Mudar um preço é o que se faz mais vezes: muda-se na própria lista. */
+export function PrecoRapido({ produto }: { produto: Produto }) {
+  const id = useId();
+  const [escrito, setEscrito] = useState<string | null>(null);
+  const lido = lerKwanzas(escrito ?? "");
+  const mau = escrito !== null && !lido.ok;
+  const guardar = () => {
+    if (escrito === null || !lido.ok) return;
+    if (lido.valor !== produto.preco) mudarCatalogo((c) => ({ ...c, produtos: guardarEm(c.produtos, { ...produto, preco: lido.valor, precoFonte: "exemplo", precoPublicadoEm: null }) }), `${produto.nome}: ${lido.valor === null ? "preço sob consulta" : formatarKwanzas(lido.valor)}`);
+    setEscrito(null);
+  };
+  return (
+    <span className="relative inline-flex items-center">
+      <label htmlFor={id} className="sr-only">Preço de {produto.nome}, em kwanzas</label>
+      <input
+        id={id} inputMode="numeric" autoComplete="off" placeholder="Sob consulta" value={escrito ?? mostrar(produto.preco)} aria-invalid={mau} title={mau && !lido.ok ? lido.erro : undefined}
+        onFocus={(e) => { setEscrito(mostrar(produto.preco)); const campo = e.currentTarget; requestAnimationFrame(() => campo.select()); }} onChange={(e) => setEscrito(e.target.value)} onBlur={() => { if (mau) setEscrito(null); else guardar(); }}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!mau) e.currentTarget.blur(); } if (e.key === "Escape") { setEscrito(null); e.currentTarget.blur(); } }}
+        className="campo algarismos min-h-11 w-32 py-1.5 pr-9 text-right text-base font-semibold"
+      />
+      <span aria-hidden="true" className="pointer-events-none absolute right-2.5 text-sm text-noite-2">Kz</span>
+    </span>
+  );
+}

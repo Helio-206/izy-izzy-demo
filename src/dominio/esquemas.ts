@@ -29,10 +29,13 @@ export const esquemaCor = z.object({
   tecido: hexadecimal,
   /** A cor do cenário, do mesmo tom, que veste a página. */
   cenario: hexadecimal,
-  /** A primeira é a principal. Sem nenhuma, o site mostra que falta a fotografia. */
-  imagens: z.array(z.string().check(z.minLength(1))).check(z.maxLength(6, "use no máximo 6 fotografias por cor.")),
+  /** Fotografia própria desta cor. Sem ela, o site pinta a figura do artigo com a cor do tecido. */
+  imagem: z.nullable(z.string().check(z.minLength(1))),
 });
 export type Cor = z.infer<typeof esquemaCor>;
+
+export const esquemaPartes = z.object({ lapela: z.nullable(hexadecimal), calca: z.nullable(hexadecimal), laco: z.nullable(hexadecimal) });
+export type Partes = z.infer<typeof esquemaPartes>;
 
 export const esquemaProduto = z.object({
   id: identificador,
@@ -46,6 +49,10 @@ export const esquemaProduto = z.object({
   inclui: frases,
   /** Como as pessoas também lhe chamam. */
   sinonimos: z.array(texto(1, 40)).check(z.maxLength(20, "use no máximo 20 nomes.")),
+  /** Fotografia de base que se pinta de todas as cores. */
+  figura: z.nullable(z.string()),
+  /** O que não segue a cor do casaco: um smoking tem lapela, calça e laço pretos. */
+  partes: esquemaPartes,
   cores: z.array(esquemaCor).check(z.minLength(1, "junte pelo menos uma cor."), z.maxLength(12, "use no máximo 12 cores.")),
   grelha: z.enum(CHAVES_GRELHA),
   tamanhos: z.array(z.string()).check(z.minLength(1, "escolha pelo menos um tamanho.")),

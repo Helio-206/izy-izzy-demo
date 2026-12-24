@@ -1,0 +1,1391 @@
+{
+  "categorias": [
+    {
+      "id": "social",
+      "nome": "Fatos sociais",
+      "singular": "fato social",
+      "resumo": "De um botão, de dois, trespassados e com colete.",
+      "sinonimos": [
+        "fato",
+        "terno",
+        "social",
+        "executivo"
+      ]
+    },
+    {
+      "id": "noivos",
+      "nome": "Fatos de noivo",
+      "singular": "fato de noivo",
+      "resumo": "Smokings para o noivo e para quem o acompanha ao altar.",
+      "sinonimos": [
+        "noivo",
+        "casamento",
+        "smoking"
+      ]
+    },
+    {
+      "id": "safari",
+      "nome": "Safaris",
+      "singular": "safari",
+      "resumo": "Camisa-casaco e calça do mesmo tecido, para o calor de Luanda.",
+      "sinonimos": [
+        "safari",
+        "conjunto"
+      ]
+    },
+    {
+      "id": "acessorios",
+      "nome": "Acessórios",
+      "singular": "acessório",
+      "resumo": "Laços, gravatas, sapatos e o que falta para fechar o conjunto.",
+      "sinonimos": [
+        "acessorio"
+      ]
+    }
+  ],
+  "produtos": [
+    {
+      "ocasioes": [
+        "trabalho",
+        "cerimonia",
+        "casamento"
+      ],
+      "descricao": "Casaco de um botão, com lapela de entalhe e dois bolsos de pala. Calça direita, do mesmo tecido.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Calça"
+      ],
+      "sinonimos": [
+        "fato completo",
+        "terno",
+        "duas peças",
+        "clássico"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "publicado",
+      "precoPublicadoEm": "2026-11-19",
+      "combina": [
+        "laco-de-veludo",
+        "sapato-oxford",
+        "gravata-de-padrao"
+      ],
+      "destaque": true,
+      "visivel": true,
+      "id": "fato-marginal",
+      "referencia": "DEMO-S01",
+      "nome": "Fato Marginal",
+      "categoria": "social",
+      "figura": "abertura",
+      "resumo": "Um botão e lapela de entalhe. De gravata vai ao escritório, de laço vai à festa.",
+      "cores": [
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#3e63b2",
+          "imagem": null
+        },
+        {
+          "id": "azul-noite",
+          "nome": "Azul-noite",
+          "familia": "azul",
+          "tecido": "#232c4a",
+          "cenario": "#424a63",
+          "imagem": null
+        },
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#45605b",
+          "imagem": null
+        },
+        {
+          "id": "areia",
+          "nome": "Areia",
+          "familia": "bege",
+          "tecido": "#d9b384",
+          "cenario": "#dfbf98",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        }
+      ],
+      "preco": 99000
+    },
+    {
+      "ocasioes": [
+        "cerimonia",
+        "casamento"
+      ],
+      "descricao": "O casaco cruza à frente e a lapela em bico alarga os ombros. Fica bem com camisa escura, sem gravata.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Calça"
+      ],
+      "sinonimos": [
+        "trespassado",
+        "cruzado",
+        "jaquetão",
+        "terno"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "cinto-de-pele",
+        "botoes-de-punho",
+        "sapato-de-fivelas"
+      ],
+      "destaque": true,
+      "visivel": true,
+      "id": "fato-baia",
+      "referencia": "DEMO-S02",
+      "nome": "Fato Baía",
+      "categoria": "social",
+      "figura": "trespassado",
+      "resumo": "Trespassado de seis botões, com lapela em bico.",
+      "cores": [
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "azul-noite",
+          "nome": "Azul-noite",
+          "familia": "azul",
+          "tecido": "#232c4a",
+          "cenario": "#424a63",
+          "imagem": null
+        },
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "azul-celeste",
+          "nome": "Azul-celeste",
+          "familia": "azul",
+          "tecido": "#6fb3e6",
+          "cenario": "#86bfea",
+          "imagem": null
+        },
+        {
+          "id": "caqui",
+          "nome": "Caqui",
+          "familia": "verde",
+          "tecido": "#8a7857",
+          "cenario": "#9d8e72",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        }
+      ],
+      "preco": 109000
+    },
+    {
+      "ocasioes": [
+        "trabalho",
+        "dia-a-dia",
+        "cerimonia"
+      ],
+      "descricao": "Casaco de dois botões com lapela de entalhe. É o corte mais fácil de usar durante a semana.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Calça"
+      ],
+      "sinonimos": [
+        "clássico",
+        "dois botões",
+        "executivo",
+        "terno"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "publicado",
+      "precoPublicadoEm": "2026-11-19",
+      "combina": [
+        "gravata-de-padrao",
+        "cinto-de-pele",
+        "sapato-oxford"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "fato-miramar",
+      "referencia": "DEMO-S03",
+      "nome": "Fato Miramar",
+      "categoria": "social",
+      "figura": "classico",
+      "resumo": "Dois botões. O fato que serve para quase tudo.",
+      "cores": [
+        {
+          "id": "areia",
+          "nome": "Areia",
+          "familia": "bege",
+          "tecido": "#d9b384",
+          "cenario": "#dfbf98",
+          "imagem": null
+        },
+        {
+          "id": "azul-noite",
+          "nome": "Azul-noite",
+          "familia": "azul",
+          "tecido": "#232c4a",
+          "cenario": "#424a63",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        },
+        {
+          "id": "cinza-claro",
+          "nome": "Cinza-claro",
+          "familia": "cinzento",
+          "tecido": "#a7a8b0",
+          "cenario": "#b5b6bd",
+          "imagem": null
+        },
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        }
+      ],
+      "preco": 99000
+    },
+    {
+      "ocasioes": [
+        "trabalho",
+        "cerimonia",
+        "casamento"
+      ],
+      "descricao": "Tiras o casaco e continuas composto: o colete tem lapela própria e quatro botões à vista.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Colete",
+        "Calça"
+      ],
+      "sinonimos": [
+        "três peças",
+        "com colete",
+        "terno"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "botoes-de-punho",
+        "sapato-de-fivelas",
+        "gravata-de-padrao"
+      ],
+      "destaque": true,
+      "visivel": true,
+      "id": "fato-ilha",
+      "referencia": "DEMO-S04",
+      "nome": "Fato Ilha",
+      "categoria": "social",
+      "figura": "trespecas",
+      "resumo": "Três peças, com colete trespassado.",
+      "cores": [
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#3e63b2",
+          "imagem": null
+        },
+        {
+          "id": "azul-noite",
+          "nome": "Azul-noite",
+          "familia": "azul",
+          "tecido": "#232c4a",
+          "cenario": "#424a63",
+          "imagem": null
+        },
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        }
+      ],
+      "preco": 119000
+    },
+    {
+      "ocasioes": [
+        "casamento",
+        "cerimonia"
+      ],
+      "descricao": "Casaco de um botão, colete e calça no mesmo tom. Pede gravata escura e sapato preto.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Colete",
+        "Calça"
+      ],
+      "sinonimos": [
+        "três peças",
+        "claro",
+        "com colete",
+        "terno"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "gravata-de-padrao",
+        "sapato-oxford",
+        "cinto-de-pele"
+      ],
+      "destaque": true,
+      "visivel": true,
+      "id": "fato-maianga",
+      "referencia": "DEMO-S05",
+      "nome": "Fato Maianga",
+      "categoria": "social",
+      "figura": "marfim",
+      "resumo": "Três peças em tons claros, para festas de dia.",
+      "cores": [
+        {
+          "id": "champanhe",
+          "nome": "Champanhe",
+          "familia": "bege",
+          "tecido": "#e6c9ab",
+          "cenario": "#d3bba2",
+          "imagem": null
+        },
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "rosa",
+          "nome": "Rosa seco",
+          "familia": "rosa",
+          "tecido": "#cf9b96",
+          "cenario": "#d7aba7",
+          "imagem": null
+        },
+        {
+          "id": "azul-celeste",
+          "nome": "Azul-celeste",
+          "familia": "azul",
+          "tecido": "#6fb3e6",
+          "cenario": "#86bfea",
+          "imagem": null
+        },
+        {
+          "id": "areia",
+          "nome": "Areia",
+          "familia": "bege",
+          "tecido": "#d9b384",
+          "cenario": "#dfbf98",
+          "imagem": null
+        },
+        {
+          "id": "cinza-claro",
+          "nome": "Cinza-claro",
+          "familia": "cinzento",
+          "tecido": "#a7a8b0",
+          "cenario": "#b5b6bd",
+          "imagem": null
+        }
+      ],
+      "preco": 119000
+    },
+    {
+      "ocasioes": [
+        "cerimonia"
+      ],
+      "descricao": "Um fio preto desenha a lapela e os bolsos. Com camisa clara, dispensa gravata.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Calça"
+      ],
+      "sinonimos": [
+        "debruado",
+        "festa",
+        "terno"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "sapato-oxford",
+        "cinto-de-pele"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "fato-mussulo",
+      "referencia": "DEMO-S06",
+      "nome": "Fato Mussulo",
+      "categoria": "social",
+      "figura": "debrum",
+      "resumo": "Debrum preto na lapela e nos bolsos. Feito para a noite.",
+      "cores": [
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#3e63b2",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#45605b",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        }
+      ],
+      "preco": 89000
+    },
+    {
+      "ocasioes": [
+        "casamento"
+      ],
+      "descricao": "Casaco de um botão forrado, com desenho no próprio tecido. A lapela, a calça e o laço são pretos.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Calça",
+        "Laço"
+      ],
+      "sinonimos": [
+        "smoking",
+        "noivo",
+        "dinner jacket",
+        "casamento"
+      ],
+      "partes": {
+        "lapela": "#1f2024",
+        "calca": "#1f2024",
+        "laco": "#1f2024"
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "publicado",
+      "precoPublicadoEm": "2026-11-19",
+      "combina": [
+        "sapato-oxford",
+        "botoes-de-punho",
+        "laco-de-veludo"
+      ],
+      "destaque": true,
+      "visivel": true,
+      "id": "smoking-luar",
+      "referencia": "DEMO-N01",
+      "nome": "Smoking Luar",
+      "categoria": "noivos",
+      "figura": "noivo",
+      "resumo": "Casaco claro, lapela redonda preta, calça e laço pretos.",
+      "cores": [
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "champanhe",
+          "nome": "Champanhe",
+          "familia": "bege",
+          "tecido": "#e6c9ab",
+          "cenario": "#d3bba2",
+          "imagem": null
+        },
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#3e63b2",
+          "imagem": null
+        },
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#45605b",
+          "imagem": null
+        }
+      ],
+      "preco": 95000
+    },
+    {
+      "ocasioes": [
+        "casamento",
+        "cerimonia"
+      ],
+      "descricao": "Casaco trespassado de quatro botões forrados e calça do mesmo tecido, com um desenho miúdo que só se vê de perto.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Calça",
+        "Laço"
+      ],
+      "sinonimos": [
+        "smoking",
+        "noivo",
+        "trespassado",
+        "gala"
+      ],
+      "partes": {
+        "lapela": "#1f2024",
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "sapato-oxford",
+        "botoes-de-punho"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "smoking-fortaleza",
+      "referencia": "DEMO-N02",
+      "nome": "Smoking Fortaleza",
+      "categoria": "noivos",
+      "figura": "gala",
+      "resumo": "Trespassado, com lapela redonda preta.",
+      "cores": [
+        {
+          "id": "azul-noite",
+          "nome": "Azul-noite",
+          "familia": "azul",
+          "tecido": "#232c4a",
+          "cenario": "#424a63",
+          "imagem": null
+        },
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#3e63b2",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        }
+      ],
+      "preco": 115000
+    },
+    {
+      "ocasioes": [
+        "casamento",
+        "cerimonia"
+      ],
+      "descricao": "Lapela de entalhe preta sobre casaco de cor. Bom para o noivo que quer cor e para os padrinhos que querem preto.",
+      "tecido": "",
+      "inclui": [
+        "Casaco",
+        "Calça",
+        "Laço"
+      ],
+      "sinonimos": [
+        "smoking",
+        "noivo",
+        "padrinho"
+      ],
+      "partes": {
+        "lapela": "#1f2024",
+        "calca": "#1f2024",
+        "laco": "#1f2024"
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "fato",
+      "precoFonte": "publicado",
+      "precoPublicadoEm": "2026-11-19",
+      "combina": [
+        "sapato-oxford",
+        "laco-de-veludo"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "smoking-alvalade",
+      "referencia": "DEMO-N03",
+      "nome": "Smoking Alvalade",
+      "categoria": "noivos",
+      "figura": "abertura",
+      "resumo": "Casaco de cor, com lapela, calça e laço pretos.",
+      "cores": [
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#3e63b2",
+          "imagem": null
+        },
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#45605b",
+          "imagem": null
+        },
+        {
+          "id": "champanhe",
+          "nome": "Champanhe",
+          "familia": "bege",
+          "tecido": "#e6c9ab",
+          "cenario": "#d3bba2",
+          "imagem": null
+        }
+      ],
+      "preco": 95000
+    },
+    {
+      "ocasioes": [
+        "dia-a-dia",
+        "trabalho"
+      ],
+      "descricao": "Gola aberta, botões à frente e dois bolsos no peito. Usa-se por fora da calça.",
+      "tecido": "",
+      "inclui": [
+        "Camisa-casaco",
+        "Calça"
+      ],
+      "sinonimos": [
+        "fato safari",
+        "conjunto safari",
+        "balalaica",
+        "manga curta"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "46",
+        "48",
+        "50",
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "grelha": "safari",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "cinto-de-pele",
+        "sapato-de-fivelas"
+      ],
+      "destaque": true,
+      "visivel": true,
+      "id": "safari-quissama",
+      "referencia": "DEMO-F01",
+      "nome": "Safari Quissama",
+      "categoria": "safari",
+      "figura": "safari",
+      "resumo": "Camisa-casaco de manga curta e calça do mesmo tecido.",
+      "cores": [
+        {
+          "id": "caqui",
+          "nome": "Caqui",
+          "familia": "verde",
+          "tecido": "#8a7857",
+          "cenario": "#9d8e72",
+          "imagem": null
+        },
+        {
+          "id": "azul-noite",
+          "nome": "Azul-noite",
+          "familia": "azul",
+          "tecido": "#232c4a",
+          "cenario": "#424a63",
+          "imagem": null
+        },
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "azeitona",
+          "nome": "Azeitona",
+          "familia": "verde",
+          "tecido": "#5a6444",
+          "cenario": "#6b7459",
+          "imagem": null
+        },
+        {
+          "id": "cinza-claro",
+          "nome": "Cinza-claro",
+          "familia": "cinzento",
+          "tecido": "#a7a8b0",
+          "cenario": "#b5b6bd",
+          "imagem": null
+        },
+        {
+          "id": "antracite",
+          "nome": "Antracite",
+          "familia": "cinzento",
+          "tecido": "#46474e",
+          "cenario": "#606167",
+          "imagem": null
+        },
+        {
+          "id": "azul-celeste",
+          "nome": "Azul-celeste",
+          "familia": "azul",
+          "tecido": "#6fb3e6",
+          "cenario": "#86bfea",
+          "imagem": null
+        }
+      ],
+      "preco": 69000
+    },
+    {
+      "ocasioes": [
+        "casamento",
+        "cerimonia"
+      ],
+      "descricao": "Laço já feito, em veludo, com fita ajustável.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "papillon",
+        "gravata borboleta",
+        "laco"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "Único"
+      ],
+      "grelha": "unico",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "smoking-luar",
+        "smoking-alvalade",
+        "fato-marginal"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "laco-de-veludo",
+      "referencia": "DEMO-A01",
+      "nome": "Laço de veludo",
+      "categoria": "acessorios",
+      "figura": "laco",
+      "resumo": "Largo e macio, como se usa agora nos casamentos.",
+      "cores": [
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#d9adb4",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#c9cfdb",
+          "imagem": null
+        },
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#a9bbe4",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#a9c4bd",
+          "imagem": null
+        },
+        {
+          "id": "areia",
+          "nome": "Areia",
+          "familia": "bege",
+          "tecido": "#d9b384",
+          "cenario": "#e8d2b4",
+          "imagem": null
+        }
+      ],
+      "preco": 9500
+    },
+    {
+      "ocasioes": [
+        "trabalho",
+        "cerimonia",
+        "casamento"
+      ],
+      "descricao": "Gravata de desenho miúdo, fácil de combinar com camisa lisa.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "gravata"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "Único"
+      ],
+      "grelha": "unico",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "fato-miramar",
+        "fato-ilha",
+        "fato-maianga"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "gravata-de-padrao",
+      "referencia": "DEMO-A02",
+      "nome": "Gravata de padrão miúdo",
+      "categoria": "acessorios",
+      "figura": "gravata",
+      "resumo": "Quadrados pequenos, tom sobre tom.",
+      "cores": [
+        {
+          "id": "azul-real",
+          "nome": "Azul-real",
+          "familia": "azul",
+          "tecido": "#1f4aa6",
+          "cenario": "#a9bbe4",
+          "imagem": null
+        },
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#d9adb4",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#c9cfdb",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#a9c4bd",
+          "imagem": null
+        }
+      ],
+      "preco": 12500
+    },
+    {
+      "ocasioes": [
+        "casamento",
+        "cerimonia",
+        "trabalho"
+      ],
+      "descricao": "O sapato preto que pede o smoking e que se usa com qualquer fato escuro.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "sapato",
+        "calçado",
+        "atacadores"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "grelha": "sapato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "smoking-luar",
+        "smoking-fortaleza",
+        "fato-marginal"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "sapato-oxford",
+      "referencia": "DEMO-A03",
+      "nome": "Sapato Oxford",
+      "categoria": "acessorios",
+      "figura": "oxford",
+      "resumo": "Preto, de atacadores, com picotado na biqueira.",
+      "cores": [
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#c9cfdb",
+          "imagem": null
+        }
+      ],
+      "preco": 48000
+    },
+    {
+      "ocasioes": [
+        "trabalho",
+        "cerimonia"
+      ],
+      "descricao": "Dispensa atacadores. Fica bem com azul, com areia e com caqui.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "sapato",
+        "calçado",
+        "monk",
+        "castanho"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "grelha": "sapato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "fato-baia",
+        "fato-ilha",
+        "safari-quissama"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "sapato-de-fivelas",
+      "referencia": "DEMO-A04",
+      "nome": "Sapato de duas fivelas",
+      "categoria": "acessorios",
+      "figura": "fivelas",
+      "resumo": "Pele castanha polida e duas fivelas ao lado.",
+      "cores": [
+        {
+          "id": "castanho",
+          "nome": "Castanho",
+          "familia": "castanho",
+          "tecido": "#5a2a22",
+          "cenario": "#d8b4a4",
+          "imagem": null
+        }
+      ],
+      "preco": 52000
+    },
+    {
+      "ocasioes": [
+        "trabalho",
+        "dia-a-dia"
+      ],
+      "descricao": "Corta-se à medida da cintura. Escreve no pedido qual dos três preferes.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "cinto"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "Único"
+      ],
+      "grelha": "unico",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "fato-miramar",
+        "fato-baia",
+        "safari-quissama"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "cinto-de-pele",
+      "referencia": "DEMO-A05",
+      "nome": "Cinto de pele",
+      "categoria": "acessorios",
+      "figura": "cinto",
+      "resumo": "Fivela automática, em preto, castanho ou cinza.",
+      "cores": [
+        {
+          "id": "sortido",
+          "nome": "Preto, castanho ou cinza",
+          "familia": "preto",
+          "tecido": "#2a2623",
+          "cenario": "#c4bbaa",
+          "imagem": null
+        }
+      ],
+      "preco": 15000
+    },
+    {
+      "ocasioes": [
+        "casamento",
+        "cerimonia"
+      ],
+      "descricao": "Par de botões de punho entrelaçados, em dourado e preto, dentro da caixa.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "punho",
+        "cufflinks",
+        "oferta",
+        "presente"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "Único"
+      ],
+      "grelha": "unico",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "smoking-luar",
+        "fato-ilha",
+        "fato-baia"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "botoes-de-punho",
+      "referencia": "DEMO-A06",
+      "nome": "Botões de punho",
+      "categoria": "acessorios",
+      "figura": "botoes",
+      "resumo": "Em caixa, prontos a oferecer.",
+      "cores": [
+        {
+          "id": "dourado",
+          "nome": "Dourado e preto",
+          "familia": "dourado",
+          "tecido": "#b98d5a",
+          "cenario": "#d5c4a1",
+          "imagem": null
+        }
+      ],
+      "preco": 14000
+    }
+  ],
+  "promocoes": [
+    {
+      "id": "fim-de-ano",
+      "nome": "Fim de ano nos acessórios",
+      "etiqueta": "Menos 15%",
+      "desconto": {
+        "tipo": "percentagem",
+        "valor": 15
+      },
+      "alcance": {
+        "tipo": "categorias",
+        "ids": [
+          "acessorios"
+        ]
+      },
+      "inicio": "2026-12-20",
+      "fim": "2027-02-28",
+      "ligada": true,
+      "montra": true
+    },
+    {
+      "id": "semana-do-noivo",
+      "nome": "Semana do noivo",
+      "etiqueta": "Semana do noivo",
+      "desconto": {
+        "tipo": "preco",
+        "valor": 89000
+      },
+      "alcance": {
+        "tipo": "produtos",
+        "ids": [
+          "smoking-fortaleza"
+        ]
+      },
+      "inicio": "2027-03-01",
+      "fim": "2027-03-08",
+      "ligada": false,
+      "montra": false
+    }
+  ]
+}

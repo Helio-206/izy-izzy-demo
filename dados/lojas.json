@@ -1,0 +1,287 @@
+{
+  "marca": {
+    "nome": "Izy Izzy",
+    "indicativo": "244",
+    "whatsappGeral": "942 809 921",
+    "redes": [
+      {
+        "nome": "TikTok",
+        "conta": "@izyizzy",
+        "endereco": "https://www.tiktok.com/@izyizzy"
+      },
+      {
+        "nome": "Facebook",
+        "conta": "boutiqueizy",
+        "endereco": "https://www.facebook.com/boutiqueizy/"
+      },
+      {
+        "nome": "Instagram",
+        "conta": "@boutiqueizy",
+        "endereco": "https://www.instagram.com/boutiqueizy/"
+      }
+    ]
+  },
+  "estabelecimentos": [
+    {
+      "id": "cassenda",
+      "nome": "Cassenda",
+      "dentroDe": "",
+      "morada": "Avenida 21 de Janeiro",
+      "referencia": "Em frente à DHL e à FedEx, depois do Aeroporto Internacional",
+      "telefones": [
+        {
+          "numero": "942 809 921",
+          "whatsapp": true
+        }
+      ],
+      "horario": [
+        {
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "abre": null,
+          "fecha": "18:00"
+        },
+        {
+          "dias": [
+            6
+          ],
+          "abre": null,
+          "fecha": "15:30"
+        }
+      ],
+      "encerra": [],
+      "mapa": "DHL Avenida 21 de Janeiro Luanda",
+      "coordenadas": {
+        "lat": -8.8477,
+        "lng": 13.2302
+      },
+      "activa": true,
+      "confirmado": true,
+      "nota": "Loja sede"
+    },
+    {
+      "id": "kilamba",
+      "nome": "Kilamba",
+      "dentroDe": "Supermercado Nossa Casa",
+      "morada": "Cidade do Kilamba",
+      "referencia": "Dentro do supermercado Nossa Casa",
+      "telefones": [
+        {
+          "numero": "942 809 921",
+          "whatsapp": true
+        }
+      ],
+      "horario": [
+        {
+          "dias": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "abre": null,
+          "fecha": "21:00"
+        }
+      ],
+      "encerra": [],
+      "mapa": "Supermercado Nossa Casa Kilamba Luanda",
+      "coordenadas": {
+        "lat": -8.9982,
+        "lng": 13.2652
+      },
+      "activa": true,
+      "confirmado": true,
+      "nota": ""
+    },
+    {
+      "id": "nova-vida",
+      "nome": "Nova Vida",
+      "dentroDe": "AngoMart",
+      "morada": "Nova Vida",
+      "referencia": "Dentro do AngoMart, antes do Xyami Nova Vida",
+      "telefones": [
+        {
+          "numero": "942 809 921",
+          "whatsapp": true
+        }
+      ],
+      "horario": [
+        {
+          "dias": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "abre": null,
+          "fecha": "21:00"
+        }
+      ],
+      "encerra": [],
+      "mapa": "AngoMart Nova Vida Luanda",
+      "coordenadas": {
+        "lat": -8.8972,
+        "lng": 13.2254
+      },
+      "activa": true,
+      "confirmado": true,
+      "nota": ""
+    },
+    {
+      "id": "talatona",
+      "nome": "Talatona",
+      "dentroDe": "Supermercado Nossa Casa",
+      "morada": "Talatona",
+      "referencia": "Depois das bombas Pumangol do Mundo Verde, dentro do Nossa Casa",
+      "telefones": [
+        {
+          "numero": "942 809 921",
+          "whatsapp": true
+        }
+      ],
+      "horario": [
+        {
+          "dias": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "abre": null,
+          "fecha": "21:00"
+        }
+      ],
+      "encerra": [],
+      "mapa": "Supermercado Nossa Casa Talatona Luanda",
+      "coordenadas": {
+        "lat": -8.9029,
+        "lng": 13.1982
+      },
+      "activa": true,
+      "confirmado": true,
+      "nota": ""
+    },
+    {
+      "id": "benfica",
+      "nome": "Benfica Mar",
+      "dentroDe": "Supermercado Nossa Casa",
+      "morada": "Futungo",
+      "referencia": "Antiga Igreja Mundial, depois da paragem do triângulo do Futungo",
+      "telefones": [
+        {
+          "numero": "942 809 921",
+          "whatsapp": true
+        }
+      ],
+      "horario": [
+        {
+          "dias": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "abre": null,
+          "fecha": "21:00"
+        }
+      ],
+      "encerra": [],
+      "mapa": "Supermercado Nossa Casa Benfica Mar Futungo Luanda",
+      "coordenadas": null,
+      "activa": true,
+      "confirmado": true,
+      "nota": "A marca também lhe chama Futungo"
+    },
+    {
+      "id": "zango-0",
+      "nome": "Zango 0",
+      "dentroDe": "Supermercado Nossa Casa",
+      "morada": "Zango 0",
+      "referencia": "Antes da praça do Zango 0, dentro do Nossa Casa",
+      "telefones": [
+        {
+          "numero": "942 809 921",
+          "whatsapp": true
+        }
+      ],
+      "horario": [
+        {
+          "dias": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "abre": null,
+          "fecha": "21:00"
+        }
+      ],
+      "encerra": [],
+      "mapa": "Supermercado Nossa Casa Zango 0 Luanda",
+      "coordenadas": {
+        "lat": -8.9835,
+        "lng": 13.401
+      },
+      "activa": true,
+      "confirmado": true,
+      "nota": ""
+    },
+    {
+      "id": "viana",
+      "nome": "Viana",
+      "dentroDe": "AngoMart",
+      "morada": "Vila de Viana",
+      "referencia": "Depois da Ponte Amarela, dentro do AngoMart",
+      "telefones": [
+        {
+          "numero": "942 809 921",
+          "whatsapp": true
+        }
+      ],
+      "horario": [
+        {
+          "dias": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "abre": null,
+          "fecha": "21:00"
+        }
+      ],
+      "encerra": [],
+      "mapa": "AngoMart Vila de Viana Luanda",
+      "coordenadas": {
+        "lat": -8.9055,
+        "lng": 13.375
+      },
+      "activa": true,
+      "confirmado": true,
+      "nota": ""
+    }
+  ]
+}

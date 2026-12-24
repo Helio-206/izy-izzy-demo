@@ -43,8 +43,8 @@ describe("feriados", () => {
     expect(feriado(luanda("2026-12-22T10:00"))).toBeNull();
   });
   it("nesses dias não promete nada", () => {
-    expect(estadoLoja(mercado, luanda("2026-12-25T10:00"))).toEqual({ aberta: null, texto: "Hoje é feriado, ligue antes de ir" });
-    expect(estadoLoja(mercado, luanda("2026-12-24T21:30")).texto).toBe("Já fechou. Amanhã é feriado, ligue antes de ir");
+    expect(estadoLoja(mercado, luanda("2026-12-25T10:00"))).toEqual({ aberta: null, texto: "Hoje é feriado, liga antes de ir" });
+    expect(estadoLoja(mercado, luanda("2026-12-24T21:30")).texto).toBe("Já fechou. Amanhã é feriado, liga antes de ir");
   });
 });
 

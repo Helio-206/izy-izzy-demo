@@ -45,7 +45,7 @@ export function estadoLoja(horario: Turno[], agora: Date): EstadoLoja {
 
   if (hoje && minuto < minutos(hoje.fecha)) {
     // Nos feriados a loja não disse o que faz: o site não promete nada.
-    if (feriado(agora)) return { aberta: null, texto: "Hoje é feriado, ligue antes de ir" };
+    if (feriado(agora)) return { aberta: null, texto: "Hoje é feriado, liga antes de ir" };
     if (hoje.abre && minuto < minutos(hoje.abre)) return { aberta: false, texto: `Abre hoje às ${hoje.abre}` };
     const falta = minutos(hoje.fecha) - minuto;
     const aberta = hoje.abre ? true : null;
@@ -59,7 +59,7 @@ export function estadoLoja(horario: Turno[], agora: Date): EstadoLoja {
     const abertura = turno(seguinte);
     if (!abertura) continue;
     const quando = passo === 1 ? "Amanhã" : POR_EXTENSO[seguinte]!;
-    if (feriado(new Date(agora.getTime() + passo * 24 * HORA))) return { aberta: false, texto: `${antes} ${quando} é feriado, ligue antes de ir` };
+    if (feriado(new Date(agora.getTime() + passo * 24 * HORA))) return { aberta: false, texto: `${antes} ${quando} é feriado, liga antes de ir` };
     return { aberta: false, texto: `${antes} ${quando} ${abertura.abre ? `abre às ${abertura.abre}` : `até às ${abertura.fecha}`}` };
   }
   return { aberta: false, texto: "Horário por confirmar" };

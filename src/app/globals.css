@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-branco: #ffffff;
+  --color-papel: #f3f4f7;
+  --color-linha: #d3d8e2;
+  /* O azul do logótipo é a tinta de tudo o que se lê. */
+  --color-noite: #131f37;
+  --color-noite-2: #4a5571;
+  /* A cápsula azul com creme é a que a marca põe nas fotografias, com o preço. */
+  --color-capsula: #022851;
+  --color-capsula-2: #0b3a70;
+  --color-creme: #fdfacc;
+  --color-ouro: #d7bd7a;
+  /* A gravata do logótipo: marca sempre o que está escolhido. */
+  --color-gravata: #c23b35;
+  --color-gravata-2: #9c2b26;
+  --color-whatsapp: #25d366;
+  --color-bala: #d9fdd3;
+  --color-verde: #0b7a3b;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-titulo: var(--fonte-titulo), "Bodoni MT Condensed", Didot, Georgia, serif;
+  --font-texto: var(--fonte-texto), "Helvetica Neue", Arial, sans-serif;
+
+  --radius-*: initial;
+  --radius-full: 999px;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* Molas: chegam depressa e assentam. */
+  --ease-mola: linear(0, 0.044, 0.142, 0.26, 0.38, 0.491, 0.588, 0.671, 0.74, 0.796, 0.841, 0.877, 0.905, 0.927, 0.944, 0.958, 0.968, 0.976, 0.982, 0.986, 0.99, 0.992, 0.994, 0.996, 0.997, 0.998, 0.998, 0.999, 1);
+  --ease-pano: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+/* A cor do cenário e do tecido são cores a sério para o navegador: assim a passagem de uma para a outra é contínua. */
+@property --cenario { syntax: "<color>"; inherits: true; initial-value: #3d4e78; }
+
+@layer base {
+  :root {
+    --margem: 1.125rem;
+    --topo: 3.5rem;
+    --barra: calc(4rem + env(safe-area-inset-bottom));
+    --svh: 1vh;
+    --dvh: 1vh;
+    color-scheme: light;
+    --picotado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M5 5L10 0L15 5L20 0L25 5L30 0L35 5L40 0L45 5L50 0L55 5L60 0L65 5L70 0L75 5L80 0L85 5L90 0L95 5L100 10L95 15L100 20L95 25L100 30L95 35L100 40L95 45L100 50L95 55L100 60L95 65L100 70L95 75L100 80L95 85L100 90L95 95L90 100L85 95L80 100L75 95L70 100L65 95L60 100L55 95L50 100L45 95L40 100L35 95L30 100L25 95L20 100L15 95L10 100L5 95L0 90L5 85L0 80L5 75L0 70L5 65L0 60L5 55L0 50L5 45L0 40L5 35L0 30L5 25L0 20L5 15L0 10Z'/%3E%3C/svg%3E");
+  }
+  @supports (height: 1svh) { :root { --svh: 1svh; --dvh: 1dvh; } }
+  @media (min-width: 48rem) { :root { --margem: 2.25rem; --topo: 4.5rem; --barra: 0px; } }
+  @media (min-width: 90rem) { :root { --margem: max(3rem, calc((100vw - 90rem) / 2)); } }
+
+  html {
+    background: var(--color-branco); color: var(--color-noite);
+    font-family: var(--font-texto); font-weight: 420; font-size: 100%; line-height: 1.5;
+    -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: calc(var(--topo) + 1rem); scroll-behavior: smooth;
+    font-synthesis: none; text-rendering: optimizeLegibility; font-variant-numeric: lining-nums;
+  }
+  body { min-height: calc(100 * var(--dvh)); padding-bottom: var(--barra); overflow-x: clip; }
+  @supports not (overflow: clip) { body { overflow-x: hidden; } }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  /* Por omissão um fieldset não encolhe abaixo do que tem dentro, e empurrava a página para o lado. */
+  fieldset { min-inline-size: 0; }
+  a, button, input, select, textarea, summary, label { touch-action: manipulation; }
+  button, [role="button"], summary, select, label[for] { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  ::selection { background: var(--color-capsula); color: var(--color-creme); }
+  :focus-visible { outline: 2.5px solid var(--color-noite); outline-offset: 3px; }
+  .em-escuro :focus-visible, .em-escuro:focus-visible { outline-color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  }
+}
+
+/* ---------- letras ---------- */
+
+/* Alta e esguia, como um bom fato. */
+@utility titulo { font-family: var(--font-titulo); font-weight: 620; font-stretch: 62.5%; letter-spacing: -0.012em; line-height: 0.96; }
+@utility algarismos { font-variant-numeric: tabular-nums lining-nums; }
+@utility margens { padding-inline: var(--margem); }
+
+/* ---------- cenário ---------- */
+
+@layer components {
+  /* O estúdio: parede e chão da cor do fato, com a luz a cair de cima. */
+  .cenario {
+    background:
+      radial-gradient(85% 58% at 50% 34%, color-mix(in oklab, var(--cenario) 80%, white) 0%, color-mix(in oklab, var(--cenario) 80%, transparent) 62%, transparent 100%),
+      linear-gradient(to bottom, var(--cenario) 0 78%, color-mix(in oklab, var(--cenario) 88%, black) 86%, var(--cenario) 100%);
+    background-color: var(--cenario);
+    color: var(--color-branco);
+    transition: --cenario 0.75s var(--ease-pano), color 0.4s;
+  }
+  .cenario[data-letra="escura"] { color: var(--color-noite); }
+  .cenario :focus-visible { outline-color: currentColor; }
+
+  /* ---------- figura: uma fotografia, todas as cores ---------- */
+  .figura { position: relative; isolation: isolate; aspect-ratio: var(--razao); mask: var(--silhueta) 0 0 / 100% 100% no-repeat; }
+  .figura > picture, .figura > picture > img { display: block; width: 100%; height: 100%; }
+  .figura__pano { position: absolute; inset: 0; mix-blend-mode: multiply; mask: var(--pano) 0 0 / 100% 100% no-repeat; transition: background-color 0.75s var(--ease-pano); }
+  /* Nos tecidos claros a luz entra também nas dobras. */
+  .figura__luz { position: absolute; inset: 0; mix-blend-mode: screen; mask: var(--pano) 0 0 / 100% 100% no-repeat; transition: background-color 0.75s var(--ease-pano); }
+
+  /* ---------- amostra de tecido, cortada a tesoura de picotar ---------- */
+  .amostra {
+    position: relative; display: block; width: 3.25rem; height: 3.25rem;
+    background:
+      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px),
+      linear-gradient(160deg, rgb(255 255 255 / 0.16), transparent 45%, rgb(0 0 0 / 0.12)),
+      var(--tecido);
+    mask: var(--picotado) center / 100% 100% no-repeat;
+    transition: transform 0.5s var(--ease-mola), background-color 0.3s;
+  }
+
+  /* ---------- campos ---------- */
+  .campo {
+    display: block; width: 100%; min-height: 3.25rem; padding: 0.625rem 0.875rem;
+    background: var(--color-branco); color: var(--color-noite); border: 1px solid #7d879d;
+    font-size: 1.0625rem; line-height: 1.4; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .campo::placeholder { color: #626d86; opacity: 1; }
+  .campo:hover { border-color: var(--color-noite); }
+  .campo:focus-visible { outline: none; border-color: var(--color-noite); box-shadow: inset 0 0 0 1.5px var(--color-noite); }
+  .campo[aria-invalid="true"] { border-color: var(--color-gravata); box-shadow: inset 0 0 0 1px var(--color-gravata); }
+  .campo:disabled { background: var(--color-papel); color: var(--color-noite-2); }
+  select.campo {
+    appearance: none; padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23131f37' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.75rem center;
+  }
+
+  /* ---------- botões: a cápsula da marca ---------- */
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
+    min-height: 3.25rem; padding: 0.625rem 1.5rem; border-radius: 999px;
+    font-size: 1.0625rem; font-weight: 600; line-height: 1.15; text-align: center; user-select: none;
+    transition: transform 0.35s var(--ease-mola), background-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
+  }
+  .botao:active { transform: scale(0.97); transition-duration: 0.08s; }
+  .botao[aria-disabled="true"], .botao:disabled { opacity: 0.45; transform: none; }
+  .botao-capsula { background: var(--color-capsula); color: var(--color-creme); }
+  .botao-capsula:hover { background: var(--color-capsula-2); }
+  .botao-claro { background: var(--color-branco); color: var(--color-noite); }
+  .botao-claro:hover { background: var(--color-creme); }
+  .botao-contorno { box-shadow: inset 0 0 0 1.5px currentColor; }
+  .botao-contorno:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .botao-whatsapp { background: var(--color-whatsapp); color: #06240f; }
+  .botao-whatsapp:hover { background: #1fc25c; }
+  .botao-pequeno { min-height: 2.75rem; padding: 0.5rem 1.125rem; font-size: 0.9375rem; }
+
+  .ligacao { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  .ligacao:hover { text-decoration-thickness: 2px; }
+
+  .capsula { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; background: var(--color-capsula); color: var(--color-creme); padding: 0.25rem 0.75rem; font-weight: 600; }
+
+  /* Escolhas em cápsula: filtros, modos, opções. */
+  .opcao { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 999px; padding: 0.375rem 1rem; font-weight: 550; box-shadow: inset 0 0 0 1px #7d879d; transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+  .opcao:hover { box-shadow: inset 0 0 0 1.5px var(--color-noite); }
+  .opcao[aria-pressed="true"], .opcao[aria-checked="true"], .opcao[aria-selected="true"], .opcao[aria-current="page"], label.opcao:has(:checked) { background: var(--color-capsula); color: var(--color-creme); box-shadow: none; }
+  label.opcao:has(:focus-visible) { outline: 2.5px solid var(--color-noite); outline-offset: 3px; }
+
+  /* ---------- a gravata: "está aqui" ---------- */
+  .gravata { display: block; width: 0.875rem; aspect-ratio: 156 / 742; background: var(--color-gravata); clip-path: polygon(45% 0, 88% 11%, 64% 19.4%, 100% 85.500%, 53% 100%, 6% 85.500%, 29% 19.4%, 0 11.300%); }
+  .baloica { transform-origin: 50% 4%; animation: baloica 1.1s var(--ease-mola) both; }
+  @keyframes baloica { 0% { transform: translateY(-105%) rotate(0); } 30% { transform: translateY(0) rotate(9deg); } 52% { transform: rotate(-6deg); } 72% { transform: rotate(3deg); } 100% { transform: none; } }
+
+  /* ---------- fita métrica ---------- */
+  .fita { position: relative; background: #fff; box-shadow: inset 0 1px 0 #131f3724, inset 0 -1px 0 #131f3724; }
+  .fita__tiras { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-inline: calc(50% - var(--casa) / 2); }
+  .fita__tiras::-webkit-scrollbar { display: none; }
+  .fita__casa {
+    position: relative; flex: 0 0 var(--casa); scroll-snap-align: center; height: 5.25rem; display: grid; place-items: end center; padding-bottom: 0.625rem;
+    background:
+      linear-gradient(var(--color-noite), var(--color-noite)) 50% 0 / 1.5px 1.5rem no-repeat,
+      repeating-linear-gradient(90deg, #131f3780 0 1px, transparent 1px calc(var(--casa) / 8)) calc(var(--casa) / 2) 0 / var(--casa) 0.75rem repeat-x;
+    transition: color 0.2s;
+  }
+
+  /* ---------- pesponto ---------- */
+  .pesponto { background: repeating-linear-gradient(90deg, currentColor 0 0.5rem, transparent 0.5rem 0.875rem) 0 50% / 100% 1.5px no-repeat; height: 1.5px; }
+
+  /* Fila que desliza com o dedo, de margem a margem. */
+  .deslizar { margin-inline: calc(var(--margem) * -1); padding-inline: var(--margem); overflow-x: auto; scroll-padding-inline: var(--margem); overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 4px; }
+  .deslizar::-webkit-scrollbar { display: none; }
+
+  /* Painel que abre com a altura do que tem dentro. */
+  .abre { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--ease-mola); }
+  .abre > div { overflow: hidden; min-height: 0; }
+  @supports (overflow: clip) { .abre > div { overflow: clip; } }
+  .abre[data-aberto="true"] { grid-template-rows: 1fr; }
+
+  .espera { background: linear-gradient(100deg, var(--color-papel) 35%, #fff 50%, var(--color-papel) 65%) 0 0 / 220% 100%; animation: espera 1.3s ease-in-out infinite; }
+  @keyframes espera { from { background-position: 120% 0; } to { background-position: -60% 0; } }
+}
+
+/* ---------- entre páginas ---------- */
+
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 0.55s; animation-timing-function: var(--ease-mola); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+::view-transition-group(topo), ::view-transition-group(barra) { z-index: 100; animation: none; }
+::view-transition-old(topo), ::view-transition-old(barra) { display: none; }
+::view-transition-new(topo), ::view-transition-new(barra) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+
+/* ---------- avisos e diálogos ---------- */
+
+.avisos { bottom: calc(var(--barra) + 0.75rem + var(--acima, 0px)); }
+@media (max-width: 63.99rem) { body:has(.barra-accao:not([inert])) { --acima: 4.75rem; } }
+.aviso { animation: aviso-entra 0.55s var(--ease-mola) backwards; }
+@keyframes aviso-entra { from { transform: translateY(calc(100% + var(--barra) + 1rem)); } }
+
+dialog { color: inherit; margin: auto; }
+dialog::backdrop { background: rgb(19 31 55 / 0.6); }
+dialog[open]::backdrop { animation: escurece 0.25s ease-out; }
+@keyframes escurece { from { opacity: 0; } }
+.gaveta-baixo { margin: auto auto 0; width: min(40rem, 100%); max-width: none; max-height: calc(92 * var(--dvh)); }
+.gaveta-baixo[open] { animation: sobe 0.5s var(--ease-mola); }
+@keyframes sobe { from { transform: translateY(100%); } }
+.gaveta { margin: 0 0 0 auto; width: min(44rem, 100%); max-width: none; height: calc(100 * var(--dvh)); max-height: none; }
+.gaveta[open] { animation: gaveta 0.5s var(--ease-mola); }
+@keyframes gaveta { from { transform: translateX(100%); } }
+
+.conta { animation: conta 0.4s var(--ease-mola); }
+@keyframes conta { from { transform: translateY(70%); opacity: 0.2; } }
+
+/* ---------- topo ---------- */
+.topo { background: var(--color-branco); color: var(--color-noite); box-shadow: 0 1px 0 var(--color-linha); transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+body:has([data-por-baixo-do-topo]) .topo:not([data-opaco="true"]) { background: transparent; box-shadow: none; color: var(--color-branco); }
+body:has([data-por-baixo-do-topo][data-letra="escura"]) .topo:not([data-opaco="true"]) { color: var(--color-noite); }
+body:has([data-por-baixo-do-topo][data-letra="clara"]) .topo:not([data-opaco="true"]) :focus-visible { outline-color: #fff; }
+[data-por-baixo-do-topo] { margin-top: calc(var(--topo) * -1); padding-top: var(--topo); }
+
+/* ---------- página inicial ---------- */
+/* O texto assenta numa sombra da mesma cor do cenário, para se ler por cima do fato. */
+.abertura__texto { background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--cenario) 62%, transparent) 38%, color-mix(in oklab, var(--cenario) 90%, transparent) 78%, var(--cenario)); }
+@media (min-width: 64rem) { .abertura__texto { background: none; } }
+/* Na abertura o nome já está na parede: o do topo só aparece depois. */
+.topo [data-logo] { transition: opacity 0.3s; }
+body:has([data-abertura]) .topo:not([data-opaco="true"]) [data-logo]:not(:focus-visible) { opacity: 0; }
+.entra { animation: entra 0.9s var(--ease-mola) backwards; }
+@keyframes entra { from { translate: 0 2.5rem; opacity: 0.001; } }
+
+/* A carcela: duas costuras e os botões ao meio. */
+.carcela::before { content: ""; position: absolute; inset-block: 0; left: 0; width: 5rem; background: repeating-linear-gradient(to bottom, #131f3766 0 0.4rem, transparent 0.4rem 0.7rem) 0.6rem 0 / 1.5px 100% no-repeat, repeating-linear-gradient(to bottom, #131f3766 0 0.4rem, transparent 0.4rem 0.7rem) calc(100% - 0.6rem) 0 / 1.5px 100% no-repeat, linear-gradient(90deg, #131f3712, transparent 14%, transparent 86%, #131f3712), var(--color-papel); }
+@media (min-width: 48rem) { .carcela::before { width: 7rem; } }
+
+/* O noivo e os padrinhos: tudo se mede em cabeças, para homens de fotografias diferentes ficarem à mesma escala. */
+.comitiva { --cabeca: calc(100cqw / var(--larga)); }
+@media (min-width: 64rem) { .comitiva { --cabeca: calc(100cqw / var(--larga-computador)); } }
+
+/* No computador estas páginas dividem-se em duas: a fotografia fica por baixo do topo, e o topo fica branco. */
+@media (min-width: 64rem) {
+  body:has([data-partido]) .topo:not([data-opaco="true"]) { background: var(--color-branco); color: var(--color-noite); box-shadow: 0 1px 0 var(--color-linha); }
+  body:has([data-partido][data-letra]) .topo:not([data-opaco="true"]) { color: var(--color-noite); }
+  [data-partido] { margin-top: 0; padding-top: 0; }
+}

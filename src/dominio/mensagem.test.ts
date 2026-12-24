@@ -18,7 +18,7 @@ describe("mensagem para o WhatsApp", () => {
     expect(m).toContain("1. Fato de duas peças");
     expect(m).toContain("Cor: Azul-real");
     expect(m).toContain("Tamanho: 50");
-    expect(m).toContain("Preço visto no site: 99.000,00 Kz");
+    expect(m).toContain("Preço visto no site: 99.000 Kz");
     expect(m).toContain("https://exemplo.ao/demo/peca/fato-a/?cor=azul-real");
   });
   it("pergunta se há, porque o site não sabe o que está na loja", () => {
@@ -42,7 +42,7 @@ describe("mensagem para o WhatsApp", () => {
     const outro = { ...produto, id: "b", nome: "Gravata", preco: null } as Produto;
     const p = juntar(pedido, { produtoId: "b", corId: "azul-real", tamanho: "Único" });
     const m = mensagemPedido({ pedido: { ...p, codigo: "X" }, produtos: [produto, outro], promocoes: [], loja, medidas: null, agora, endereco: "https://e.ao" });
-    expect(m).toContain("Soma dos preços do site: 99.000,00 Kz, mais 1 artigo com preço por confirmar");
+    expect(m).toContain("Soma dos preços do site: 99.000 Kz, mais 1 artigo com preço por confirmar");
   });
   it("a ligação vai para o número da loja, com indicativo", () => {
     expect(ligacaoWhatsApp("244", "942 809 921", "Olá")).toBe("https://wa.me/244942809921?text=Ol%C3%A1");

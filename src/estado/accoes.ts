@@ -13,14 +13,14 @@ function guardar(mudar: (p: pedido.Pedido) => pedido.Pedido) {
     const novo = mudar(p);
     return novo.linhas.length && !novo.codigo ? { ...novo, codigo: pedido.codigoPedido(new Date()) } : novo;
   });
-  if (!gravou) mostrarAviso("Este navegador não deixou guardar o pedido. Não feche a página antes de enviar.");
+  if (!gravou) mostrarAviso("Este navegador não deixou guardar o pedido. Não feches a página antes de enviar.");
 }
 
 /** Junta ao pedido. Devolve false, com explicação, quando já não cabe. */
 export function juntarAoPedido(produto: Pick<Produto, "nome" | "cores" | "id">, escolha: Omit<pedido.Escolha, "produtoId">, quantidade = 1): boolean {
   const completa = { ...escolha, produtoId: produto.id };
   if (pedido.semLugar(armazem.obter(), completa)) {
-    mostrarAviso(`Um pedido leva até ${pedido.LINHAS_MAXIMAS} linhas. Envie este e comece outro.`);
+    mostrarAviso(`Um pedido leva até ${pedido.LINHAS_MAXIMAS} linhas. Envia este e começa outro.`);
     return false;
   }
   const antes = armazem.obter();
@@ -54,6 +54,19 @@ export function limparPedido() {
 
 export function escolherLoja(loja: Pick<Estabelecimento, "id" | "nome">) {
   cliente.definir((c) => ({ ...c, lojaId: loja.id }));
-  anunciar(`A sua loja é ${loja.nome}`);
+  anunciar(`A tua loja é ${loja.nome}`);
 }
 export const guardarTamanho = (tamanho: string | null, medidas?: Medidas) => cliente.definir((c) => ({ ...c, tamanho, medidas: medidas ?? c.medidas }));
+
+/** Junta um grupo inteiro de uma vez (o noivo e os padrinhos), com um só aviso e um só "Desfazer". */
+export function juntarVarios(linhas: (pedido.Escolha & { quantidade: number })[], aviso: string, dados: Partial<Pick<pedido.Pedido, "ocasiao">> = {}): boolean {
+  const antes = armazem.obter();
+  const depois = linhas.reduce((p, { quantidade, ...escolha }) => pedido.juntar(p, escolha, quantidade), antes);
+  if (depois.linhas.length > pedido.LINHAS_MAXIMAS) {
+    mostrarAviso(`Um pedido leva até ${pedido.LINHAS_MAXIMAS} linhas. Envia este e começa outro.`);
+    return false;
+  }
+  guardar(() => ({ ...depois, ...dados }));
+  mostrarAviso(aviso, { texto: "Desfazer", fazer: () => { guardar((p) => ({ ...p, linhas: antes.linhas, ocasiao: antes.ocasiao })); fecharAviso(); } });
+  return true;
+}

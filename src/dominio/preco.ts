@@ -1,7 +1,7 @@
-/** 70000 → "70.000,00 Kz", como a loja escreve nas suas publicações. */
+/** 70000 → "70.000 Kz". A marca escreve só "70.000"; os cêntimos aparecem se os houver. */
 export function formatarKwanzas(valor: number): string {
   const [inteiro = "0", centimos = "00"] = valor.toFixed(2).split(".");
-  return `${inteiro.replace(/\B(?=(\d{3})+$)/g, ".")},${centimos} Kz`;
+  return `${inteiro.replace(/\B(?=(\d{3})+$)/g, ".")}${centimos === "00" ? "" : `,${centimos}`} Kz`;
 }
 
 export const SOB_CONSULTA = "Preço sob consulta";
@@ -12,7 +12,7 @@ export function textoPreco(preco: number | null): string {
 
 export const PRECO_MAXIMO = 999_999_999;
 export type LeituraPreco = { ok: true; valor: number | null } | { ok: false; erro: string };
-const MAL_ESCRITO: LeituraPreco = { ok: false, erro: "Escreva só o valor, por exemplo 85.000,00, ou deixe vazio." };
+const MAL_ESCRITO: LeituraPreco = { ok: false, erro: "Escreva só o valor, por exemplo 85.000, ou deixe vazio." };
 
 /** Lê um preço escrito à mão. Vazio significa "sob consulta". */
 export function lerKwanzas(escrito: string): LeituraPreco {
