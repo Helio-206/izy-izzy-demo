@@ -5,9 +5,9 @@
 | Verificação | O que garante | Resultado | Comando |
 |---|---|---|---|
 | Regras | Preços, promoções, pedidos, mensagens, horários, tamanhos, cores e distâncias | 157 testes | `npm test` |
-| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 77 passam, 1 não se aplica | `npm run test:e2e -- --project=telemovel` |
-| Percursos no tablet | Os mesmos, em 820 × 1100 | 71 passam, 7 não se aplicam | `npm run test:e2e -- --project=tablet` |
-| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 72 passam, 6 não se aplicam | `npm run test:e2e -- --project=computador` |
+| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 78 passam, 1 não se aplica | `npm run test:e2e -- --project=telemovel` |
+| Percursos no tablet | Os mesmos, em 820 × 1100 | 72 passam, 7 não se aplicam | `npm run test:e2e -- --project=tablet` |
+| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 73 passam, 6 não se aplicam | `npm run test:e2e -- --project=computador` |
 | Acessibilidade | Regras WCAG 2.2 AA em todas as páginas, com o axe | Sem falhas | incluída nos percursos |
 | Tipos e estilo | TypeScript estrito e ESLint sem avisos | Limpo | `npm run tipos` e `npm run lint` |
 
@@ -31,9 +31,9 @@ Medido a 1,6 Mbit/s com 150 ms de espera, no telemóvel e sem nada em memória: 
 
 | Página | Antes da última revisão | Agora |
 |---|---|---|
-| Início | mais de 8 s | 2,0 s |
-| Noivo e padrinhos | mais de 8 s | 1,8 s |
-| Fato Baía | 6 a 8 s | 1,8 s |
+| Início | 4,6 s | 2,0 s |
+| Noivo e padrinhos | 6,9 s | 1,8 s |
+| Fato Baía | chegava aos 2,8 s e não se mostrava | 1,8 s |
 
 ## O que ainda não foi testado
 

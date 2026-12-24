@@ -32,6 +32,16 @@ Para trocar só uma cor de um artigo que já existe, **Pôr fotografia desta cor
 
 Para um modelo novo que se pinta de todas as cores, a figura precisa de um pano claro e de uma máscara, em `public/img/figuras/`, registada em `src/gerado/figuras.json`.
 
+## A imagem que aparece ao partilhar
+
+Cada artigo tem a sua, em `public/partilha/`, tirada do próprio site: é o que se vê quando a ligação de um fato chega a uma conversa. Para fazer as que faltam, com o site a correr noutra janela (`npm run build && npm run ver`):
+
+```bash
+node ferramentas/partilha.mjs http://localhost:4173 fato-marginal
+```
+
+Sem o nome do artigo, faz todas. Um artigo sem imagem própria mostra a geral.
+
 ## Lojas e códigos QR
 
 Cada loja em `dados/lojas.json` tem um `id`. O endereço `…/?loja=<id>` abre qualquer página já com essa loja escolhida, e serve para um código QR à porta:

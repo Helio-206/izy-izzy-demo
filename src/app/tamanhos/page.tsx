@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { partilhar } from "@/partilhar";
 import { Calculadora } from "@/componentes/tamanho/Calculadora";
 import { LETRAS, textoAltura } from "@/dominio/tamanhos";
 
-export const metadata: Metadata = { title: "Guia de tamanhos", description: "Desliza a fita métrica: peito, cintura e altura. O tamanho fica guardado e aparece já escolhido em cada fato." };
+export const metadata: Metadata = { title: "Guia de tamanhos", ...partilhar("Guia de tamanhos", "Desliza a fita métrica: peito, cintura e altura. O tamanho fica guardado e aparece já escolhido em cada fato.") };
 
 const TABELA = Object.entries(LETRAS).map(([n, letra]) => ({ n: Number(n), letra }));
 

@@ -22,7 +22,7 @@ Uma loja de moda masculina para o telemóvel, com catálogo, tamanhos, sete loja
 | Acerta o tamanho com a fita métrica, ou pelas medidas do corpo | Marca promoções com início e fim |
 | Vê as sete lojas pela distância e escolhe a sua | Abre, fecha e corrige lojas, horários e dias encerrados |
 | Veste o noivo e os padrinhos, e pede o grupo inteiro | Desfaz, exporta e importa todas as alterações |
-| Envia pelo WhatsApp um pedido já escrito | Vê logo na loja como ficou |
+| Envia pelo WhatsApp um pedido já escrito, com uma ligação que mostra o fato | Vê logo na loja como ficou |
 
 Cada loja pode ter um código QR à porta: `…/?loja=talatona` abre o site já com essa loja escolhida.
 
@@ -56,7 +56,7 @@ src/estado/     o que fica guardado no navegador
 src/componentes/  o que se vê, por assunto (catálogo, peça, lojas, noivos, painel…)
 src/app/        as páginas
 e2e/            testes de percursos completos
-ferramentas/    servidor local, ícones e imagem de partilha
+ferramentas/    servidor local, ícones e imagens de partilha
 docs/           direcção criativa, fontes dos dados, como actualizar e testes
 ```
 

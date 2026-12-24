@@ -14,6 +14,7 @@ import { LinhaDeEspera } from "@/componentes/LinhaDeEspera";
 import { FormasDaMarca } from "@/componentes/marca/Logo";
 import { Rodape } from "@/componentes/Rodape";
 import { Topo } from "@/componentes/Topo";
+import { partilhar } from "@/partilhar";
 import "./globals.css";
 
 const titulo = localFont({ src: "../fontes/noto-serif-display.woff2", weight: "620", variable: "--fonte-titulo", display: "swap", declarations: [{ prop: "font-stretch", value: "62.5%" }] });
@@ -25,16 +26,11 @@ const descricao = "Demonstração de loja digital: escolhe o fato, a cor, o tama
 export const metadata: Metadata = {
   metadataBase: new URL(ENDERECO),
   title: { default: "Izy Izzy (demonstração)", template: "%s | Izy Izzy (demonstração)" },
-  description: descricao,
   // Enquanto for demonstração, os motores de busca não a devem mostrar.
   robots: { index: false, follow: false },
   icons: { icon: [{ url: ficheiro("/icone.svg"), type: "image/svg+xml" }, { url: ficheiro("/icone-192.png"), sizes: "192x192" }], apple: ficheiro("/icone-180.png") },
   manifest: ficheiro("/manifesto.webmanifest"),
-  openGraph: {
-    type: "website", locale: "pt_AO", siteName: "Izy Izzy (demonstração)", title: "Veste a tua elegância", description: descricao,
-    images: [{ url: ficheiro("/partilha.jpg"), width: 1200, height: 630, alt: "Cinco homens de fato, lado a lado, com o logótipo da Izy Izzy na parede" }],
-  },
-  twitter: { card: "summary_large_image" },
+  ...partilhar("Veste a tua elegância", descricao),
   formatDetection: { telephone: false },
 };
 export const viewport: Viewport = { themeColor: "#022851", width: "device-width", initialScale: 1, viewportFit: "cover" };

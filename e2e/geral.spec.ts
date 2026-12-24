@@ -62,3 +62,20 @@ test("a mensagem do WhatsApp já vai certa no HTML, para quem toca antes de o Ja
   const ligacao = /href="(https:\/\/wa\.me\/[^"]+)"/.exec(html)![1]!.replaceAll("&amp;", "&");
   expect(new URL(ligacao).searchParams.get("text")).toMatch(/https?:\/\/[^\s/]+\/\S*peca\/fato-miramar\//);
 });
+
+test("ao partilhar um fato, a ligação mostra esse fato e não a loja em geral", async ({ request, baseURL }) => {
+  const vistas = new Set<string>();
+  for (const [rota, titulo, dentro] of [["peca/fato-baia/", "Fato Baía", "seis botões"], ["peca/sapato-oxford/", "Sapato Oxford", ""], ["noivos/", "Noivo e padrinhos", "padrinhos"], ["painel/", "Painel da loja", "preços"], ["", "Veste a tua elegância", "WhatsApp"]] as const) {
+    const html = await (await request.get(rota)).text();
+    const meta = (p: string) => new RegExp(`<meta property="og:${p}" content="([^"]*)"`).exec(html)?.[1] ?? "";
+    expect(meta("title"), rota).toBe(titulo);
+    expect(meta("description"), rota).toContain(dentro);
+    const imagem = new URL(meta("image"));
+    const r = await request.get(new URL(imagem.pathname, baseURL).href);
+    expect(r.headers()["content-type"], rota).toBe("image/jpeg");
+    // O WhatsApp deixa de mostrar imagens pesadas.
+    expect((await r.body()).length, rota).toBeLessThan(300_000);
+    if (rota.startsWith("peca/")) vistas.add(imagem.pathname);
+  }
+  expect(vistas.size).toBe(2);
+});

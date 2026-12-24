@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { partilhar } from "@/partilhar";
 import Link from "next/link";
 import catalogo from "#dados/catalogo.json";
 import creditos from "#dados/creditos.json";
@@ -7,7 +8,7 @@ import { Figura, registo } from "@/componentes/figura/Figura";
 import { formatarKwanzas } from "@/dominio/preco";
 import { dataPorExtenso } from "@/dominio/promocoes";
 
-export const metadata: Metadata = { title: "O que é real e o que é exemplo", description: "O que a Izy Izzy publicou e o que é só exemplo nesta demonstração." };
+export const metadata: Metadata = { title: "O que é real e o que é exemplo", ...partilhar("O que é real e o que é exemplo", "O que a Izy Izzy publicou e o que é só exemplo nesta demonstração.") };
 
 const { marca, estabelecimentos } = dados;
 const rede = (nome: string) => marca.redes.find((r) => r.nome === nome)!.endereco;
