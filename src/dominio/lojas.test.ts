@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import type { Estabelecimento } from "./esquemas";
+import { distanciaKm, porProximidade, telefoneWhatsApp, textoDistancia } from "./lojas";
+
+const a = { id: "a", activa: true, coordenadas: { lat: -8.8484, lng: 13.2347 }, telefones: [{ numero: "222 000 000", whatsapp: false }, { numero: "942 809 921", whatsapp: true }] } as Estabelecimento;
+const b = { id: "b", activa: true, coordenadas: { lat: -8.918, lng: 13.185 }, telefones: [{ numero: "900 000 000", whatsapp: false }] } as Estabelecimento;
+const c = { id: "c", activa: true, coordenadas: null, telefones: [] as { numero: string; whatsapp: boolean }[] } as Estabelecimento;
+
+describe("lojas", () => {
+  it("mede a distância em linha recta", () => {
+    expect(distanciaKm(a.coordenadas!, b.coordenadas!)).toBeCloseTo(9.5, 0);
+  });
+  it("ordena pela mais perto e deixa no fim as que não têm local", () => {
+    expect(porProximidade([c, a, b], { lat: -8.92, lng: 13.18 }).map((x) => x.loja.id)).toEqual(["b", "a", "c"]);
+  });
+  it("escreve distâncias que se percebem", () => {
+    expect(textoDistancia(0.42)).toBe("a uns 400 m");
+    expect(textoDistancia(9.53)).toBe("a uns 10 km");
+    expect(textoDistancia(2.34)).toBe("a uns 2,3 km");
+  });
+  it("escolhe o número com WhatsApp, ou o geral da marca", () => {
+    expect(telefoneWhatsApp(a, "911 111 111")).toBe("942 809 921");
+    expect(telefoneWhatsApp(b, "911 111 111")).toBe("911 111 111");
+  });
+});
