@@ -8,8 +8,9 @@ type Props = { produto: Pick<Produto, "nome" | "figura" | "partes">; cor: Cor; g
 export function ImagemDaCor({ produto, cor, grande, prioridade, className = "", alt }: Props) {
   const texto = alt ?? `${produto.nome}, ${cor.nome.toLowerCase()}`;
   if (cor.imagem) {
+    // Uma fotografia da loja traz o seu fundo: enche o quadro todo, em vez de ficar numa caixinha no meio dele.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={cor.imagem} alt={texto} decoding="async" loading={prioridade ? "eager" : "lazy"} className={`size-full object-contain object-bottom ${className}`} />;
+    return <img src={cor.imagem} alt={texto} decoding="async" loading={prioridade ? "eager" : "lazy"} className="absolute inset-0 size-full object-cover object-[50%_25%]" />;
   }
   if (produto.figura && registo[produto.figura]) return <Figura nome={produto.figura} tecido={cor.tecido} partes={produto.partes} grande={grande} prioridade={prioridade} alt={texto} className={className} />;
   return (

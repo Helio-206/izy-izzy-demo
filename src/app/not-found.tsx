@@ -14,7 +14,7 @@ export default function NaoEncontrada() {
         <p className="mt-3 max-w-[40ch] text-[1.0625rem]">O endereço não existe ou mudou. Os fatos continuam no sítio.</p>
         <div className="mt-6 flex flex-wrap gap-2.5"><Link href="/catalogo/" className="botao botao-capsula">Ver os fatos</Link><Link href="/" className="botao botao-contorno">Voltar ao início</Link></div>
       </div>
-      <Figura nome="classico" tecido="#d9b384" grande className="mx-auto mt-6 -mb-40 w-[min(80vw,30rem)] md:absolute md:top-[12%] md:right-[6%] md:mt-0 md:mb-0 md:w-[34vw]" />
+      <Figura nome="classico" tecido="#d9b384" grande className="mx-auto mt-6 -mb-40 w-[min(80vw,30rem)] md:absolute md:right-[2%] md:-bottom-6 md:mt-0 md:mb-0 md:w-[46vw]" />
     </Cenario>
   );
 }

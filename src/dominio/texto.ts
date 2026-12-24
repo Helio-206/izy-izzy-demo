@@ -24,3 +24,11 @@ export function distancia(a: string, b: string): number {
   }
   return linha[b.length]!;
 }
+
+const NUMEROS = ["", "", "", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze"];
+/** "sete", "duas", "um": até doze por extenso, no género do que se conta. */
+export function porExtenso(n: number, genero: "f" | "m"): string {
+  const f = genero === "f";
+  return n === 0 ? (f ? "nenhuma" : "nenhum") : n === 1 ? (f ? "uma" : "um") : n === 2 ? (f ? "duas" : "dois") : (NUMEROS[n] ?? String(n));
+}
+export const maiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);

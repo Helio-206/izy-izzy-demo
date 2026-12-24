@@ -58,7 +58,7 @@ export function Painel() {
 
       <div role="tablist" aria-label="O que quer mudar" onKeyDown={setas} className="mt-7 flex border-b border-linha">
         {SEPARADORES.map((s) => (
-          <button key={s.id} id={`separador-${s.id}`} type="button" role="tab" aria-selected={separador === s.id} aria-controls={`painel-${s.id}`} tabIndex={separador === s.id ? 0 : -1} onClick={() => abrir(s.id)} className="relative min-h-14 flex-1 px-2 text-[1.0625rem] font-medium text-noite-2 hover:text-noite aria-selected:font-semibold aria-selected:text-noite sm:flex-none sm:px-6">
+          <button key={s.id} id={`separador-${s.id}`} type="button" role="tab" aria-selected={separador === s.id} aria-controls={`painel-${s.id}`} tabIndex={separador === s.id ? 0 : -1} onClick={() => abrir(s.id)} className="relative min-h-15 min-w-0 flex-1 px-1 pt-4 pb-1 text-[1.0625rem] font-medium text-noite-2 hover:text-noite aria-selected:font-semibold aria-selected:text-noite sm:flex-none sm:px-6">
             {s.nome}
             {separador === s.id && <span aria-hidden="true" className="gravata baloica absolute top-0 left-1/2 w-[0.3125rem] -translate-x-1/2" />}
           </button>

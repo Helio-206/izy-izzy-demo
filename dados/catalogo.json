@@ -191,7 +191,7 @@
         "botoes-de-punho",
         "sapato-de-fivelas"
       ],
-      "destaque": true,
+      "destaque": false,
       "visivel": true,
       "id": "fato-baia",
       "referencia": "DEMO-S02",
@@ -291,7 +291,7 @@
         "cinto-de-pele",
         "sapato-oxford"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "fato-miramar",
       "referencia": "DEMO-S03",
@@ -383,7 +383,7 @@
         "sapato-de-fivelas",
         "gravata-de-padrao"
       ],
-      "destaque": true,
+      "destaque": false,
       "visivel": true,
       "id": "fato-ilha",
       "referencia": "DEMO-S04",
@@ -563,7 +563,7 @@
         "sapato-oxford",
         "cinto-de-pele"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "fato-mussulo",
       "referencia": "DEMO-S06",
@@ -646,14 +646,14 @@
         "botoes-de-punho",
         "laco-de-veludo"
       ],
-      "destaque": true,
+      "destaque": false,
       "visivel": true,
       "id": "smoking-luar",
       "referencia": "DEMO-N01",
       "nome": "Smoking Luar",
       "categoria": "noivos",
       "figura": "noivo",
-      "resumo": "Casaco claro, lapela redonda preta, calça e laço pretos.",
+      "resumo": "Lapela redonda, calça e laço pretos.",
       "cores": [
         {
           "id": "marfim",
@@ -737,7 +737,7 @@
         "sapato-oxford",
         "botoes-de-punho"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "smoking-fortaleza",
       "referencia": "DEMO-N02",
@@ -917,7 +917,7 @@
         "cinto-de-pele",
         "sapato-de-fivelas"
       ],
-      "destaque": true,
+      "destaque": false,
       "visivel": true,
       "id": "safari-quissama",
       "referencia": "DEMO-F01",
@@ -1014,7 +1014,7 @@
         "smoking-alvalade",
         "fato-marginal"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "laco-de-veludo",
       "referencia": "DEMO-A01",

@@ -1,6 +1,7 @@
 /** Uma loja pode publicar só a hora a que fecha. Nesse caso "abre" fica null e o site não afirma que está aberta. */
 export type Turno = { dias: number[]; abre: string | null; fecha: string };
-export type EstadoLoja = { aberta: boolean | null; texto: string };
+/** aberta: null quando a loja só publicou a hora de fecho. provavel: mesmo assim, a esta hora costuma haver alguém. */
+export type EstadoLoja = { aberta: boolean | null; provavel: boolean; texto: string };
 
 const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const POR_EXTENSO = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
@@ -36,41 +37,61 @@ export function feriado(agora: Date): string | null {
   return dias === -47 ? "Carnaval" : dias === -2 ? "Sexta-feira Santa" : null;
 }
 
+const DIA = 24 * 60;
+/** A partir de que horas se pode contar com uma loja que só diz a que horas fecha. */
+const MANHA = 9 * 60;
+type Periodo = { abre: number | null; fecha: number; escrito: Turno };
+/** Os turnos de um dia, por ordem. Fechar às 00:00 ou às 02:00 é fechar já no dia seguinte. */
+function periodos(horario: Turno[], dia: number): Periodo[] {
+  return horario
+    .filter((t) => t.dias.includes(dia))
+    .map((t) => {
+      const abre = t.abre === null ? null : minutos(t.abre);
+      const fecha = minutos(t.fecha);
+      return { abre, fecha: fecha <= (abre ?? 0) ? fecha + DIA : fecha, escrito: t };
+    })
+    .sort((a, b) => a.fecha - b.fecha);
+}
+
 export function estadoLoja(horario: Turno[], agora: Date): EstadoLoja {
   const luanda = emLuanda(agora);
   const dia = luanda.getUTCDay();
   const minuto = luanda.getUTCHours() * 60 + luanda.getUTCMinutes();
-  const turno = (d: number) => horario.find((t) => t.dias.includes(d));
-  const hoje = turno(dia);
+  const deHoje = periodos(horario, dia);
+  // O turno de ontem que ainda dura vem antes dos de hoje.
+  const deOntem = periodos(horario, (dia + 6) % 7).map((p) => ({ ...p, abre: p.abre === null ? null : p.abre - DIA, fecha: p.fecha - DIA })).filter((p) => p.abre !== null && p.fecha > 0);
+  const actual = [...deOntem, ...deHoje].find((p) => minuto < p.fecha);
 
-  if (hoje && minuto < minutos(hoje.fecha)) {
+  if (actual) {
+    const { abre, fecha, escrito } = actual;
     // Nos feriados a loja não disse o que faz: o site não promete nada.
-    if (feriado(agora)) return { aberta: null, texto: "Hoje é feriado, liga antes de ir" };
-    if (hoje.abre && minuto < minutos(hoje.abre)) return { aberta: false, texto: `Abre hoje às ${hoje.abre}` };
-    const falta = minutos(hoje.fecha) - minuto;
-    const aberta = hoje.abre ? true : null;
-    if (falta <= 30) return { aberta, texto: `Fecha daqui a ${falta} ${falta === 1 ? "minuto" : "minutos"}` };
-    return aberta ? { aberta, texto: `Aberta agora, até às ${hoje.fecha}` } : { aberta, texto: `Hoje até às ${hoje.fecha}` };
+    if (feriado(agora)) return { aberta: null, provavel: false, texto: "Hoje é feriado, liga antes de ir" };
+    if (abre !== null && minuto < abre) return { aberta: false, provavel: false, texto: deHoje.indexOf(actual) > 0 ? `Fechada agora, reabre às ${escrito.abre}` : `Abre hoje às ${escrito.abre}` };
+    const falta = fecha - minuto;
+    const aberta = abre === null ? null : true;
+    const provavel = aberta ?? minuto >= MANHA;
+    if (falta <= 30) return { aberta, provavel, texto: `Fecha daqui a ${falta} ${falta === 1 ? "minuto" : "minutos"}` };
+    return { aberta, provavel, texto: aberta ? `Aberta agora, até às ${escrito.fecha}` : `Hoje até às ${escrito.fecha}` };
   }
 
-  const antes = hoje ? "Já fechou." : `Sem horário ${AO_DIA[dia]}.`;
+  const antes = deHoje.length ? "Já fechou." : `Sem horário ${AO_DIA[dia]}.`;
   for (let passo = 1; passo <= 7; passo++) {
     const seguinte = (dia + passo) % 7;
-    const abertura = turno(seguinte);
+    const abertura = periodos(horario, seguinte)[0]?.escrito;
     if (!abertura) continue;
     const quando = passo === 1 ? "Amanhã" : POR_EXTENSO[seguinte]!;
-    if (feriado(new Date(agora.getTime() + passo * 24 * HORA))) return { aberta: false, texto: `${antes} ${quando} é feriado, liga antes de ir` };
-    return { aberta: false, texto: `${antes} ${quando} ${abertura.abre ? `abre às ${abertura.abre}` : `até às ${abertura.fecha}`}` };
+    if (feriado(new Date(agora.getTime() + passo * 24 * HORA))) return { aberta: false, provavel: false, texto: `${antes} ${quando} é feriado, liga antes de ir` };
+    return { aberta: false, provavel: false, texto: `${antes} ${quando} ${abertura.abre ? `abre às ${abertura.abre}` : `até às ${abertura.fecha}`}` };
   }
-  return { aberta: false, texto: "Horário por confirmar" };
+  return { aberta: false, provavel: false, texto: "Horário por confirmar" };
 }
 
 /** Horário por extenso, de segunda a domingo. Só diz "fechado" nos dias em que a loja disse que não abre. */
 export function resumoHorario(horario: Turno[], encerra: number[] = []): { dias: string; horas: string }[] {
   const linhas: { inicio: number; fim: number; dias: number; horas: string }[] = [];
   for (const dia of [1, 2, 3, 4, 5, 6, 0]) {
-    const t = horario.find((x) => x.dias.includes(dia));
-    const horas = t ? (t.abre ? `${t.abre} às ${t.fecha}` : `até às ${t.fecha}`) : encerra.includes(dia) ? "fechado" : "não publicado";
+    const doDia = periodos(horario, dia).map(({ escrito: t }) => (t.abre ? `${t.abre} às ${t.fecha}` : `até às ${t.fecha}`)).join(" e ");
+    const horas = doDia || (encerra.includes(dia) ? "fechado" : "não publicado");
     const ultima = linhas.at(-1);
     if (ultima?.horas === horas) { ultima.fim = dia; ultima.dias++; }
     else linhas.push({ inicio: dia, fim: dia, dias: 1, horas });

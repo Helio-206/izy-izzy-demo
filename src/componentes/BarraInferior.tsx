@@ -21,7 +21,7 @@ export function BarraInferior() {
   const pedido = usePedido();
   const quantos = useNoNavegador() ? contar(pedido) : 0;
   return (
-    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 bg-branco pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_var(--color-linha)] md:hidden" style={{ viewTransitionName: "barra" }}>
+    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 bg-branco pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_var(--color-linha)] lg:hidden" style={{ viewTransitionName: "barra" }}>
       {/* A gravata pende da barra e vai até onde a pessoa está. */}
       <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 flex w-1/5 justify-center overflow-hidden transition-[translate,opacity] duration-600 ease-mola" style={{ translate: `${Math.max(0, actual) * 100}% 0`, opacity: actual < 0 ? 0 : 1 }}>
         <span key={actual} className="gravata baloica w-[0.3125rem]" />

@@ -6,5 +6,5 @@ import { VistaParada } from "@/componentes/catalogo/VistaParada";
 export const metadata: Metadata = { title: "Catálogo", description: "Fatos sociais, fatos de noivo, safaris e acessórios. Filtra por cor, tamanho e ocasião." };
 
 export default function Pagina() {
-  return <Suspense fallback={<VistaParada />}><CatalogoInteractivo /></Suspense>;
+  return <Suspense fallback={<div data-a-chegar="" className="contents"><VistaParada /></div>}><CatalogoInteractivo /></Suspense>;
 }

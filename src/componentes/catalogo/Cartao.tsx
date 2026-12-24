@@ -27,7 +27,7 @@ export function Cartao({ produto, prioridade = false, nivel: Titulo = "h2", fami
     <article className="group relative flex flex-col">
       <Cenario cor={cor.cenario} className="relative aspect-[4/5] overflow-hidden">
         <ViewTransition name={`peca-${produto.id}`} share="peca" default="none">
-          <div className={`absolute inset-x-0 mx-auto transition-transform duration-700 ease-mola [@media(hover:hover)]:group-hover:scale-[1.03] ${dePe ? "top-[7%] flex justify-center" : "inset-y-0 grid place-items-center p-[12%]"}`} style={dePe ? { width: `${figura!.largura > figura!.altura * 0.5 ? 92 : 66}%` } : undefined}>
+          <div className={`absolute inset-x-0 mx-auto transition-transform duration-700 ease-mola [@media(hover:hover)]:group-hover:scale-[1.03] ${cor.imagem ? "inset-y-0" : dePe ? "top-[7%] flex justify-center" : "inset-y-0 grid place-items-center p-[12%]"}`} style={dePe ? { width: `${figura!.largura > figura!.altura * 0.5 ? 92 : 66}%` } : undefined}>
             <ImagemDaCor produto={produto} cor={cor} prioridade={prioridade} className={dePe ? "w-full" : "w-full max-h-full"} />
           </div>
         </ViewTransition>

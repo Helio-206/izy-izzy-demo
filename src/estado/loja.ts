@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import * as z from "zod/mini";
 import catalogoBase from "#dados/catalogo.json";
 import lojasBase from "#dados/lojas.json";
 import { esquemaCatalogo, esquemaLojas, type Catalogo, type Estabelecimento, type Lojas, type Produto } from "@/dominio/esquemas";
-import { esquemaPedido, pedidoVazio } from "@/dominio/pedido";
+import { acertar, esquemaPedido, pedidoVazio } from "@/dominio/pedido";
 import type { Medidas } from "@/dominio/tamanhos";
 import { criarArmazem, type Armazem } from "./armazem";
 
@@ -47,10 +47,18 @@ export function useArmazem<T>(armazem: Armazem<T>): T {
 
 export const base = { catalogo: catalogoBase as Catalogo, lojas: lojasBase as Lojas };
 
-export const usePedido = () => useArmazem(armazens.pedido);
 export const useCliente = () => useArmazem(armazens.cliente);
 /** O catálogo publicado, ou o rascunho deste navegador se houver alterações locais. */
 export const useCatalogo = (): Catalogo => useArmazem(armazens.rascunho).catalogo ?? base.catalogo;
+/** O mesmo, fora de um componente. */
+export const catalogoActual = (): Catalogo => armazens.rascunho.obter().catalogo ?? base.catalogo;
+/** O pedido já acertado com o catálogo de hoje, e o que mudou entretanto. */
+export function usePedidoAcertado() {
+  const pedido = useArmazem(armazens.pedido);
+  const { produtos } = useCatalogo();
+  return useMemo(() => acertar(pedido, produtos), [pedido, produtos]);
+}
+export const usePedido = () => usePedidoAcertado().pedido;
 export const useLojas = (): Lojas => useArmazem(armazens.rascunho).lojas ?? base.lojas;
 export const useProduto = (id: string): Produto | undefined => useCatalogo().produtos.find((p) => p.id === id);
 export const useLojasAbertas = (): Estabelecimento[] => useLojas().estabelecimentos.filter((l) => l.activa);

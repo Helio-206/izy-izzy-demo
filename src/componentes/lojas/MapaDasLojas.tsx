@@ -15,11 +15,14 @@ const costa = COSTA.map(([lat, lng]) => `${x(lng).toFixed(1)} ${y(lat).toFixed(1
 /** De que lado do ponto cabe o nome, para não se taparem uns aos outros. */
 const LADO: Record<string, "esquerda" | "direita"> = { talatona: "esquerda", "zango-0": "esquerda", kilamba: "esquerda" };
 
+/** O desenho só cobre Luanda. */
+export const cabeNoMapa = (l: Local | null): l is Local => Boolean(l && l.lng > OESTE && l.lng < LESTE && l.lat < NORTE && l.lat > SUL);
+
 type Props = { lojas: Estabelecimento[]; escolhida: string | null; aoEscolher: (loja: Estabelecimento) => void; aqui: Local | null; className?: string };
 
 /** As lojas alfinetadas num molde de papel. Os sítios são aproximados e a página diz isso. */
 export function MapaDasLojas({ lojas, escolhida, aoEscolher, aqui, className = "" }: Props) {
-  const dentro = aqui && aqui.lng > OESTE && aqui.lng < LESTE && aqui.lat < NORTE && aqui.lat > SUL ? aqui : null;
+  const dentro = cabeNoMapa(aqui) ? aqui : null;
   return (
     <div className={`relative overflow-hidden bg-papel ${className}`} style={{ aspectRatio: `${LARGURA} / ${ALTURA}` }}>
       <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} aria-hidden="true" focusable="false" className="absolute inset-0 size-full">
@@ -28,7 +31,7 @@ export function MapaDasLojas({ lojas, escolhida, aoEscolher, aqui, className = "
         {dentro && <g transform={`translate(${x(dentro.lng)} ${y(dentro.lat)})`}><circle r="13" fill="#1f4aa6" opacity=".2" /><circle r="6" fill="#1f4aa6" stroke="#fff" strokeWidth="2" /></g>}
       </svg>
       <span aria-hidden="true" className="absolute top-3 left-(--margem) max-w-20 text-[0.8125rem] leading-tight text-noite-2">Oceano Atlântico</span>
-      {lojas.filter((l) => l.coordenadas).map((l) => {
+      {lojas.filter((l) => cabeNoMapa(l.coordenadas)).map((l) => {
         const esquerda = LADO[l.id] === "esquerda";
         const { lat, lng } = l.coordenadas!;
         return (

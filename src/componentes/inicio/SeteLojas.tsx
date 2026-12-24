@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { textoDistancia } from "@/dominio/lojas";
+import { maiuscula, porExtenso } from "@/dominio/texto";
 import { escolherLoja } from "@/estado/accoes";
 import { useCliente, useLojasAbertas } from "@/estado/loja";
 import { BotaoDeLoja } from "../lojas/BotaoDeLoja";
 import { EstadoDaLoja } from "../lojas/EstadoDaLoja";
 import { PertoDeMim } from "../lojas/PertoDeMim";
 import { ordenarLojas, useProximidade } from "../lojas/proximidade";
-
-const POR_EXTENSO = ["Nenhuma", "Uma", "Duas", "Três", "Quatro", "Cinco", "Seis", "Sete", "Oito", "Nove", "Dez"];
 
 /** A carcela de uma camisa: cada loja é um botão. Escolher é coser. */
 export function SeteLojas() {
@@ -22,7 +21,7 @@ export function SeteLojas() {
     <section aria-labelledby="sete-lojas" className="pt-16 md:pt-28">
       <div className="margens lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div className="lg:sticky lg:top-[calc(var(--topo)+3rem)] lg:self-start">
-          <h2 id="sete-lojas" className="titulo text-[2.75rem] md:text-[4.75rem]">{POR_EXTENSO[n] ?? n} {n === 1 ? "loja" : "lojas"}, {(POR_EXTENSO[n] ?? String(n)).toLowerCase()} {n === 1 ? "botão" : "botões"}</h2>
+          <h2 id="sete-lojas" className="titulo text-[2.75rem] md:text-[4.75rem]">{maiuscula(porExtenso(n, "f"))} {n === 1 ? "loja" : "lojas"}, {porExtenso(n, "m")} {n === 1 ? "botão" : "botões"}</h2>
           <p className="mt-3 max-w-[42ch] text-noite-2">Cose o botão da tua. A partir daí o pedido já leva o nome dela e o caminho para lá chegar.</p>
           <PertoDeMim className="mt-5" />
           <Link href="/lojas/" className="ligacao mt-4 inline-block py-2">Ver horários e mapas</Link>

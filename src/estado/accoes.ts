@@ -4,17 +4,22 @@ import type { Estabelecimento, Produto } from "@/dominio/esquemas";
 import * as pedido from "@/dominio/pedido";
 import type { Medidas } from "@/dominio/tamanhos";
 import { anunciar, fecharAviso, mostrarAviso } from "./avisos";
-import { armazens } from "./loja";
+import { armazens, catalogoActual } from "./loja";
 
 const { pedido: armazem, cliente } = armazens;
+const SEM_MEMORIA = "Este navegador não deixa guardar. Envia o pedido antes de fechares a página.";
 
-function guardar(mudar: (p: pedido.Pedido) => pedido.Pedido) {
+/** Muda o pedido, já acertado com o catálogo de hoje. Devolve false, e diz porquê, quando não ficou gravado. */
+function guardar(mudar: (p: pedido.Pedido) => pedido.Pedido): boolean {
   const gravou = armazem.definir((p) => {
-    const novo = mudar(p);
+    const novo = mudar(pedido.acertar(p, catalogoActual().produtos).pedido);
     return novo.linhas.length && !novo.codigo ? { ...novo, codigo: pedido.codigoPedido(new Date()) } : novo;
   });
-  if (!gravou) mostrarAviso("Este navegador não deixou guardar o pedido. Não feches a página antes de enviar.");
+  if (!gravou) mostrarAviso(SEM_MEMORIA);
+  return gravou;
 }
+
+const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** Junta ao pedido. Devolve false, com explicação, quando já não cabe. */
 export function juntarAoPedido(produto: Pick<Produto, "nome" | "cores" | "id">, escolha: Omit<pedido.Escolha, "produtoId">, quantidade = 1): boolean {
@@ -23,12 +28,11 @@ export function juntarAoPedido(produto: Pick<Produto, "nome" | "cores" | "id">, 
     mostrarAviso(`Um pedido leva até ${pedido.LINHAS_MAXIMAS} linhas. Envia este e começa outro.`);
     return false;
   }
-  const antes = armazem.obter();
-  guardar((p) => pedido.juntar(p, completa, quantidade));
+  if (!guardar((p) => pedido.juntar(p, completa, quantidade))) return true;
   const cor = produto.cores.find((c) => c.id === escolha.corId)?.nome.toLowerCase();
-  mostrarAviso(`No pedido: ${produto.nome}, ${[cor, escolha.tamanho && `tamanho ${escolha.tamanho}`].filter(Boolean).join(", ")}`, {
+  mostrarAviso(`No pedido: ${produto.nome}, ${[cor, escolha.tamanho && `tamanho ${escolha.tamanho}`, escolha.pormenor && minuscula(escolha.pormenor)].filter(Boolean).join(", ")}`, {
     texto: "Desfazer",
-    fazer: () => { guardar((p) => ({ ...p, linhas: antes.linhas })); fecharAviso(); },
+    fazer: () => { guardar((p) => pedido.descontar(p, completa, quantidade)); fecharAviso(); },
   });
   return true;
 }
@@ -37,10 +41,9 @@ export const mudarQuantidade = (chave: string, quantidade: number) => guardar((p
 export const mudarLinha = (chave: string, mudanca: Partial<Pick<pedido.Linha, "corId" | "tamanho">>) => guardar((p) => pedido.mudarLinha(p, chave, mudanca));
 
 export function retirar(chave: string, nome: string) {
-  const { pedido: novo, saiu } = pedido.retirar(armazem.obter(), chave);
+  const { pedido: novo, saiu } = pedido.retirar(pedido.acertar(armazem.obter(), catalogoActual().produtos).pedido, chave);
   if (!saiu) return;
-  guardar(() => novo);
-  mostrarAviso(`${nome}: retirado do pedido`, { texto: "Repor", fazer: () => { guardar((p) => pedido.repor(p, saiu)); fecharAviso(); } });
+  if (guardar(() => novo)) mostrarAviso(`${nome}: retirado do pedido`, { texto: "Repor", fazer: () => { guardar((p) => pedido.repor(p, saiu)); fecharAviso(); } });
 }
 
 export const alterarDados = (dados: Partial<Omit<pedido.Pedido, "linhas" | "codigo">>) => guardar((p) => ({ ...p, ...dados }));
@@ -49,7 +52,11 @@ export const alterarDados = (dados: Partial<Omit<pedido.Pedido, "linhas" | "codi
 export function limparPedido() {
   const anterior = armazem.obter();
   armazem.definir({ ...pedido.pedidoVazio, nome: anterior.nome });
-  mostrarAviso("Pedido limpo", { texto: "Repor", fazer: () => { armazem.definir(anterior); fecharAviso(); } });
+  mostrarAviso("Pedido limpo", {
+    texto: "Repor",
+    // O que se tiver juntado entretanto fica também.
+    fazer: () => { armazem.definir((agora) => agora.linhas.reduce((p, l) => pedido.juntar(p, pedido.escolhaDe(l), l.quantidade), anterior)); fecharAviso(); },
+  });
 }
 
 export function escolherLoja(loja: Pick<Estabelecimento, "id" | "nome">) {
@@ -66,12 +73,18 @@ export const guardarTamanho = (tamanho: string | null, medidas?: Medidas) => cli
 /** Junta um grupo inteiro de uma vez (o noivo e os padrinhos), com um só aviso e um só "Desfazer". */
 export function juntarVarios(linhas: (pedido.Escolha & { quantidade: number })[], aviso: string, dados: Partial<Pick<pedido.Pedido, "ocasiao">> = {}): boolean {
   const antes = armazem.obter();
-  const depois = linhas.reduce((p, { quantidade, ...escolha }) => pedido.juntar(p, escolha, quantidade), antes);
-  if (depois.linhas.length > pedido.LINHAS_MAXIMAS) {
+  const somadas = (p: pedido.Pedido) => linhas.reduce((q, { quantidade, ...escolha }) => pedido.juntar(q, escolha, quantidade), p);
+  if (somadas(antes).linhas.length > pedido.LINHAS_MAXIMAS) {
     mostrarAviso(`Um pedido leva até ${pedido.LINHAS_MAXIMAS} linhas. Envia este e começa outro.`);
     return false;
   }
-  guardar(() => ({ ...depois, ...dados }));
-  mostrarAviso(aviso, { texto: "Desfazer", fazer: () => { guardar((p) => ({ ...p, linhas: antes.linhas, ocasiao: antes.ocasiao })); fecharAviso(); } });
+  if (!guardar((p) => ({ ...somadas(p), ...dados }))) return true;
+  mostrarAviso(aviso, {
+    texto: "Desfazer",
+    fazer: () => {
+      guardar((p) => ({ ...linhas.reduce((q, { quantidade, ...escolha }) => pedido.descontar(q, escolha, quantidade), p), ocasiao: p.ocasiao === dados.ocasiao ? antes.ocasiao : p.ocasiao }));
+      fecharAviso();
+    },
+  });
   return true;
 }

@@ -3,7 +3,9 @@
 import { useId, useRef, useState } from "react";
 import { errosPorCampo, esquemaEstabelecimento, type Estabelecimento, type Turno } from "@/dominio/esquemas";
 import { resumoHorario } from "@/dominio/horario";
+import { lerSitio } from "@/dominio/lojas";
 import { guardarEm, identificadorNovo } from "@/dominio/painel";
+import { lerTelefone } from "@/dominio/telefone";
 import { useLojas } from "@/estado/loja";
 import { mudarLojas } from "@/estado/rascunho";
 import { Campo } from "../Campo";
@@ -54,12 +56,26 @@ function EditorLoja({ inicial, nova, aoFechar }: { inicial: Estabelecimento; nov
   const mudar = (parte: Partial<Estabelecimento>) => { setMexido(true); setADescartar(false); setL((a) => ({ ...a, ...parte })); };
   const mudarTurno = (i: number, parte: Partial<Turno>) => mudar({ horario: l.horario.map((t, j) => (j === i ? { ...t, ...parte } : t)) });
   const telefone = l.telefones[0] ?? { numero: "", whatsapp: true };
+  const [sitio, setSitio] = useState(inicial.coordenadas ? `${inicial.coordenadas.lat}, ${inicial.coordenadas.lng}` : "");
+  const [aProcurar, setAProcurar] = useState(false);
+  const mudarSitio = (escrito: string) => { setSitio(escrito); mudar({ coordenadas: lerSitio(escrito) }); };
+  const estouNaLoja = () => {
+    setAProcurar(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { setAProcurar(false); mudarSitio(`${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`); },
+      () => { setAProcurar(false); setErros((e) => ({ ...e, coordenadas: "este telemóvel não deu a localização. Copie-a do Google Maps." })); },
+      { timeout: 12_000, enableHighAccuracy: true },
+    );
+  };
 
   function guardar() {
     const r = esquemaEstabelecimento.safeParse({ ...l, id: nova ? identificadorNovo(l.nome, estabelecimentos.map((x) => x.id)) : inicial.id, telefones: telefone.numero.trim() ? [{ ...telefone, numero: telefone.numero.replace(/\D/g, "").replace(/^244(?=\d{9}$)/, "").replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") }, ...l.telefones.slice(1)] : l.telefones.slice(1), mapa: l.mapa || `${l.referencia || l.nome} Luanda` });
     const novos = r.success ? {} : errosPorCampo(r.error);
+    // Um telefone fixo não tem WhatsApp: o pedido desta loja ia parar a lado nenhum.
+    if (telefone.whatsapp && telefone.numero.trim() && !lerTelefone(telefone.numero)) novos["telefones.0.numero"] = "escreva um número de telemóvel: nove algarismos, a começar por 9.";
+    if (sitio.trim() && !lerSitio(sitio)) novos.coordenadas = "não se percebe o sítio. Copie do Google Maps dois números, como -8.9184, 13.1850.";
     setErros(novos);
-    if (!r.success) { requestAnimationFrame(() => campos.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()); return; }
+    if (!r.success || Object.keys(novos).length) { requestAnimationFrame(() => campos.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()); return; }
     if (mudarLojas((d) => ({ ...d, estabelecimentos: guardarEm(d.estabelecimentos, r.data) }), `${r.data.nome}: guardada`)) aoFechar();
   }
 
@@ -69,6 +85,12 @@ function EditorLoja({ inicial, nova, aoFechar }: { inicial: Estabelecimento; nov
         <Campo id={`${id}-nome`} etiqueta="Nome" erro={erros.nome}><input id={`${id}-nome`} className="campo" maxLength={40} autoComplete="off" value={l.nome} onChange={(e) => mudar({ nome: e.target.value })} aria-invalid={Boolean(erros.nome)} /></Campo>
         <Campo id={`${id}-telefone`} etiqueta="Telefone com WhatsApp" erro={Object.entries(erros).find(([k]) => k.startsWith("telefones"))?.[1]} ajuda="É para aqui que segue o pedido desta loja."><input id={`${id}-telefone`} className="campo algarismos" inputMode="tel" autoComplete="off" placeholder="942 809 921" value={telefone.numero} onChange={(e) => mudar({ telefones: [{ ...telefone, numero: e.target.value }, ...l.telefones.slice(1)] })} aria-invalid={Object.keys(erros).some((k) => k.startsWith("telefones"))} /></Campo>
         <Campo id={`${id}-referencia`} etiqueta="Como se chega lá" className="sm:col-span-2" ajuda="Escreva como diria a um cliente."><input id={`${id}-referencia`} className="campo" maxLength={120} placeholder="Dentro do supermercado, ao lado das caixas" value={l.referencia} onChange={(e) => mudar({ referencia: e.target.value })} /></Campo>
+        <Campo id={`${id}-sitio`} etiqueta="Sítio no mapa" opcional className="sm:col-span-2" erro={erros.coordenadas} ajuda="No Google Maps, toque sem largar em cima da loja e copie os dois números que aparecem.">
+          <div className="flex flex-wrap gap-2">
+            <input id={`${id}-sitio`} className="campo algarismos min-w-56 flex-1" autoComplete="off" placeholder="-8.9184, 13.1850" value={sitio} onChange={(e) => mudarSitio(e.target.value)} aria-invalid={Boolean(erros.coordenadas)} aria-describedby={`${id}-sitio-ajuda`} />
+            <button type="button" onClick={estouNaLoja} disabled={aProcurar} className="botao botao-contorno px-4"><Icone nome="mira" className="size-5" />{aProcurar ? "A ver…" : "Estou na loja agora"}</button>
+          </div>
+        </Campo>
         <Campo id={`${id}-morada`} etiqueta="Morada" opcional className="sm:col-span-2"><input id={`${id}-morada`} className="campo" maxLength={120} value={l.morada} onChange={(e) => mudar({ morada: e.target.value })} /></Campo>
         <fieldset className="space-y-3 sm:col-span-2">
           <legend className="mb-1.5 font-semibold">Horário</legend>

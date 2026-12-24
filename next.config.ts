@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   basePath: basePath || undefined,
   images: { unoptimized: true },
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_ORIGEM: process.env.SITE_URL ?? "" },
   reactStrictMode: true,
   poweredByHeader: false,
   agentRules: false,

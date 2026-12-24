@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { NOMES_OCASIAO } from "@/dominio/catalogo";
 import { OCASIOES } from "@/dominio/esquemas";
 import { somar, textoSoma } from "@/dominio/mensagem";
 import type { Modo } from "@/dominio/pedido";
 import { hojeEmLuanda, precoDe } from "@/dominio/promocoes";
+import { maiuscula, porExtenso } from "@/dominio/texto";
 import { alterarDados, limparPedido } from "@/estado/accoes";
 import { mostrarAviso } from "@/estado/avisos";
-import { useNoNavegador, usePedido } from "@/estado/loja";
+import { useLojasAbertas, useNoNavegador, usePedidoAcertado } from "@/estado/loja";
 import { Campo } from "../Campo";
+import { useFocoNaTroca } from "../foco";
 import { Icone, type NomeIcone } from "../Icone";
 import { BotaoDeLoja } from "../lojas/BotaoDeLoja";
 import { abrirLojas } from "../lojas/DialogoLojas";
@@ -28,12 +30,18 @@ const MODOS: { id: Modo; nome: string; texto: string; icone: NomeIcone }[] = [
 export function PaginaPedido() {
   const id = useId();
   const pronto = useNoNavegador();
-  const pedido = usePedido();
+  const { pedido, sairam, mudaram } = usePedidoAcertado();
+  const lojas = useLojasAbertas();
   const contexto = useContextoDoPedido();
   const { produtos, promocoes, loja, agora } = contexto;
   const [aberta, setAberta] = useState(false);
   const linhas = pedido.linhas.flatMap((linha) => { const produto = produtos.find((p) => p.id === linha.produtoId); return produto ? [{ linha, produto }] : []; });
   const { texto, ligacao } = escrever(pedido, contexto);
+
+  // Retirada uma linha, o foco passa para a que ficou no lugar dela.
+  const sitio = useRef(0);
+  const { ref: lista, onFocus, onBlur } = useFocoNaTroca(pedido.linhas.length, (ul) => { const botoes = ul?.querySelectorAll<HTMLElement>("[data-retirar]"); return botoes?.[Math.min(sitio.current, botoes.length - 1)]; });
+  const saiu = sairam > 0 && <p role="status" className="mt-4 bg-papel p-4 font-medium">{sairam === 1 ? "Um artigo saiu" : `${maiuscula(porExtenso(sairam, "m"))} artigos saíram`} do catálogo e do teu pedido.</p>;
 
   if (!pronto) return <div className="margens pt-8 md:pt-12"><h1 className="titulo text-[3.25rem] md:text-[5rem]">O teu pedido</h1><div className="espera mt-8 h-72" /></div>;
   if (!pedido.linhas.length) {
@@ -41,6 +49,7 @@ export function PaginaPedido() {
       <div className="margens pt-8 pb-20 md:pt-12">
         <h1 className="titulo text-[3.25rem] md:text-[5rem]">Ainda não escolheste nada</h1>
         <p className="mt-3 max-w-[46ch] text-noite-2">Escolhe um fato e uma cor. O pedido junta-se aqui e segue para a loja numa só mensagem.</p>
+        {saiu}
         <div className="mt-6 flex flex-wrap gap-2.5"><Link href="/catalogo/" className="botao botao-capsula">Ver os fatos</Link><Link href="/noivos/" className="botao botao-contorno">Noivo e padrinhos</Link></div>
       </div>
     );
@@ -57,8 +66,10 @@ export function PaginaPedido() {
           <h1 className="titulo text-[3.25rem] md:text-[5rem]">O teu pedido</h1>
           <button type="button" onClick={limparPedido} className="ligacao shrink-0 py-2 text-[0.9375rem]">Limpar</button>
         </div>
-        <ul className="mt-4 divide-y divide-linha border-y border-linha">
-          {linhas.map(({ linha, produto }) => <LinhaDoPedido key={linha.chave} linha={linha} produto={produto} preco={precoDe(produto, promocoes, agora)} />)}
+        {saiu}
+        <ul ref={lista} onBlur={onBlur} onFocus={(e) => { onFocus(); sitio.current = Math.max(0, [...e.currentTarget.children].indexOf((e.target as Element).closest("li")!)); }} className="mt-4 divide-y divide-linha border-y border-linha">
+          {/* A chave muda com a cor e o tamanho; o lugar na lista não. Assim quem usa o teclado não perde o sítio. */}
+          {linhas.map(({ linha, produto }, i) => <LinhaDoPedido key={`${produto.id}-${i}`} mudou={mudaram.includes(linha.chave)} linha={linha} produto={produto} preco={precoDe(produto, promocoes, agora)} />)}
         </ul>
 
         <fieldset className="mt-9">
@@ -80,7 +91,7 @@ export function PaginaPedido() {
           <button type="button" onClick={abrirLojas} className="mt-4 flex w-full items-center gap-4 bg-papel p-4 text-left hover:bg-linha/60">
             <BotaoDeLoja cosido={Boolean(loja)} className="size-11" />
             <span className="min-w-0 flex-1"><span className="block font-semibold">{loja ? loja.nome : "Escolhe a tua loja"}</span>{loja ? <EstadoDaLoja loja={loja} className="text-[0.9375rem] text-noite-2" /> : <span className="block text-[0.9375rem] text-noite-2">Para o pedido chegar ao sítio certo.</span>}</span>
-            <span className="ligacao text-[0.9375rem]">{loja ? "Mudar" : "Ver as sete"}</span>
+            <span className="ligacao text-[0.9375rem]">{loja ? "Mudar" : lojas.length === 1 ? "Ver" : `Ver as ${porExtenso(lojas.length, "f")}`}</span>
           </button>
         </fieldset>
 

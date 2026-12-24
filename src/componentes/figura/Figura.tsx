@@ -4,6 +4,7 @@ import { ficheiro } from "@/caminho";
 import { luzDe, tintaDe } from "@/dominio/cor";
 import type { Partes } from "@/dominio/esquemas";
 import figuras from "@/gerado/figuras.json";
+import { Foto } from "./Foto";
 
 type Registo = { largura: number; altura: number; larguras: number[]; panos: string[]; laco: string | null; nome: string };
 export const registo = figuras as unknown as Record<string, Registo>;
@@ -39,12 +40,13 @@ export function Figura({ nome, tecido, partes = semPartes, alt = "", grande = fa
   const panos: [string, string][] = separar ? [["b", tecido], ["l", partes.lapela ?? tecido]] : tem("p") ? [["p", tecido]] : [];
   if (separar && tem("c")) panos.push(["c", partes.calca ?? tecido]);
   if (tem("g")) panos.push(["g", partes.laco ?? f.laco ?? "#7d1522"]);
-  if (prioridade) for (const s of ["-s.webp", ...panos.map(([p]) => `-${p}.webp`)]) preload(url(s), { as: "image", fetchPriority: "high" });
+  // Uma máscara é pedida pelo CSS em modo anónimo: sem o dizer aqui, a imagem vinha duas vezes.
+  if (prioridade) for (const s of ["-s.webp", ...panos.map(([p]) => `-${p}.webp`)]) preload(url(s), { as: "image", crossOrigin: "anonymous", fetchPriority: "high" });
   return (
-    <div className={`figura ${className}`} style={{ "--razao": `${f.largura} / ${f.altura}`, "--silhueta": `url(${url("-s.webp")})` } as CSSProperties}>
+    <div key={nome} className={`figura ${className}`} style={{ "--razao": `${f.largura} / ${f.altura}`, "--silhueta": `url(${url("-s.webp")})` } as CSSProperties}>
       <picture>
         <source type="image/avif" srcSet={url(".avif")} />
-        <img src={url(".webp")} alt={alt} width={f.largura} height={f.altura} decoding="async" loading={prioridade ? "eager" : "lazy"} fetchPriority={prioridade ? "high" : undefined} />
+        <Foto src={url(".webp")} alt={alt} largura={f.largura} altura={f.altura} prioridade={prioridade} />
       </picture>
       {panos.map(([p, cor]) => (
         <span key={p} aria-hidden="true">

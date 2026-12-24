@@ -27,6 +27,12 @@ describe("tinta da figura", () => {
     expect(tintaDe("#ffffff")).toBe("#ffffff");
     expect(tintaDe("#000000")).toBe("#000000");
   });
+  it("um tecido claro clareia sem perder o tom: o marfim continua marfim", () => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(tintaDe("#f3efe4").slice(i, i + 2), 16));
+    expect(r).toBe(255);
+    expect(b! / r!).toBeCloseTo(0xe4 / 0xf3, 2);
+    expect(g).toBeLessThan(r!);
+  });
   it("só abre as sombras nos tecidos claros", () => {
     expect(luzDe("#1f2f57")).toBe("#000000");
     expect(contraste(luzDe("#ece7dd"), "#000000")).toBeGreaterThan(1.3);

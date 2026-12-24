@@ -33,7 +33,12 @@ export function cenarioDe(tecido: string): string {
 
 /** Na fotografia de base o pano branco à luz normal vale 86%. A tinta compensa, para o fato ficar da cor do tecido. */
 const LUZ = 0.862;
-export const tintaDe = (tecido: string) => paraHex(lerHex(tecido).map((v) => v / LUZ) as RGB);
+/** Um tecido claro não aguenta a compensação toda. Pára quando a cor mais forte chega ao máximo, senão o marfim ficava branco. */
+export function tintaDe(tecido: string): string {
+  const c = lerHex(tecido);
+  const ganho = Math.min(1 / LUZ, 1 / Math.max(...c, 0.001));
+  return paraHex(c.map((v) => v * ganho) as RGB);
+}
 /** Quanta luz entra nas dobras: nada nos tecidos escuros, um pouco nos claros. */
 export function luzDe(tecido: string): string {
   const l = luminancia(tecido);

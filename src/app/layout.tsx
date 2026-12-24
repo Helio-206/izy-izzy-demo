@@ -10,6 +10,7 @@ import { DialogoPesquisa } from "@/componentes/catalogo/DialogoPesquisa";
 import { FaixaDemonstracao } from "@/componentes/FaixaDemonstracao";
 import { DialogoLojas } from "@/componentes/lojas/DialogoLojas";
 import { LojaDoEndereco } from "@/componentes/lojas/LojaDoEndereco";
+import { LinhaDeEspera } from "@/componentes/LinhaDeEspera";
 import { FormasDaMarca } from "@/componentes/marca/Logo";
 import { Rodape } from "@/componentes/Rodape";
 import { Topo } from "@/componentes/Topo";
@@ -40,7 +41,7 @@ export const viewport: Viewport = { themeColor: "#022851", width: "device-width"
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-AO" className={`${titulo.variable} ${texto.variable}`} data-scroll-behavior="smooth">
+    <html lang="pt-AO" suppressHydrationWarning className={`${titulo.variable} ${texto.variable}`} data-scroll-behavior="smooth">
       <body>
         <script dangerouslySetInnerHTML={{ __html: ANTES_DE_TUDO }} />
         <FormasDaMarca />
@@ -53,6 +54,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <DialogoPesquisa />
         <DialogoLojas />
         <LojaDoEndereco />
+        <LinhaDeEspera />
         <Avisos />
         <AntesDeCarregar />
       </body>

@@ -9,7 +9,7 @@ import { FichaPeca } from "./FichaPeca";
 /** O artigo com o que estiver gravado: o publicado ou, neste navegador, o que se mudou no painel. */
 export function PecaDoCatalogo({ id }: { id: string }) {
   // A cor vem no endereço, que só se conhece no navegador. Até lá mostra-se a página inteira na primeira cor.
-  return <Suspense fallback={<Peca id={id} cor={null} />}><PecaComEndereco id={id} /></Suspense>;
+  return <Suspense fallback={<div data-a-chegar="" className="contents"><Peca id={id} cor={null} /></div>}><PecaComEndereco id={id} /></Suspense>;
 }
 const PecaComEndereco = ({ id }: { id: string }) => <Peca id={id} cor={useSearchParams().get("cor")} />;
 

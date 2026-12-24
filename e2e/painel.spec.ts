@@ -58,7 +58,7 @@ test("um artigo novo aparece no catálogo e tem página", async ({ page }) => {
   await page.getByRole("link", { name: "Fato Benguela" }).click();
   await expect(page).toHaveURL(/peca\/rascunho\/\?id=fato-benguela/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fato Benguela");
-  await expect(page.getByText("105.000 Kz", { exact: true })).toBeVisible();
+  await expect(page.getByText("105.000 Kz", { exact: true }).first()).toBeVisible();
 });
 
 test("fechar com trabalho por guardar pergunta primeiro", async ({ page }) => {

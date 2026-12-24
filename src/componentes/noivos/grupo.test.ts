@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import catalogo from "#dados/catalogo.json";
 import type { Catalogo } from "@/dominio/esquemas";
 import { CORES_DO_GRUPO } from "./cores";
-import { linhasDoGrupo } from "./grupo";
+import { coresDoGrupo, escolhasVazias, grupoDoEndereco, grupoParaEndereco, linhasDoGrupo, paletasDoGrupo } from "./grupo";
 import { PALETAS } from "./paletas";
 
 const c = catalogo as Catalogo;
@@ -30,5 +30,17 @@ describe("grupo do casamento", () => {
   });
   it("sem o modelo no catálogo, essa parte fica de fora em vez de inventar um artigo", () => {
     expect(linhasDoGrupo({ produtos: [] }, { noivo: { cor: "marfim", tamanho: null }, padrinhos: { cor: "preto", tamanhos: [null] } })).toEqual([]);
+  });
+  it("sem o modelo que tem uma cor, nem a cor nem os conjuntos com ela se oferecem", () => {
+    const sem = { produtos: c.produtos.map((p) => (p.id === "smoking-fortaleza" ? { ...p, visivel: false } : p)) };
+    expect(coresDoGrupo(c).map((x) => x.id)).toContain("preto");
+    expect(coresDoGrupo(sem).map((x) => x.id)).not.toContain("preto");
+    expect(paletasDoGrupo(sem).map((p) => p.id)).toEqual(["marfim-bordeaux", "marfim-azul", "garrafa-champanhe"]);
+  });
+  it("o grupo vai e volta pelo endereço", () => {
+    const g = { noivo: "champanhe", padrinhos: "garrafa", tamanhoDoNoivo: "52", tamanhos: ["50", null, "54"] };
+    expect(grupoDoEndereco(new URLSearchParams(grupoParaEndereco(g)))).toEqual(g);
+    expect(grupoParaEndereco(escolhasVazias)).toBe("");
+    expect(grupoDoEndereco(new URLSearchParams("noivo=xpto&tn=99&tp="))).toEqual({ ...escolhasVazias, tamanhoDoNoivo: null, tamanhos: [null] });
   });
 });

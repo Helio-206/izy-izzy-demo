@@ -18,7 +18,7 @@ const REAL = [
   { titulo: "Marca e contacto", texto: `Izy Izzy, moda masculina em Luanda. Telefone e WhatsApp +${marca.indicativo} ${marca.whatsappGeral}.`, fonte: "TikTok", url: rede("TikTok") },
   { titulo: `${estabelecimentos.length} lojas`, texto: `${estabelecimentos.map((l) => l.nome).join(", ")}, com as referências e as horas de fecho que a marca publica nas legendas. A hora de abertura não aparece, por isso o site não a diz.`, fonte: "TikTok", url: rede("TikTok") },
   { titulo: "Dois preços", texto: precos.map((p) => `${catalogo.categorias.find((c) => c.id === p.categoria)!.nome}: ${formatarKwanzas(p.preco!)}, publicado a ${dataPorExtenso(p.precoPublicadoEm!)}`).join(". ") + ".", fonte: "Facebook", url: rede("Facebook") },
-  { titulo: "Tamanhos", texto: "Pronto a vestir, de S a 4XL num vídeo de Março de 2025. Os ajustes fazem-se na loja, segundo respostas da marca a comentários.", fonte: "TikTok", url: rede("TikTok") },
+  { titulo: "Tamanhos", texto: "Pronto-a-vestir, de S a 4XL num vídeo de Março de 2025. Os ajustes fazem-se na loja, segundo respostas da marca a comentários.", fonte: "TikTok", url: rede("TikTok") },
   { titulo: "Envio para todo o país", texto: "Está escrito na apresentação da marca.", fonte: "TikTok", url: rede("TikTok") },
   { titulo: "Preço de grupo", texto: "A marca respondeu num comentário que só faz desconto acima de quatro peças.", fonte: "TikTok", url: rede("TikTok") },
   { titulo: "“Veste a tua elegância”", texto: "É a frase que a marca usa nas publicações de fim de 2026.", fonte: "Facebook", url: rede("Facebook") },
@@ -68,7 +68,7 @@ export default function SobreADemonstracao() {
         <p className="mt-3 max-w-[64ch]">Nenhuma imagem é da Izy Izzy. São fotografias de banco de imagens, com a <a href={creditos.licenca} target="_blank" rel="noopener noreferrer" className="ligacao">licença do Pexels</a>. Os fatos foram recortados e a cor do tecido foi posta no computador. As pessoas fotografadas não têm ligação à marca nem a esta proposta.</p>
         <ul className="mt-6 grid gap-x-8 md:grid-cols-2">
           {creditos.fotografias.map((f) => (
-            <li key={f.pagina} className="flex items-center gap-4 border-b border-linha py-2.5">
+            <li key={f.pagina} className="flex flex-wrap items-center gap-x-4 border-b border-linha py-2.5">
               <span className="flex h-16 w-14 shrink-0 items-start justify-center overflow-hidden bg-[#c9cfdb] pt-1"><Figura nome={f.figuras[0]!} tecido="#7d879d" className={registo[f.figuras[0]!]!.altura > registo[f.figuras[0]!]!.largura * 1.35 ? "w-9" : "w-11 self-center"} /></span>
               <span className="min-w-0 flex-1 leading-tight"><span className="block font-semibold">{f.autor}</span><span className="text-[0.9375rem] text-noite-2">{registo[f.figuras[0]!]!.nome}</span></span>
               <a href={f.pagina} target="_blank" rel="noopener noreferrer" className="ligacao py-2 text-[0.9375rem]" aria-label={`Fotografia de ${f.autor} no Pexels: ${registo[f.figuras[0]!]!.nome.toLowerCase()}`}>Pexels</a>

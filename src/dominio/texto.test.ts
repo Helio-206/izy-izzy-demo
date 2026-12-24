@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { distancia, normalizar, palavras } from "./texto";
+import { distancia, normalizar, palavras, porExtenso } from "./texto";
 
 describe("normalizar", () => {
   test("ignora acentos, cedilhas e maiúsculas", () => {
@@ -27,5 +27,11 @@ describe("distancia", () => {
     expect(distancia("pastilhas", "pastilhas")).toBe(0);
     expect(distancia("pastilias", "pastilhas")).toBe(1);
     expect(distancia("amortecdor", "amortecedor")).toBe(1);
+  });
+  test("conta por extenso, no género certo", () => {
+    expect([1, 2, 7].map((n) => porExtenso(n, "f"))).toEqual(["uma", "duas", "sete"]);
+    expect([1, 2, 7].map((n) => porExtenso(n, "m"))).toEqual(["um", "dois", "sete"]);
+    expect(porExtenso(0, "f")).toBe("nenhuma");
+    expect(porExtenso(31, "m")).toBe("31");
   });
 });

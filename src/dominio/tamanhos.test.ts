@@ -50,4 +50,8 @@ describe("grelhas", () => {
     expect(tamanhoVizinho("50", ["50", "52"])).toBe("50");
     expect(tamanhoVizinho("50", ["Único"])).toBeNull();
   });
+  it("um tamanho acima de todos os que há não passa por outro mais pequeno", () => {
+    expect(tamanhoVizinho("62", ["46", "48", "58"])).toBeNull();
+    expect(tamanhoVizinho("44", ["46", "48", "58"])).toBe("46");
+  });
 });

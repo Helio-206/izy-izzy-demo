@@ -1,5 +1,6 @@
 // zod/mini valida o mesmo que o Zod completo e pesa muito menos no telemóvel de quem compra.
 import * as z from "zod/mini";
+import figuras from "@/gerado/figuras.json";
 import { PRECO_MAXIMO } from "./preco";
 import { CHAVES_GRELHA } from "./tamanhos";
 
@@ -50,7 +51,7 @@ export const esquemaProduto = z.object({
   /** Como as pessoas também lhe chamam. */
   sinonimos: z.array(texto(1, 40)).check(z.maxLength(20, "use no máximo 20 nomes.")),
   /** Fotografia de base que se pinta de todas as cores. */
-  figura: z.nullable(z.string()),
+  figura: z.nullable(z.string().check(z.refine((f) => Object.hasOwn(figuras, f), "essa fotografia de base não existe."))),
   /** O que não segue a cor do casaco: um smoking tem lapela, calça e laço pretos. */
   partes: esquemaPartes,
   cores: z.array(esquemaCor).check(z.minLength(1, "junte pelo menos uma cor."), z.maxLength(12, "use no máximo 12 cores.")),
@@ -93,6 +94,8 @@ export const esquemaTurno = z.object({ dias: z.array(diaDaSemana).check(z.minLen
 export const esquemaEstabelecimento = z.object({
   id: identificador,
   nome: texto(2, 40, "dê um nome à loja."),
+  /** Diz-se "no Kilamba" mas "em Talatona". Sem indicação, "em". */
+  preposicao: z.optional(z.enum(["em", "no", "na"])),
   /** Dentro de que espaço fica, se for o caso. */
   dentroDe: texto(0, 60),
   morada: texto(0, 120),

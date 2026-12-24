@@ -3,6 +3,12 @@ import type { Produto, Promocao } from "./esquemas";
 /** O dia de hoje em Luanda (UTC+1 todo o ano), no formato das datas das promoções. */
 export const hojeEmLuanda = (agora: Date) => new Date(agora.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10);
 
+/** O meio-dia de uma data vinda de um campo. A meio de escrever, ou com um ano impossível, vale a de recurso. */
+export function diaEscrito(data: string, recurso: Date): Date {
+  const dia = /^\d{4}-\d{2}-\d{2}$/.test(data) ? new Date(`${data}T12:00:00Z`) : null;
+  return dia && !Number.isNaN(dia.getTime()) ? dia : recurso;
+}
+
 export type EstadoPromocao = "activa" | "marcada" | "acabou" | "desligada";
 
 export function estadoPromocao(p: Promocao, agora: Date): EstadoPromocao {

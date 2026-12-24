@@ -37,7 +37,9 @@ function diferentes<T extends { id: string }>(antes: T[], agora: T[]): number {
 type Dados = { catalogo: Catalogo; lojas: Lojas };
 /** Quantas coisas estão diferentes do que está publicado. */
 export const contarAlteracoes = (base: Dados, actual: Dados) =>
-  diferentes(base.catalogo.produtos, actual.catalogo.produtos) + diferentes(base.catalogo.promocoes, actual.catalogo.promocoes) + diferentes(base.lojas.estabelecimentos, actual.lojas.estabelecimentos);
+  diferentes(base.catalogo.produtos, actual.catalogo.produtos) + diferentes(base.catalogo.promocoes, actual.catalogo.promocoes) + diferentes(base.lojas.estabelecimentos, actual.lojas.estabelecimentos) +
+  // O painel não muda isto, mas um ficheiro importado pode mudar: tem de se ver, para se poder repor.
+  Number(!igual(base.lojas.marca, actual.lojas.marca)) + Number(!igual(base.catalogo.categorias, actual.catalogo.categorias));
 
 export function produtoNovo(c: Catalogo): Produto {
   const usadas = new Set(c.produtos.map((p) => p.referencia));

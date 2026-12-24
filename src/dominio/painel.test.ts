@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalogoDeProva } from "./prova";
-import type { Estabelecimento, Lojas } from "./esquemas";
+import { esquemaCatalogo, type Estabelecimento, type Lojas } from "./esquemas";
 import { contarAlteracoes, guardarEm, identificadorNovo, igual, produtoNovo, promocaoNova, retirarProduto } from "./painel";
 
 const loja = (id: string, nome = id): Estabelecimento => ({ id, nome, dentroDe: "", morada: "", referencia: "", telefones: [], horario: [], encerra: [], mapa: "", coordenadas: null, activa: true, confirmado: false, nota: "" });
@@ -43,6 +43,18 @@ describe("contar o que mudou em relação ao publicado", () => {
     const catalogo = { ...catalogoDeProva, produtos: [{ ...catalogoDeProva.produtos[0]!, id: "novo" }, { ...catalogoDeProva.produtos[0]!, preco: 1 }, ...catalogoDeProva.produtos.slice(2)], promocoes: [] };
     // um novo, um com outro preço, um retirado, uma promoção retirada, uma loja fechada
     expect(contarAlteracoes(base, { catalogo, lojas: { ...lojas, estabelecimentos: [loja("cassenda"), { ...loja("viana"), activa: false }] } })).toBe(5);
+  });
+});
+
+describe("o que vem de um ficheiro", () => {
+  it("outro número geral ou outras categorias também contam como mudança, para se poderem repor", () => {
+    const base = { catalogo: catalogoDeProva, lojas };
+    expect(contarAlteracoes(base, { catalogo: catalogoDeProva, lojas: { ...lojas, marca: { ...lojas.marca, whatsappGeral: "923 000 000" } } })).toBe(1);
+    expect(contarAlteracoes(base, { catalogo: { ...catalogoDeProva, categorias: catalogoDeProva.categorias.slice(1) }, lojas })).toBe(1);
+  });
+  it("uma fotografia que não existe não entra no catálogo", () => {
+    const com = (figura: string | null) => esquemaCatalogo.safeParse({ ...catalogoDeProva, produtos: [{ ...catalogoDeProva.produtos[0]!, figura }] }).success;
+    expect([com(null), com("abertura"), com("constructor"), com("xpto")]).toEqual([true, true, false, false]);
   });
 });
 

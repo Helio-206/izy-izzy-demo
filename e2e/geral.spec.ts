@@ -56,3 +56,9 @@ test("a navegação mostra onde se está e o teclado chega ao conteúdo", async 
   await expect(page).toHaveURL(/tamanhos\/$/);
   await expect(nav.getByRole("link", { name: /^Tamanho/ })).toHaveAttribute("aria-current", "page");
 });
+
+test("a mensagem do WhatsApp já vai certa no HTML, para quem toca antes de o JavaScript chegar", async ({ request }) => {
+  const html = await (await request.get("peca/fato-miramar/")).text();
+  const ligacao = /href="(https:\/\/wa\.me\/[^"]+)"/.exec(html)![1]!.replaceAll("&amp;", "&");
+  expect(new URL(ligacao).searchParams.get("text")).toMatch(/https?:\/\/[^\s/]+\/\S*peca\/fato-miramar\//);
+});

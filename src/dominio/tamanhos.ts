@@ -1,6 +1,6 @@
 /**
  * Tamanhos europeus de fato: o número é metade do contorno do peito, em centímetros. A calça que o acompanha
- * (queda 6) serve a uma cintura doze centímetros menor do que o peito. É a tabela habitual do pronto a vestir;
+ * (queda 6) serve a uma cintura doze centímetros menor do que o peito. É a tabela habitual do pronto-a-vestir;
  * falta confirmar com a marca se o corte dela segue a mesma.
  */
 export const CHAVES_GRELHA = ["fato", "safari", "camisa", "sapato", "unico"] as const;
@@ -48,12 +48,13 @@ export function lerMedida(escrito: string, qual: keyof typeof LIMITES): number |
   return dentro(cm, LIMITES[qual]) ? cm : null;
 }
 
-/** O tamanho pedido ou, se o artigo não o tiver, o seguinte acima. Sem nenhum acima, o maior. */
+/** O tamanho pedido ou, se o artigo não o tiver, o seguinte acima. Sem nenhum acima, null: um fato mais pequeno não serve. */
 export function tamanhoVizinho(pedido: string, tamanhos: string[]): string | null {
   if (tamanhos.includes(pedido)) return pedido;
   const numeros = tamanhos.map(Number).filter(Number.isFinite).sort((a, b) => a - b);
   if (!numeros.length || !Number.isFinite(Number(pedido))) return null;
-  return String(numeros.find((n) => n > Number(pedido)) ?? numeros.at(-1));
+  const acima = numeros.find((n) => n > Number(pedido));
+  return acima === undefined ? null : String(acima);
 }
 
 export const textoAltura = (cm: number) => `${(cm / 100).toFixed(2).replace(".", ",")} m`;
@@ -62,5 +63,5 @@ export function textoMedidas({ peito, cintura, altura }: Medidas): string {
   return partes.charAt(0).toUpperCase() + partes.slice(1);
 }
 
-/** A marca fala em letras (S a 4XL) e os clientes em números. É a equivalência habitual no pronto a vestir masculino. */
+/** A marca fala em letras (S a 4XL) e os clientes em números. É a equivalência habitual no pronto-a-vestir masculino. */
 export const LETRAS: Record<string, string> = { "46": "S", "48": "M", "50": "L", "52": "XL", "54": "2XL", "56": "3XL", "58": "4XL" };

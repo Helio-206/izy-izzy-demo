@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Estabelecimento } from "./esquemas";
-import { distanciaKm, lojaDoEndereco, porProximidade, telefoneWhatsApp, textoDistancia } from "./lojas";
+import { distanciaKm, lerSitio, lojaDoEndereco, naLoja, porProximidade, telefoneWhatsApp, textoDistancia } from "./lojas";
 
 const a = { id: "a", activa: true, coordenadas: { lat: -8.8484, lng: 13.2347 }, telefones: [{ numero: "222 000 000", whatsapp: false }, { numero: "942 809 921", whatsapp: true }] } as Estabelecimento;
 const b = { id: "b", activa: true, coordenadas: { lat: -8.918, lng: 13.185 }, telefones: [{ numero: "900 000 000", whatsapp: false }] } as Estabelecimento;
@@ -30,5 +30,16 @@ describe("lojas", () => {
     expect(lojaDoEndereco("", [a, b])).toBeNull();
     expect(lojaDoEndereco("?loja=", [a, b])).toBeNull();
     expect(lojaDoEndereco("?loja=c", [a, b])).toBeNull();
+  });
+  it("diz a loja como se diz em Luanda", () => {
+    expect(naLoja({ nome: "Kilamba", preposicao: "no" })).toBe("no Kilamba");
+    expect(naLoja({ nome: "Talatona" })).toBe("em Talatona");
+  });
+  it("lê o sítio copiado do mapa, e recusa o que não é em Angola", () => {
+    expect(lerSitio("-8.9184, 13.1850")).toEqual({ lat: -8.9184, lng: 13.185 });
+    expect(lerSitio("https://www.google.com/maps/place/Loja/@-8.9000,13.2000,17z/data=!3m1!4b1!4m6!3d-8.9184!4d13.1850")).toEqual({ lat: -8.9184, lng: 13.185 });
+    expect(lerSitio("https://maps.google.com/?q=-8.9184,13.1850")).toEqual({ lat: -8.9184, lng: 13.185 });
+    expect(lerSitio("38.7223, -9.1393")).toBeNull();
+    expect(lerSitio("ao lado do mercado")).toBeNull();
   });
 });

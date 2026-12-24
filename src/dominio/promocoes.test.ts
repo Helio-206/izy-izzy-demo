@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Produto, Promocao } from "./esquemas";
-import { estadoPromocao, precoDe, promocaoActiva } from "./promocoes";
+import { diaEscrito, estadoPromocao, precoDe, promocaoActiva } from "./promocoes";
 
 const fato = { id: "fato-a", categoria: "social", preco: 99000 } as Produto;
 const base: Promocao = { id: "natal", nome: "Natal", etiqueta: "Natal", desconto: { tipo: "percentagem", valor: 10 }, alcance: { tipo: "todos", ids: [] }, inicio: "2026-12-20", fim: "2026-12-31", ligada: true, montra: false };
@@ -38,5 +38,10 @@ describe("promoções", () => {
   });
   it("sem preço não há desconto", () => {
     expect(precoDe({ ...fato, preco: null }, [base], dia("2026-12-24"))).toEqual({ preco: null, antes: null, promocao: null });
+  });
+  it("uma data a meio de escrever, ou com um ano impossível, não rebenta: vale a de recurso", () => {
+    const recurso = dia("2026-12-24");
+    expect(diaEscrito("2027-02-14", recurso).toISOString()).toBe("2027-02-14T12:00:00.000Z");
+    for (const má of ["", "2027-02", "12027-01-01", "+012027-01-01", "0000-00-00"]) expect(diaEscrito(má, recurso)).toBe(recurso);
   });
 });

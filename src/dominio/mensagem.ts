@@ -1,13 +1,15 @@
 import type { Estabelecimento, Ocasiao, Produto, Promocao } from "./esquemas";
 import { NOMES_OCASIAO } from "./catalogo";
-import type { Linha, Modo, Pedido } from "./pedido";
+import { contar, type Linha, type Modo, type Pedido } from "./pedido";
 import { formatarKwanzas } from "./preco";
 import { dataPorExtenso, precoDe } from "./promocoes";
 import { textoMedidas, type Medidas } from "./tamanhos";
 
-/** Tira os sinais que o WhatsApp usa para formatar (*, _, ~, `) e as mudanças de linha. */
-const numaLinha = (texto: string) => texto.replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();
-const variasLinhas = (texto: string) => texto.replace(/[*_~`]/g, "").replace(/\n{2,}/g, "\n").trim();
+const letraOuNumero = (c: string | undefined) => c !== undefined && /[\p{L}\p{N}]/u.test(c);
+/** Tira os sinais com que o WhatsApp formata (*, _, ~, `). No meio de uma palavra ele não lhes liga, e um endereço de correio precisa deles. */
+const semFormatacao = (texto: string) => texto.replace(/[*_~`]+/g, (sinais, i: number) => (letraOuNumero(texto[i - 1]) && letraOuNumero(texto[i + sinais.length]) ? sinais : ""));
+const numaLinha = (texto: string) => semFormatacao(texto).replace(/\s+/g, " ").trim();
+const variasLinhas = (texto: string) => semFormatacao(texto).replace(/\n{2,}/g, "\n").trim();
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 export const AVISO = "*DEMONSTRAÇÃO: isto não é um pedido real*";
@@ -26,13 +28,15 @@ type Dados = {
   agora: Date;
   /** Endereço do site, para a loja abrir exactamente o que a pessoa viu. */
   endereco: string;
+  /** Um artigo acabado de criar no painel ainda não tem página publicada: vai sem ligação. */
+  temPagina?: (produtoId: string) => boolean;
 };
 
 export function textoOcasiao(ocasiao: Ocasiao | null, data: string | null): string {
   return [ocasiao && NOMES_OCASIAO[ocasiao], data && dataPorExtenso(data)].filter(Boolean).join(", ");
 }
 
-function textoLinha(linha: Linha, numero: number, { produtos, promocoes, agora, endereco }: Dados): string {
+function textoLinha(linha: Linha, numero: number, { produtos, promocoes, agora, endereco, temPagina = () => true }: Dados): string {
   const produto = produtos.find((p) => p.id === linha.produtoId);
   if (!produto) return `${numero}. Artigo retirado do catálogo (${linha.produtoId})`;
   const cor = produto.cores.find((c) => c.id === linha.corId);
@@ -42,9 +46,10 @@ function textoLinha(linha: Linha, numero: number, { produtos, promocoes, agora, 
     `Referência: ${produto.referencia}`,
     cor && `Cor: ${numaLinha(cor.nome)}`,
     produto.grelha !== "unico" && `Tamanho: ${linha.tamanho ?? "ainda não sei"}`,
+    linha.pormenor && numaLinha(linha.pormenor),
     linha.quantidade > 1 && `Quantidade: ${linha.quantidade}`,
     preco === null ? "Preço: sob consulta" : `Preço visto no site: ${formatarKwanzas(preco)}${promocao ? ` (${numaLinha(promocao.nome)})` : ""}`,
-    `${endereco}/peca/${produto.id}/${cor ? `?cor=${cor.id}` : ""}`,
+    temPagina(produto.id) && `${endereco}/peca/${produto.id}/${cor ? `?cor=${cor.id}` : ""}`,
   ];
   return linhas.filter(Boolean).join("\n   ");
 }
@@ -65,11 +70,10 @@ export function textoSoma({ valor, porConfirmar }: Soma): string {
   return valor ? [formatarKwanzas(valor), resto].filter(Boolean).join(", mais ") : resto;
 }
 
-function pergunta({ linhas, modo }: Pedido, semTamanho: boolean): string {
+function pergunta({ linhas, modo }: Pedido, semTamanho: boolean, comTamanhos: boolean): string {
   if (semTamanho) return modo === "entrega" ? "Que tamanho me aconselham? Entregam na minha zona?" : "Que tamanho me aconselham? Posso passar para medir e experimentar?";
-  const varios = linhas.length > 1;
-  const ha = varios ? "Têm estes artigos na loja?" : "Têm este tamanho na loja?";
-  return modo === "entrega" ? `${varios ? "Têm estes artigos?" : "Têm este tamanho?"} Quanto custa a entrega?` : modo === "levantar" ? `${ha} Quando posso ir buscar?` : `${ha} A que horas posso passar?`;
+  const isto = linhas.length > 1 ? "estes artigos" : comTamanhos ? "este tamanho" : "este artigo";
+  return modo === "entrega" ? `Têm ${isto}? Quanto custa a entrega?` : `Têm ${isto} na loja? ${modo === "levantar" ? "Quando posso ir buscar?" : "A que horas posso passar?"}`;
 }
 
 export function mensagemPedido(dados: Dados): string {
@@ -80,7 +84,7 @@ export function mensagemPedido(dados: Dados): string {
   const zona = numaLinha(pedido.zona);
   const nome = numaLinha(pedido.nome);
   const notas = variasLinhas(pedido.notas);
-  const soma = pedido.linhas.length > 1 ? textoSoma(somar(pedido, dados.produtos, dados.promocoes, dados.agora)) : "";
+  const soma = contar(pedido) > 1 ? textoSoma(somar(pedido, dados.produtos, dados.promocoes, dados.agora)) : "";
   return [
     AVISO,
     [`Olá, Izy Izzy! ${ABERTURA[pedido.modo]}`, pedido.codigo && `Pedido ${pedido.codigo}`].filter(Boolean).join("\n"),
@@ -92,7 +96,7 @@ export function mensagemPedido(dados: Dados): string {
     quando && `*Para quando*\n${quando}`,
     nome && `*Nome*\n${nome}`,
     notas && `*Notas*\n${notas}`,
-    pergunta(pedido, semTamanho),
+    pergunta(pedido, semTamanho, pedido.linhas.some((l) => dados.produtos.find((p) => p.id === l.produtoId)?.grelha !== "unico")),
   ].filter(Boolean).join("\n\n");
 }
 

@@ -4,8 +4,8 @@ import { useId, useRef, useState } from "react";
 import { errosPorCampo, esquemaPromocao, type Promocao } from "@/dominio/esquemas";
 import { guardarEm, identificadorNovo } from "@/dominio/painel";
 import { formatarKwanzas, lerKwanzas } from "@/dominio/preco";
-import { abrange, precoDe } from "@/dominio/promocoes";
-import { useCatalogo } from "@/estado/loja";
+import { abrange, diaEscrito, hojeEmLuanda, precoDe } from "@/dominio/promocoes";
+import { useAgora, useCatalogo } from "@/estado/loja";
 import { mudarCatalogo } from "@/estado/rascunho";
 import { Campo } from "../Campo";
 import { Preco } from "../catalogo/Preco";
@@ -19,6 +19,7 @@ const ALCANCES = [{ id: "todos", nome: "Tudo" }, { id: "categorias", nome: "Por 
 export function EditorPromocao({ inicial, nova, aoFechar }: { inicial: Promocao; nova: boolean; aoFechar: () => void }) {
   const id = useId();
   const catalogo = useCatalogo();
+  const agora = useAgora();
   const campos = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(inicial);
   const [valor, setValor] = useState(inicial.desconto.tipo === "preco" ? formatarKwanzas(inicial.desconto.valor).replace(" Kz", "") : String(inicial.desconto.valor));
@@ -32,13 +33,13 @@ export function EditorPromocao({ inicial, nova, aoFechar }: { inicial: Promocao;
   const numero = p.desconto.tipo === "preco" ? (lido.ok ? (lido.valor ?? 0) : 0) : Number(valor.replace("%", "").trim());
   const actual: Promocao = { ...p, desconto: { ...p.desconto, valor: Number.isFinite(numero) ? numero : 0 } };
   // Mostra-se como fica no dia em que começa, mesmo que ainda não esteja ligada.
-  const noDia = new Date(`${p.inicio || "2026-12-24"}T12:00:00Z`);
+  const noDia = diaEscrito(p.inicio, agora);
   const abrangidos = catalogo.produtos.filter((x) => x.visivel && abrange(actual, x) && x.preco !== null);
 
   function guardar() {
     const r = esquemaPromocao.safeParse({ ...actual, id: nova ? identificadorNovo(actual.nome, catalogo.promocoes.map((x) => x.id)) : inicial.id, etiqueta: actual.etiqueta.trim() || (actual.desconto.tipo === "percentagem" ? `Menos ${actual.desconto.valor}%` : "Promoção") });
     const novos = r.success ? {} : errosPorCampo(r.error);
-    if (p.fim < p.inicio) novos.fim = "acaba antes de começar.";
+    if (!novos.inicio && !novos.fim && p.fim < p.inicio) novos.fim = "acaba antes de começar.";
     if (p.alcance.tipo !== "todos" && !p.alcance.ids.length) novos.alcance = p.alcance.tipo === "categorias" ? "escolha pelo menos uma categoria." : "escolha pelo menos um artigo.";
     setErros(novos);
     if (!r.success || Object.keys(novos).length) { requestAnimationFrame(() => campos.current?.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]')?.scrollIntoView({ block: "center" })); return; }
@@ -58,8 +59,8 @@ export function EditorPromocao({ inicial, nova, aoFechar }: { inicial: Promocao;
           </div>
           {erros["desconto.valor"] && <p role="alert" className="mt-1.5 font-semibold text-gravata-2 first-letter:uppercase">{erros["desconto.valor"]}</p>}
         </fieldset>
-        <Campo id={`${id}-inicio`} etiqueta="Começa" erro={erros.inicio}><input id={`${id}-inicio`} type="date" className="campo algarismos" value={p.inicio} onChange={(e) => mudar({ inicio: e.target.value })} aria-invalid={Boolean(erros.inicio)} /></Campo>
-        <Campo id={`${id}-fim`} etiqueta="Acaba" erro={erros.fim}><input id={`${id}-fim`} type="date" className="campo algarismos" min={p.inicio} value={p.fim} onChange={(e) => mudar({ fim: e.target.value })} aria-invalid={Boolean(erros.fim)} /></Campo>
+        <Campo id={`${id}-inicio`} etiqueta="Começa" erro={erros.inicio}><input id={`${id}-inicio`} type="date" max="2099-12-31" className="campo algarismos" value={p.inicio} onChange={(e) => mudar({ inicio: e.target.value })} aria-invalid={Boolean(erros.inicio)} /></Campo>
+        <Campo id={`${id}-fim`} etiqueta="Acaba" erro={erros.fim}><input id={`${id}-fim`} type="date" max="2099-12-31" className="campo algarismos" min={p.inicio} value={p.fim} onChange={(e) => mudar({ fim: e.target.value })} aria-invalid={Boolean(erros.fim)} /></Campo>
         <fieldset className="sm:col-span-2">
           <legend className="mb-1.5 font-semibold">Em que artigos</legend>
           <div className="flex flex-wrap gap-1.5">{ALCANCES.map((a) => <button key={a.id} type="button" aria-pressed={p.alcance.tipo === a.id} onClick={() => mudar({ alcance: { tipo: a.id, ids: [] } })} className="opcao">{a.nome}</button>)}</div>
@@ -78,7 +79,7 @@ export function EditorPromocao({ inicial, nova, aoFechar }: { inicial: Promocao;
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {abrangidos.slice(0, 3).map((x) => {
             const cor = x.cores[0]!;
-            const final = precoDe(x, [{ ...actual, ligada: true, fim: p.fim < p.inicio ? p.inicio : p.fim }], noDia);
+            const final = precoDe(x, [{ ...actual, ligada: true, inicio: hojeEmLuanda(noDia), fim: hojeEmLuanda(noDia) }], noDia);
             const solta = x.categoria === "acessorios";
             return (
               <li key={x.id}>

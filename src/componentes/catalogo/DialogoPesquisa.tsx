@@ -10,12 +10,12 @@ import { Cenario } from "../figura/Cenario";
 import { ImagemDaCor } from "../figura/ImagemDaCor";
 import { Icone } from "../Icone";
 import { ligacaoPeca } from "./ligacao";
+import { SUGESTOES } from "./sugestoes";
 import { Preco } from "./Preco";
 
 const EVENTO = "izy:procurar";
 export const abrirPesquisa = () => dispatchEvent(new Event(EVENTO));
 
-const SUGESTOES = ["fato azul 50", "smoking para casamento", "safari preto", "laço"];
 
 export function DialogoPesquisa() {
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -65,7 +65,7 @@ export function DialogoPesquisa() {
             return (
               <li key={p.id}>
                 <Link href={ligacaoPeca(p, cor.id)} onClick={fechar} className="flex items-center gap-4 py-2.5 hover:bg-papel">
-                  <Cenario cor={cor.cenario} className="flex size-20 shrink-0 items-start justify-center overflow-hidden pt-1.5"><ImagemDaCor produto={p} cor={cor} alt="" className="w-14" /></Cenario>
+                  <Cenario cor={cor.cenario} className="relative flex size-20 shrink-0 items-start justify-center overflow-hidden pt-1.5"><ImagemDaCor produto={p} cor={cor} alt="" className="w-14" /></Cenario>
                   <span className="min-w-0 flex-1">
                     <span className="block leading-tight font-semibold">{p.nome}</span>
                     <span className="block text-[0.9375rem] text-noite-2">{cor.nome}</span>

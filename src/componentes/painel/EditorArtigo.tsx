@@ -56,7 +56,7 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
   async function receberFotografia(f: File | undefined) {
     if (!f) return;
     setFotografia("a-preparar");
-    try { mudarCor({ imagem: await reduzirFotografia(f) }); setFotografia(""); } catch { setFotografia("falhou"); }
+    try { mudarCor(await reduzirFotografia(f)); setFotografia(""); } catch { setFotografia("falhou"); }
   }
 
   function guardar() {
@@ -73,11 +73,22 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
     if (!lido.ok) novos.preco = lido.erro;
     if (catalogo.produtos.some((p) => p.id !== inicial.id && p.referencia.toLowerCase() === pronto.referencia.trim().toLowerCase())) novos.referencia = "já existe um artigo com esta referência.";
     setErros(novos);
-    if (Object.keys(novos).length || !r.success) { requestAnimationFrame(() => campos.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()); return; }
+    if (Object.keys(novos).length || !r.success) {
+      // O erro pode estar numa cor que não é a que se está a ver.
+      const corMa = Object.keys(novos).map((k) => /^cores\.(\d+)\./.exec(k)?.[1]).find(Boolean);
+      if (corMa) setCorId(artigo.cores[Number(corMa)]!.id);
+      requestAnimationFrame(() => campos.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     if (mudarCatalogo((c) => ({ ...c, produtos: guardarEm(c.produtos, r.data) }), `${r.data.nome}: guardado`)) aoFechar();
   }
 
-  const invalido = (campo: string) => ({ "aria-invalid": Boolean(erros[campo]), "aria-describedby": erros[campo] ? `${id}-${campo}-erro` : undefined });
+  /** O erro de um campo, ou de uma das linhas dele ("inclui.10" também é do campo "inclui"). */
+  const erroDe = (campo: string) => erros[campo] ?? Object.entries(erros).find(([k]) => k.startsWith(`${campo}.`))?.[1];
+  const invalido = (campo: string) => ({ "aria-invalid": Boolean(erroDe(campo)), "aria-describedby": erroDe(campo) ? `${id}-${campo}-erro` : undefined });
+  const erroDaCor = Object.entries(erros).find(([k]) => k.startsWith(`cores.${artigo.cores.indexOf(cor)}.`))?.[1];
+  const COM_CAMPO = /^(nome|preco|referencia|resumo|descricao|inclui|sinonimos|tamanhos|cores\.)/;
+  const outros = Object.entries(erros).filter(([k]) => !COM_CAMPO.test(k)).map(([, m]) => m);
   const final = precoDe({ ...artigo, id: inicial.id, preco: lido.ok ? lido.valor : null }, catalogo.promocoes, agora);
   const figura = artigo.figura ? registo[artigo.figura] : undefined;
   const dePe = Boolean(figura && figura.altura > figura.largura * 1.35) && !cor.imagem;
@@ -88,8 +99,8 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
       <div ref={campos} className="md:grid md:min-h-full md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="md:sticky md:top-0 md:self-start">
           <Cenario cor={cor.cenario} className="relative h-[calc(38*var(--dvh))] overflow-hidden md:h-[calc(100*var(--dvh)-26.500rem)] md:min-h-72">
-            <div className={dePe ? "absolute inset-x-0 top-[6%] mx-auto flex w-[min(62%,17rem)] justify-center md:w-[72%]" : "absolute inset-0 grid place-items-center p-[10%]"}><ImagemDaCor produto={artigo} cor={cor} grande prioridade className="w-full" alt={`Como fica: ${artigo.nome || "artigo novo"}, ${cor.nome}`} /></div>
-            <p className="absolute bottom-3 left-4"><span key={cor.nome} className="titulo block text-[1.75rem]">{cor.nome || NOMES_FAMILIA[cor.familia]}</span><Preco {...final} className="text-[0.9375rem] font-semibold" /></p>
+            <div className={cor.imagem ? "absolute inset-0" : dePe ? "absolute inset-x-0 top-[6%] mx-auto flex w-[min(62%,17rem)] justify-center md:w-[72%]" : "absolute inset-0 grid place-items-center p-[10%]"}><ImagemDaCor produto={artigo} cor={cor} grande prioridade className="w-full" alt={`Como fica: ${artigo.nome || "artigo novo"}, ${cor.nome}`} /></div>
+            <p className="abertura__texto absolute inset-x-0 bottom-0 px-4 pt-10 pb-3"><span key={cor.nome} className="titulo block text-[1.75rem]">{cor.nome || NOMES_FAMILIA[cor.familia]}</span><Preco {...final} className="text-[0.9375rem] font-semibold" /></p>
           </Cenario>
           <div className="border-b border-linha p-4 md:border-r md:border-b-0">
             <div role="group" aria-label="Cores do artigo" className="flex flex-wrap items-center gap-2">
@@ -99,15 +110,16 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
             <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-end gap-2.5">
               <label className="relative block size-13 cursor-pointer overflow-hidden shadow-[inset_0_0_0_1px_#7d879d] has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-3 has-focus-visible:outline-noite" style={{ background: cor.tecido }}>
                 <span className="sr-only">Cor do tecido</span>
-                <input type="color" value={cor.tecido} onChange={(e) => { const t = e.target.value; mudarCor({ tecido: t, cenario: cenarioDe(t), familia: familiaDe(t) }); }} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                <input type="color" value={cor.tecido} onChange={(e) => { const t = e.target.value; mudarCor({ tecido: t, familia: familiaDe(t), ...(cor.imagem ? {} : { cenario: cenarioDe(t) }) }); }} className="absolute inset-0 size-full cursor-pointer opacity-0" />
               </label>
-              <Campo id={`${id}-cor-nome`} etiqueta="Nome da cor"><input id={`${id}-cor-nome`} className="campo py-2" maxLength={40} placeholder={NOMES_FAMILIA[cor.familia]} value={cor.nome} onChange={(e) => mudarCor({ nome: e.target.value })} /></Campo>
+              <Campo id={`${id}-cor-nome`} etiqueta="Nome da cor"><input id={`${id}-cor-nome`} aria-invalid={Boolean(erroDaCor)} aria-describedby={erroDaCor ? `${id}-cor-erro` : undefined} className="campo py-2" maxLength={40} placeholder={NOMES_FAMILIA[cor.familia]} value={cor.nome} onChange={(e) => mudarCor({ nome: e.target.value })} /></Campo>
               <Campo id={`${id}-familia`} etiqueta="Filtro"><select id={`${id}-familia`} className="campo py-2" value={cor.familia} onChange={(e) => mudarCor({ familia: e.target.value as Familia })}>{FAMILIAS.map((f) => <option key={f} value={f}>{NOMES_FAMILIA[f]}</option>)}</select></Campo>
             </div>
-            <p className="mt-2.5 text-[0.9375rem] leading-snug text-noite-2">Toque no quadrado e escolha a cor: a fotografia muda logo.</p>
+            {erroDaCor && <p id={`${id}-cor-erro`} role="alert" className="mt-1.5 text-[0.9375rem] font-semibold text-gravata-2 first-letter:uppercase">{erroDaCor}</p>}
+            <p className="mt-2.5 text-[0.9375rem] leading-snug text-noite-2">{cor.imagem ? "Uma fotografia sua fica com a cor que traz. Para vestir todas as cores tem de ser recortada: é um trabalho que se faz à parte, uma vez por modelo." : "Toque no quadrado e escolha a cor: a fotografia muda logo."}</p>
             <div className="mt-2 flex flex-wrap gap-x-5">
               <button type="button" onClick={() => ficheiro.current?.click()} disabled={fotografia === "a-preparar"} className="ligacao py-2 text-[0.9375rem]">{fotografia === "a-preparar" ? "A preparar…" : cor.imagem ? "Trocar a fotografia desta cor" : "Pôr fotografia desta cor"}</button>
-              {cor.imagem && <button type="button" onClick={() => mudarCor({ imagem: null })} className="ligacao py-2 text-[0.9375rem]">Tirar a fotografia</button>}
+              {cor.imagem && <button type="button" onClick={() => mudarCor({ imagem: null, cenario: cenarioDe(cor.tecido) })} className="ligacao py-2 text-[0.9375rem]">Tirar a fotografia</button>}
               {artigo.cores.length > 1 && <button type="button" onClick={retirarCor} className="ligacao py-2 text-[0.9375rem] text-gravata-2">Retirar esta cor</button>}
               <input ref={ficheiro} type="file" accept="image/*" hidden data-testid="fotografia" onChange={(e) => { void receberFotografia(e.target.files?.[0]); e.target.value = ""; }} />
             </div>
@@ -116,6 +128,7 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
         </div>
 
         <div className="grid content-start gap-5 p-4 sm:grid-cols-2 md:p-6">
+          {outros.length > 0 && <p role="alert" className="font-semibold text-gravata-2 first-letter:uppercase sm:col-span-2">{outros.join(" ")}</p>}
           <Campo id={`${id}-nome`} etiqueta="Nome" erro={erros.nome} className="sm:col-span-2"><input id={`${id}-nome`} className="campo" maxLength={70} autoComplete="off" value={artigo.nome} onChange={(e) => mudar({ nome: e.target.value })} {...invalido("nome")} /></Campo>
           <Campo id={`${id}-preco`} etiqueta="Preço em kwanzas" erro={erros.preco} ajuda={erros.preco ? undefined : "Vazio mostra “Preço sob consulta”."}><input id={`${id}-preco`} className="campo algarismos" inputMode="numeric" autoComplete="off" value={preco} onChange={(e) => { setMexido(true); setPreco(e.target.value); }} {...invalido("preco")} /></Campo>
           <Campo id={`${id}-referencia`} etiqueta="Referência" erro={erros.referencia}><input id={`${id}-referencia`} className="campo algarismos" maxLength={40} autoComplete="off" value={artigo.referencia} onChange={(e) => mudar({ referencia: e.target.value })} {...invalido("referencia")} /></Campo>
@@ -134,8 +147,8 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
           </fieldset>
           <Campo id={`${id}-resumo`} etiqueta="Numa frase" erro={erros.resumo} opcional className="sm:col-span-2"><input id={`${id}-resumo`} className="campo" maxLength={140} value={artigo.resumo} onChange={(e) => mudar({ resumo: e.target.value })} {...invalido("resumo")} /></Campo>
           <Campo id={`${id}-descricao`} etiqueta="Descrição" erro={erros.descricao} opcional className="sm:col-span-2"><textarea id={`${id}-descricao`} className="campo" rows={3} maxLength={900} value={artigo.descricao} onChange={(e) => mudar({ descricao: e.target.value })} {...invalido("descricao")} /></Campo>
-          <Campo id={`${id}-inclui`} etiqueta="O que vem" opcional ajuda="Uma peça por linha."><textarea id={`${id}-inclui`} className="campo" rows={3} value={inclui} onChange={(e) => { setMexido(true); setInclui(e.target.value); }} /></Campo>
-          <Campo id={`${id}-sinonimos`} etiqueta="Outros nomes" opcional ajuda="Separados por vírgulas. A pesquisa também os encontra."><textarea id={`${id}-sinonimos`} className="campo" rows={3} value={sinonimos} onChange={(e) => { setMexido(true); setSinonimos(e.target.value); }} /></Campo>
+          <Campo id={`${id}-inclui`} etiqueta="O que vem" opcional ajuda="Uma peça por linha." erro={erroDe("inclui")}><textarea id={`${id}-inclui`} {...invalido("inclui")} className="campo" rows={3} value={inclui} onChange={(e) => { setMexido(true); setInclui(e.target.value); }} /></Campo>
+          <Campo id={`${id}-sinonimos`} etiqueta="Outros nomes" opcional ajuda="Separados por vírgulas. A pesquisa também os encontra." erro={erroDe("sinonimos")}><textarea id={`${id}-sinonimos`} {...invalido("sinonimos")} className="campo" rows={3} value={sinonimos} onChange={(e) => { setMexido(true); setSinonimos(e.target.value); }} /></Campo>
           <fieldset className="sm:col-span-2">
             <legend className="mb-1.5 font-semibold">Fotografia de base</legend>
             <p className="mb-2.5 text-[0.9375rem] leading-snug text-noite-2">Uma fotografia serve para todas as cores. Na loja verdadeira estariam aqui as da Izy Izzy.</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Produto } from "@/dominio/esquemas";
 import { guardarEm } from "@/dominio/painel";
 import { formatarKwanzas, lerKwanzas } from "@/dominio/preco";
@@ -12,6 +12,8 @@ const mostrar = (p: number | null) => (p === null ? "" : formatarKwanzas(p).repl
 export function PrecoRapido({ produto }: { produto: Produto }) {
   const id = useId();
   const [escrito, setEscrito] = useState<string | null>(null);
+  /** Escape sai do campo, e sair do campo guarda: é preciso saber que foi para desistir. */
+  const desistiu = useRef(false);
   const lido = lerKwanzas(escrito ?? "");
   const mau = escrito !== null && !lido.ok;
   const guardar = () => {
@@ -24,8 +26,8 @@ export function PrecoRapido({ produto }: { produto: Produto }) {
       <label htmlFor={id} className="sr-only">Preço de {produto.nome}, em kwanzas</label>
       <input
         id={id} inputMode="numeric" autoComplete="off" placeholder="Sob consulta" value={escrito ?? mostrar(produto.preco)} aria-invalid={mau} title={mau && !lido.ok ? lido.erro : undefined}
-        onFocus={(e) => { setEscrito(mostrar(produto.preco)); const campo = e.currentTarget; requestAnimationFrame(() => campo.select()); }} onChange={(e) => setEscrito(e.target.value)} onBlur={() => { if (mau) setEscrito(null); else guardar(); }}
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!mau) e.currentTarget.blur(); } if (e.key === "Escape") { setEscrito(null); e.currentTarget.blur(); } }}
+        onFocus={(e) => { setEscrito(mostrar(produto.preco)); const campo = e.currentTarget; requestAnimationFrame(() => campo.select()); }} onChange={(e) => setEscrito(e.target.value)} onBlur={() => { if (mau || desistiu.current) setEscrito(null); else guardar(); desistiu.current = false; }}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!mau) e.currentTarget.blur(); } if (e.key === "Escape") { desistiu.current = true; e.currentTarget.blur(); } }}
         className="campo algarismos min-h-11 w-32 py-1.5 pr-9 text-right text-base font-semibold"
       />
       <span aria-hidden="true" className="pointer-events-none absolute right-2.5 text-sm text-noite-2">Kz</span>

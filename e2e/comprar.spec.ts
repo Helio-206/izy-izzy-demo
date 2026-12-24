@@ -66,7 +66,7 @@ test("sem saber o tamanho, a mensagem leva as medidas e pede conselho", async ({
 test("no safari, o bolso preferido segue na mensagem", async ({ page }) => {
   await abrir(page, "peca/safari-quissama/");
   await page.getByRole("button", { name: "Fundo redondo com aba" }).click();
-  expect((await mensagemDe(page, "Perguntar no WhatsApp")).texto).toContain("O bolso de que gosto: fundo redondo com aba.");
+  expect((await mensagemDe(page, "Perguntar no WhatsApp")).texto).toContain("Bolso: fundo redondo com aba");
 });
 
 test("catálogo: filtros somam-se, ficam no endereço e o botão de voltar desfaz", async ({ page }) => {

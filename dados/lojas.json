@@ -25,6 +25,7 @@
     {
       "id": "cassenda",
       "nome": "Cassenda",
+      "preposicao": "no",
       "dentroDe": "",
       "morada": "Avenida 21 de Janeiro",
       "referencia": "Em frente à DHL e à FedEx, depois do Aeroporto Internacional",
@@ -67,6 +68,7 @@
     {
       "id": "kilamba",
       "nome": "Kilamba",
+      "preposicao": "no",
       "dentroDe": "Supermercado Nossa Casa",
       "morada": "Cidade do Kilamba",
       "referencia": "Dentro do supermercado Nossa Casa",
@@ -104,6 +106,7 @@
     {
       "id": "nova-vida",
       "nome": "Nova Vida",
+      "preposicao": "no",
       "dentroDe": "AngoMart",
       "morada": "Nova Vida",
       "referencia": "Dentro do AngoMart, antes do Xyami Nova Vida",
@@ -178,6 +181,7 @@
     {
       "id": "benfica",
       "nome": "Benfica Mar",
+      "preposicao": "no",
       "dentroDe": "Supermercado Nossa Casa",
       "morada": "Futungo",
       "referencia": "Antiga Igreja Mundial, depois da paragem do triângulo do Futungo",
@@ -212,6 +216,7 @@
     {
       "id": "zango-0",
       "nome": "Zango 0",
+      "preposicao": "no",
       "dentroDe": "Supermercado Nossa Casa",
       "morada": "Zango 0",
       "referencia": "Antes da praça do Zango 0, dentro do Nossa Casa",

@@ -15,6 +15,17 @@ export function porProximidade(lojas: Estabelecimento[], aqui: Local): { loja: E
     .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity));
 }
 
+/** "no Kilamba", "em Talatona" */
+export const naLoja = (l: Pick<Estabelecimento, "nome" | "preposicao">) => `${l.preposicao ?? "em"} ${l.nome}`;
+
+/** Lê "-8.9184, 13.1850" ou uma ligação do Google Maps que traga o sítio. Fora de Angola, null: é quase sempre engano. */
+export function lerSitio(escrito: string): Local | null {
+  const m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(escrito) ?? /(?:^|[@=\s])(-?\d+\.\d+)\s*(?:,|%2C)\s*(-?\d+\.\d+)/i.exec(escrito);
+  if (!m) return null;
+  const [lat, lng] = [Number(m[1]), Number(m[2])];
+  return lat > -18.1 && lat < -4.3 && lng > 11.6 && lng < 24.1 ? { lat, lng } : null;
+}
+
 /** Os locais são aproximados, por isso o texto também o é. */
 export function textoDistancia(km: number): string {
   if (km < 1) return `a uns ${Math.max(100, Math.round(km * 10) * 100)} m`;

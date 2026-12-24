@@ -2,9 +2,10 @@ import Link from "next/link";
 import catalogo from "#dados/catalogo.json";
 import dados from "#dados/lojas.json";
 import { ligacaoTelefone } from "@/dominio/mensagem";
+import { LojasNoRodape } from "./lojas/LojasNoRodape";
 import { Logo } from "./marca/Logo";
 
-const { marca, estabelecimentos } = dados;
+const { marca } = dados;
 const casa = "flex min-h-11 items-center leading-tight hover:underline hover:decoration-1 hover:underline-offset-4";
 
 export function Rodape() {
@@ -12,7 +13,7 @@ export function Rodape() {
     <footer className="em-escuro bg-noite text-branco">
       <div className="margens pt-12 pb-10 md:pt-16">
         <Logo ouro className="h-auto w-full max-w-72 md:max-w-96" titulo="Izy Izzy" />
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-x-6 gap-y-9 wrap-anywhere lg:grid-cols-4">
           <nav aria-label="Catálogo, no rodapé">
             <h2 className="mb-1 font-semibold">Catálogo</h2>
             <ul>
@@ -22,7 +23,7 @@ export function Rodape() {
           </nav>
           <div>
             <h2 className="mb-1 font-semibold">Lojas em Luanda</h2>
-            <ul>{estabelecimentos.map((l) => <li key={l.id}><Link href={`/lojas/#${l.id}`} className={casa}>{l.nome}</Link></li>)}</ul>
+            <LojasNoRodape className={casa} />
           </div>
           <div>
             <h2 className="mb-1 font-semibold">Falar</h2>
