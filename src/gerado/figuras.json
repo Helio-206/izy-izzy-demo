@@ -18,7 +18,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "doisbotoes": {
   "nome": "Fato de dois botões",

@@ -347,7 +347,7 @@ export function Varao() {
       <div className="margens relative z-2 flex items-end justify-between gap-4 pb-12 md:items-center md:justify-center md:gap-8 md:pb-16">
         <button type="button" onClick={() => irPara(Math.max(0, i - 1))} aria-disabled={i === 0} aria-label="Fato anterior" className="varao__seta"><Icone nome="esquerda" /></button>
         <div aria-live="polite" className="min-w-0 flex-1 md:w-[21rem] md:flex-none">
-          <h3 key={f.produto.id} className={`titulo conta flex min-h-[2.75rem] items-end md:min-h-[3.5rem] ${comprido ? "text-[1.375rem] leading-none md:text-[1.75rem]" : "text-[2rem] md:text-[2.75rem]"}`}><span className="line-clamp-2 text-balance">{f.produto.nome}</span></h3>
+          <h3 key={f.produto.id} className={`titulo assenta flex min-h-[2.75rem] items-end md:min-h-[3.5rem] ${comprido ? "text-[1.375rem] leading-none md:text-[1.75rem]" : "text-[2rem] md:text-[2.75rem]"}`}><span className="line-clamp-2 text-balance">{f.produto.nome}</span></h3>
           <p className="mt-2 min-h-[4.1rem] leading-snug text-noite-2 md:mt-1 md:min-h-0"><Preco {...preco} className="font-semibold text-noite" /><span className="block text-[0.9375rem]">{f.produto.cores.length > 1 ? `Em ${f.produto.cores.length} cores` : f.cor.nome}</span></p>
         </div>
         <Link href={href} className="botao botao-capsula shrink-0">Ver este fato</Link>

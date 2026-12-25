@@ -327,6 +327,9 @@ dialog[open]::backdrop { animation: escurece 0.25s ease-out; }
 
 .conta { animation: conta 0.4s var(--ease-mola); }
 @keyframes conta { from { transform: translateY(70%); opacity: 0.2; } }
+/* O nome do fato no varão desce até ao sítio: a subir, passava por cima do preço. */
+.assenta { animation: assenta 0.45s var(--ease-mola); }
+@keyframes assenta { from { transform: translateY(-40%); opacity: 0; } }
 
 /* ---------- topo ---------- */
 .topo { background: var(--color-branco); color: var(--color-noite); box-shadow: 0 1px 0 var(--color-linha); transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }

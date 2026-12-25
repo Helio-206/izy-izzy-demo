@@ -15,22 +15,25 @@ const linha = "background:linear-gradient(90deg,#ea4f55,#d32636 38%,#921919 78%,
 
 // A geral: um varão cheio, de noite, com o nome por cima.
 if (!so || so === "geral") {
-  await pagina.goto(`${base}/catalogo/`, { waitUntil: "networkidle" });
+  // No catálogo uns aparecem inteiros e outros de perto. Os dez inteiros estão todos na página que diz de onde vêm as imagens, pela ordem do varão.
+  await pagina.goto(`${base}/sobre-a-demonstracao/`, { waitUntil: "networkidle" });
+  const figuras = JSON.parse(readFileSync("src/gerado/figuras.json", "utf8"));
+  const noVarao = JSON.parse(readFileSync("src/gerado/varao.json", "utf8")).fatos.map((f) => f.figura);
   await pagina.evaluate(async ([nome, linha, ordem]) => {
     const palco = document.createElement("div");
     palco.className = "estudio em-escuro"; palco.dataset.luz = "noite";
     palco.style.cssText = "--cenario:#203560;position:fixed;inset:0;z-index:9999;height:630px;overflow:hidden";
     palco.innerHTML = `${nome}<span class="vara" style="top:176px;height:9px"></span>`;
-    ordem.map((id) => document.querySelector(`main [href*="/peca/${id}/"] .figura, main article:has([href*="/peca/${id}/"]) .figura`)).filter(Boolean).forEach((f, i, L) => {
+    ordem.map(([i, fio]) => [document.querySelectorAll("#imagens .figura")[i], fio]).filter(([f]) => f).forEach(([f, fio], i, L) => {
       const d = document.createElement("div"), c = f.cloneNode(true), w = 236, x = 600 + (i - (L.length - 1) / 2) * 137;
       d.style.cssText = `position:absolute;left:${x - w / 2}px;top:176px;width:${w}px;z-index:${9 - Math.abs(i - (L.length - 1) / 2)}`;
-      d.innerHTML = `<span style="position:absolute;left:50.460%;top:0;width:2.200px;height:23px;translate:-50% 0;${linha}"></span><div style="position:absolute;top:22px;left:0;width:100%"></div>`;
+      d.innerHTML = `<span style="position:absolute;left:${fio * 100}%;top:0;width:2.200px;height:23px;translate:-50% 0;${linha}"></span><div style="position:absolute;top:22px;left:0;width:100%"></div>`;
       d.lastChild.append(c); palco.append(d);
       c.querySelectorAll("img").forEach((q) => { q.sizes = "236px"; });
     });
     document.body.append(palco);
     await Promise.all([...palco.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));
-  }, [letras("left:330px;top:38px;width:540px;fill:#fff"), linha, ["fato-mussulo", "smoking-alvalade", "fato-marginal", "smoking-luar", "fato-ilha", "fato-maianga", "fato-baia", "fato-miramar", "safari-quissama"]]);
+  }, [letras("left:330px;top:38px;width:540px;fill:#fff"), linha, ["debrum", "bicocetim", "umbotao", "xaile", "trespecas", "claro", "trespassado", "doisbotoes", "safari"].map((f) => [noVarao.indexOf(f), figuras[f].fio[0]])]);
   await guardar("partilha");
 }
 
