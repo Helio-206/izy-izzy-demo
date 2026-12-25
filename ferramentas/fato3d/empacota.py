@@ -1,10 +1,12 @@
 """Leva os quadros revelados para o site: WebP com transparência e um ficheiro com as medidas.
 
-python empacota.py      lê de fin/r e fin/l (quadros) e de fin/r_alto e fin/l_alto (imagens paradas grandes)
+python empacota.py          lê de fin/r e fin/l (quadros) e de fin/r_alto e fin/l_alto (imagens paradas grandes)
+python empacota.py r        só um dos modos: r é o telemóvel em pé, l é o computador
 """
 
 import json
 import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
@@ -26,8 +28,10 @@ def pontos(modo, dados):
     return dict(largura=TAMANHO[modo][0], altura=TAMANHO[modo][1], pecas=pecas, pespontos=dados["pespontos"])
 
 
-saida = dict(quadros=0, cor="azul-noite", cores=CORES, modos={})
-for modo, (largura, altura) in TAMANHO.items():
+FICHA = f"{SITE}/src/gerado/fato.json"
+saida = dict(json.load(open(FICHA)) if sys.argv[1:] else {}, cor="azul-noite", cores=CORES)
+saida.setdefault("modos", {})
+for modo, (largura, altura) in ((m, t) for m, t in TAMANHO.items() if m in (sys.argv[1:] or TAMANHO)):
     pasta = os.path.join(AQUI, "fin", modo)
     quadros = sorted(f for f in os.listdir(pasta) if f.endswith(".png"))
     with ThreadPoolExecutor(3) as todos:
@@ -40,5 +44,5 @@ for modo, (largura, altura) in TAMANHO.items():
             grava(pequena, f"{SITE}/public/img/fato/{modo}-{nome}-{w}.webp", 72)
     saida["quadros"] = len(quadros)
     saida["modos"][modo] = dict(pontos(modo, json.load(open(f"{pasta}/dados.json"))), parados=larguras)
-json.dump(saida, open(f"{SITE}/src/gerado/fato.json", "w"), separators=(",", ":"))
+json.dump({k: saida[k] for k in ("quadros", "cor", "cores", "modos")}, open(FICHA, "w"), separators=(",", ":"))
 print("quadros:", saida["quadros"])
