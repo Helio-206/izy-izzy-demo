@@ -39,6 +39,7 @@ export function Varao() {
   const lista = useMemo(() => todos.filter(({ produto }) => serve(produto, destino)), [todos, destino]);
   const [actual, setActual] = useState(() => comeco(lista.length));
   const [quieto, setQuieto] = useState(true);
+  const nitido = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
   const regua = useRef<HTMLUListElement>(null);
   const motor = useRef<{ arrumar: (figuras: string[]) => void; medidas: () => Medidas; em: () => number }>(null);
@@ -174,7 +175,12 @@ export function Varao() {
       const novo = Math.min(Math.max(0, quantos - 1), Math.max(0, Math.round(pos)));
       if (novo !== meio) { meio = novo; setActual(novo); ordenar(); }
       abrir();
-      if (mexe === estavaQuieto) { estavaQuieto = !mexe; setQuieto(!mexe); }
+      // Parada a régua num fato, entra a imagem grande dele, e baloiça com ele até sossegar.
+      const doMeio = fatos.find((f) => f.alvo === meio);
+      // O navegador acerta a régua ao pixel, por isso o meio nunca é exacto.
+      const assente = Boolean(doMeio && pos === alvo && Math.abs(pos - meio) * passo < 0.8 && doMeio.sitio === doMeio.alvo && !doMeio.sobe);
+      nitido.current!.style.rotate = `${doMeio?.prumo.graus.toFixed(3) ?? 0}deg`;
+      if (assente !== estavaQuieto) { estavaQuieto = assente; setQuieto(assente); }
       relogio = mexe && aVista ? requestAnimationFrame(quadro) : 0;
     };
     const acordar = () => { if (!relogio && aVista) { antes = performance.now(); relogio = requestAnimationFrame(quadro); } };
@@ -223,7 +229,7 @@ export function Varao() {
       <div className="varao__palco">
         <canvas ref={tela} aria-hidden="true" />
         <span className="vara" aria-hidden="true" />
-        <div className="varao__nitido" data-quieto={quieto} aria-hidden="true"><Figura key={f.figura} nome={f.figura} tecido={f.cor.tecido} partes={f.produto.partes} medida="(min-width: 64rem) 20rem, 15rem" className="w-full" /></div>
+        <div ref={nitido} className="varao__nitido" data-quieto={quieto} aria-hidden="true"><Figura key={f.figura} nome={f.figura} tecido={f.cor.tecido} partes={f.produto.partes} medida="(min-width: 64rem) 20rem, 15rem" className="w-full" /></div>
         <ul
           ref={regua} className="varao__regua" aria-label="Fatos no varão"
           onClickCapture={(e) => {
@@ -248,16 +254,17 @@ export function Varao() {
             <li key={produto.id}><Link href={ligacaoPeca(produto, cor.id)} draggable={false} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) irPara(n); }}><span className="sr-only">{produto.nome}, {cor.nome.toLowerCase()}</span></Link></li>
           ))}
         </ul>
-        <button type="button" onClick={() => irPara(Math.max(0, i - 1))} disabled={i === 0} aria-label="Fato anterior" className="varao__seta left-[max(1rem,calc(50%-26rem))]"><Icone nome="esquerda" /></button>
-        <button type="button" onClick={() => irPara(Math.min(lista.length - 1, i + 1))} disabled={i >= lista.length - 1} aria-label="Fato seguinte" className="varao__seta right-[max(1rem,calc(50%-26rem))]"><Icone nome="direita" /></button>
       </div>
 
-      <div className="margens relative z-2 flex items-center justify-between gap-4 pb-12 md:justify-center md:gap-10 md:pb-20">
-        <div aria-live="polite" className="min-w-0">
-          <h3 key={f.produto.id} className="titulo conta text-[2rem] md:text-[2.75rem]">{f.produto.nome}</h3>
-          <p className="mt-1 leading-snug text-noite-2"><Preco {...preco} className="font-semibold text-noite" /><span className="block text-[0.9375rem]">{f.produto.cores.length > 1 ? `Em ${f.produto.cores.length} cores` : f.cor.nome}</span></p>
+      {/* O nome cabe sempre numa linha. No computador tem largura certa, e as setas não fogem do rato quando ele muda. */}
+      <div className="margens relative z-2 flex items-end justify-between gap-4 pb-12 md:items-center md:justify-center md:gap-8 md:pb-16">
+        <button type="button" onClick={() => irPara(Math.max(0, i - 1))} disabled={i === 0} aria-label="Fato anterior" className="varao__seta"><Icone nome="esquerda" /></button>
+        <div aria-live="polite" className="min-w-0 md:w-[21rem]">
+          <h3 key={f.produto.id} className="titulo conta text-[2rem] whitespace-nowrap md:text-[2.75rem]">{f.produto.nome}</h3>
+          <p className="mt-3.5 leading-snug text-noite-2 md:mt-1"><Preco {...preco} className="font-semibold text-noite" /><span className="block text-[0.9375rem]">{f.produto.cores.length > 1 ? `Em ${f.produto.cores.length} cores` : f.cor.nome}</span></p>
         </div>
         <Link href={href} className="botao botao-capsula shrink-0">Ver este fato</Link>
+        <button type="button" onClick={() => irPara(Math.min(lista.length - 1, i + 1))} disabled={i >= lista.length - 1} aria-label="Fato seguinte" className="varao__seta"><Icone nome="direita" /></button>
       </div>
     </Estudio>
   );

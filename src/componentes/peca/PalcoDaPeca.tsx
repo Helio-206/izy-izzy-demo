@@ -15,6 +15,7 @@ const [ALTO, LADO] = [1.72, 0.528];
 /** O artigo em grande. Chega-se perto com um toque, e apagam-se as luzes para o ver como numa festa. */
 export function PalcoDaPeca({ produto, cor, toque, etiqueta }: { produto: Produto; cor: Cor; toque: number; etiqueta: string | null }) {
   const perto = cor.imagem ? null : dePerto(produto.figura);
+  const linha = perto && registo[perto]!.fio;
   const [vista, setVista] = useState<"inteiro" | "perto">("inteiro");
   /** A imagem de perto só se descarrega quando alguém a pede. */
   const [pedida, setPedida] = useState(false);
@@ -52,6 +53,7 @@ export function PalcoDaPeca({ produto, cor, toque, etiqueta }: { produto: Produt
         {perto && (
           <button type="button" className="de-perto" aria-label={aberto ? "Ver o fato inteiro" : "Ver o fato de perto"} aria-pressed={aberto} onPointerEnter={() => setPedida(true)} onClick={() => mudar(aberto ? "inteiro" : "perto")}>
             {pedida && <Figura nome={perto} tecido={cor.tecido} partes={produto.partes} medida="(min-width: 64rem) 56vw, 120vw" className="w-full" />}
+            {pedida && linha && <span aria-hidden="true" className="de-perto__linha" style={{ left: `${linha[0]! * 100}%`, width: `${linha[1]! * 100}%` }} />}
           </button>
         )}
       </div>

@@ -138,6 +138,9 @@
   .figura__brilho { position: absolute; inset: 0; mix-blend-mode: screen; }
   html:not([data-js]) .figura__brilho, .figura[data-pronta] .figura__brilho { background: var(--pano) 0 0 / 100% 100% no-repeat; }
 
+  .troca { display: grid; }
+  .troca > * { grid-area: 1 / 1; }
+
   /* ---------- a peça em grande ---------- */
   /* O fato cabe inteiro na altura que houver, com a linha a vir de cima, por trás do topo. */
   .palco { container-type: size; }
@@ -147,17 +150,20 @@
   .palco__peca > .pendurado { --linha: var(--linha-do-palco) !important; --larga: 78% !important; }
   @supports (width: 1cqh) {
     .palco__peca > .pendurado { --larga: min(80cqw, calc((97cqh - var(--linha-do-palco)) * var(--feitio, 0.4534))) !important; }
-    .palco__chao > .pousado { inset: auto 0 14cqh; }
-    .palco__chao .figura { width: min(100%, 62cqh); }
+    .palco__chao > .pousado { inset: auto 0 14cqh; padding-inline: max(3%, calc((100cqw - 84cqh) / 2)); }
+    @media (min-width: 64rem) { .palco__chao > .pousado { bottom: 8cqh; } }
   }
   .palco .pendurado__linha::before { display: none; }
   /* De perto: a fotografia inteira cresce até bater certo com a outra, que se acende por cima. */
-  .de-perto { position: absolute; top: 50%; left: 50%; width: max(100cqw, 80cqh); aspect-ratio: 4 / 5; translate: -50% -46%; cursor: zoom-in; }
+  .de-perto { position: absolute; top: 50%; left: 50%; width: max(100cqw, calc((100cqh + var(--topo)) * 0.82)); aspect-ratio: 4 / 5; translate: -50% -46%; cursor: zoom-in; }
   .de-perto .figura { opacity: 0; transition: opacity 0.3s; }
   [data-vista="perto"] .palco__peca { transform: translate(var(--dx), var(--dy)) scale(var(--k)); opacity: 0; }
   [data-vista="perto"] .de-perto { cursor: zoom-out; }
   [data-vista="perto"] .de-perto .figura[data-pronta] { opacity: 1; transition: opacity 0.35s 0.45s; }
   [data-vista="perto"]:not(:has(.de-perto .figura[data-pronta])) .palco__peca { opacity: 1; }
+  /* A linha continua por cima da fotografia até sair do palco. */
+  .de-perto__linha { position: absolute; bottom: calc(100% - 1px); height: 14rem; translate: -50% 0; opacity: 0; transition: opacity 0.3s; background: linear-gradient(90deg, #ea4f55, #d32636 38%, #921919 78%, #a33a3b); }
+  [data-vista="perto"] .de-perto .figura[data-pronta] + .de-perto__linha { opacity: 1; transition: opacity 0.35s 0.45s; }
   /* As cores em coluna, encostadas à beira do palco: encolhem até caberem todas por cima dos botões. */
   @media (max-width: 63.99rem) {
     .cores-da-peca { --amostra: clamp(1.75rem, calc((max(28rem, 70 * var(--svh)) - var(--topo) - 5.75rem) / var(--n) - 0.375rem), 2.5rem); position: absolute; z-index: 6; right: 0.375rem; top: calc(var(--topo) + 0.5rem); }

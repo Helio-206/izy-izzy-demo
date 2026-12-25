@@ -152,7 +152,7 @@ test.describe("o que se muda no painel chega a todo o lado", () => {
     await abrir(page, "pedido/");
     await expect(page.getByText("A cor ou o tamanho que escolheste já não existe. Confirma antes de enviar.")).toBeVisible();
     const { texto } = await mensagemDe(page, "Enviar pelo WhatsApp");
-    expect(texto).toContain("Cor: Areia");
+    expect(texto).toContain("Cor: Cinza-claro");
     expect(texto).toContain("Tamanho: ainda não sei");
     await expect(page.getByRole("combobox", { name: "Tamanho de Fato Miramar" })).toHaveValue("");
   });
@@ -299,7 +299,7 @@ test("noivos: ir e voltar não apaga o grupo", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fatos de noivo");
   await page.goBack();
   await expect(page.getByRole("group", { name: "Cor do noivo" }).getByRole("radio", { name: "Champanhe" })).toBeChecked();
-  await expect(page.getByRole("img", { name: /Noivo com 5 padrinhos/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /noivo com 5 fatos de padrinho/ })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Tamanho do noivo" })).toHaveValue("52");
 });
 

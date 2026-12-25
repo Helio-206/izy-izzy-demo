@@ -7,7 +7,7 @@ const nome = (page: Page) => varao(page).getByRole("heading", { level: 3 });
 async function chegar(page: Page) {
   await abrir(page, "");
   await page.locator(".varao__palco").evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }));
-  await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible();
+  await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible({ timeout: 15_000 });
 }
 
 test.describe("o varão da página inicial", () => {
@@ -21,13 +21,32 @@ test.describe("o varão da página inicial", () => {
     await expect(page).toHaveURL(/peca\/smoking-luar\//);
   });
 
+  test("mal a régua pára, o fato do meio fica nítido, e ainda baloiça", async ({ page }, info) => {
+    await chegar(page);
+    // Aponta quanto a imagem grande chega a inclinar-se enquanto está à vista, depois de a régua andar.
+    await page.evaluate(() => {
+      const n = document.querySelector<HTMLElement>(".varao__nitido")!;
+      let andou = false, maior = 0;
+      const ver = () => {
+        if (n.dataset.quieto !== "true") andou = true;
+        else if (andou) { maior = Math.max(maior, Math.abs(parseFloat(n.style.rotate))); n.dataset.angulo = String(maior); }
+        requestAnimationFrame(ver);
+      };
+      ver();
+    });
+    if (info.project.name === "telemovel") await page.locator(".varao__regua").evaluate((r) => r.scrollBy({ left: r.children[0]!.getBoundingClientRect().width, behavior: "smooth" }));
+    else await page.getByRole("button", { name: "Fato seguinte" }).click();
+    const nitido = page.locator(".varao__nitido");
+    await expect(async () => { expect(Number(await nitido.getAttribute("data-angulo"))).toBeGreaterThan(0.1); }).toPass({ timeout: 15_000 });
+  });
+
   test("o primeiro toque num fato do lado trá-lo ao meio, o segundo abre-o", async ({ page }) => {
     await chegar(page);
     const q = (await page.locator(".varao__regua").boundingBox())!;
     const passo = await page.locator(".varao__regua li").first().evaluate((l) => l.clientWidth);
     await page.mouse.click(q.x + q.width / 2 + passo * 0.95, q.y + q.height / 2);
     await expect(nome(page)).toHaveText("Fato Miramar");
-    await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible();
+    await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible({ timeout: 15_000 });
     await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2);
     await expect(page).toHaveURL(/peca\/fato-miramar\//);
   });

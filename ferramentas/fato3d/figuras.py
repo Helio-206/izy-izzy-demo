@@ -94,7 +94,8 @@ def monta_figura(nome, cores=None):
     giz = f.get("giz", 0.0)
     pat = dict(
         padrao=f.get("padrao"),
-        forca=f.get("forca", 0.0) if cores is None or not giz else 6 * giz,
+        forca=f.get("forca", 0.0),
+        giz=1.3 * giz if cores else 0.0,  # em pano branco as riscas vão à parte, com o brilho
         brilha=f.get("brilha", 0.0),
         mescla=0.24 if cores else TRAMA["mescla"],
     )

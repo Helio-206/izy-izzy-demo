@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Partes } from "@/dominio/esquemas";
-import { Figura } from "./Figura";
+import { FiguraQueTroca } from "./FiguraQueTroca";
 import { Pendurado } from "./Pendurado";
 
 /** Onde fica cada padrinho, em larguras de fato a contar do noivo: primeiro os que estão ao lado dele. */
@@ -25,7 +25,7 @@ export function Comitiva({ noivo, padrinhos, quantos, largura, noComputador, toq
     return (
       <div key={chave} className="comitiva__lugar" style={{ "--p": (x - (min + max) / 2).toFixed(3), "--e": (1 - longe * 0.075).toFixed(3), zIndex: 10 - Math.round(longe * 4) } as CSSProperties}>
         <Pendurado figura={figura} toque={toque} style={{ "--larga": "100%", "--linha": "12.4%", animationDelay: `${(longe * 90).toFixed(0)}ms` } as CSSProperties}>
-          <Figura nome={figura} tecido={tecido} partes={partes} prioridade={prioridade} medida="(min-width: 64rem) 20vw, 38vw" className="w-full" />
+          <FiguraQueTroca nome={figura} tecido={tecido} partes={partes} prioridade={prioridade} medida="(min-width: 64rem) 20vw, 38vw" className="w-full" />
         </Pendurado>
       </div>
     );

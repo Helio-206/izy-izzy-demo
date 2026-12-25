@@ -311,5 +311,47 @@
   ],
   "panos": [],
   "brilho": false
+ },
+ "trespecas-perto": {
+  "nome": "Fato de três peças, de perto",
+  "laco": "#a5141f",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "g",
+   "p"
+  ],
+  "brilho": true
+ },
+ "umbotao-perto": {
+  "nome": "Fato de um botão, de perto",
+  "laco": "#7d1522",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "g",
+   "p"
+  ],
+  "brilho": true
  }
 }

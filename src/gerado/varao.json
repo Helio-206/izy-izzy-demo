@@ -42,6 +42,30 @@
   {
    "figura": "doisbotoes",
    "tecido": "#a7a8b0"
+  },
+  {
+   "figura": "trespassado",
+   "tecido": "#1f2024"
+  },
+  {
+   "figura": "debrum",
+   "tecido": "#f3efe4"
+  },
+  {
+   "figura": "bicocetim",
+   "tecido": "#274640"
+  },
+  {
+   "figura": "umbotao",
+   "tecido": "#d9b384"
+  },
+  {
+   "figura": "gala",
+   "tecido": "#203560"
+  },
+  {
+   "figura": "safari",
+   "tecido": "#8a7857"
   }
  ]
 }

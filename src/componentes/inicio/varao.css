@@ -1,20 +1,20 @@
 /* O varão da página inicial. O desenho está no canvas; por cima há uma régua transparente que desliza, e é nela que se toca. */
 .varao { padding-top: 2.25rem; }
-.varao__palco { position: relative; height: clamp(24rem, calc(56 * var(--svh)), 46rem); margin-top: 1rem; }
+.varao__palco { position: relative; height: clamp(24rem, calc(54.5 * var(--svh)), 46rem); margin-top: 1rem; }
 .varao__palco canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
 .varao__palco .vara { z-index: 0; }
-/* Quieto, entra por cima a imagem grande do fato do meio, igual à que está desenhada. */
-.varao__nitido { position: absolute; z-index: 2; top: var(--linha, 7.5%); left: calc(50% - 0.5046 * var(--w, 14rem)); width: var(--w, 14rem); pointer-events: none; visibility: hidden; }
-.varao__nitido[data-quieto="true"] { visibility: visible; }
+/* Com a régua parada, entra por cima a imagem grande do fato do meio, igual à que está desenhada, e a baloiçar do mesmo sítio. */
+.varao__nitido { position: absolute; z-index: 2; top: var(--linha, 7.5%); left: calc(50% - 0.5046 * var(--w, 14rem)); width: var(--w, 14rem); pointer-events: none; visibility: hidden; opacity: 0; transform-origin: 50.46% calc(-1 * var(--linha, 7.5%)); will-change: transform; }
+.varao__nitido[data-quieto="true"] { visibility: visible; opacity: 1; transition: opacity 0.18s; }
 .varao__regua { position: absolute; z-index: 3; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; padding-inline: calc(50% - var(--passo, 10rem) / 2); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; touch-action: pan-x pan-y; }
 .varao__regua::-webkit-scrollbar { display: none; }
 .varao__regua[data-arrasta] { scroll-snap-type: none; cursor: grabbing; }
 .varao__regua li { flex: 0 0 var(--passo, 10rem); scroll-snap-align: center; }
 .varao__regua a { display: block; height: 100%; user-select: none; }
 .varao__regua a:focus-visible { outline-offset: -6px; }
-.varao__seta { position: absolute; z-index: 4; top: 46%; display: none; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.85); box-shadow: 0 0 0 1px rgb(19 31 55 / 0.12), 0 8px 20px -10px rgb(19 31 55 / 0.4); transition: opacity 0.2s; }
+.varao__seta { flex: none; display: none; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.85); box-shadow: 0 0 0 1px rgb(19 31 55 / 0.12), 0 8px 20px -10px rgb(19 31 55 / 0.4); transition: opacity 0.2s; }
 .varao__seta:hover { background: #fff; }
 .varao__seta:disabled { opacity: 0; }
-@media (min-width: 48rem) { .varao { padding-top: 6rem; } .varao__seta { display: grid; } }
+@media (min-width: 48rem) { .varao { padding-top: 3.5rem; } .varao__seta { display: grid; } }
 /* No computador vêem-se muitos: nas pontas a luz esbate os que já estão longe. */
-@media (min-width: 64rem) { .varao__palco { height: clamp(27rem, calc(66 * var(--svh)), 46rem); } .varao__palco canvas { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } }
+@media (min-width: 64rem) { .varao__palco { height: clamp(26rem, calc(62 * var(--svh)), 46rem); } .varao__palco canvas { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } }

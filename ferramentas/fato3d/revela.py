@@ -49,7 +49,7 @@ def camadas(nome):
     if os.path.exists(p + "objecto.png"):  # a sombra no chão desfaz-se antes de chegar às orlas da fotografia
         _, o = le(p + "objecto.png")
         y, x = np.mgrid[-1 : 1 : a.shape[0] * 1j, -1 : 1 : a.shape[1] * 1j]
-        longe = np.clip((1 - np.hypot(x * 0.96, y * 0.90)) / 0.42, 0, 1)
+        longe = np.clip((1 - np.hypot(x, y)) / 0.42, 0, 1)
         a = np.maximum(o, a * longe * longe * (3 - 2 * longe) * 0.9)
     M = {k[:-4]: np.clip(le(p + k)[0][..., 0], 0, 1) for k in sorted(os.listdir(p)) if len(k) == 5}
     pano = np.zeros_like(a)
@@ -93,7 +93,8 @@ def pinta(nome, cores, fundo=(0.933, 0.941, 0.955)):
 def guarda(nome, ficha):
     base, a, h, M = camadas(nome)
     H, W = a.shape
-    if not os.path.exists(f"{AQUI}/fin/figuras/{nome}/objecto.png"):  # a sombra é preta de propósito: não se lhe toca
+    pousa = os.path.exists(f"{AQUI}/fin/figuras/{nome}/objecto.png")
+    if not pousa:  # a sombra é preta de propósito: não se lhe toca
         base = estende(base, a)
     pasta = f"{SITE}/public/img/figuras/"
     larguras = [x for x in LARGURAS if x < W] + [min(W, LARGURAS[-1])]
@@ -109,7 +110,7 @@ def guarda(nome, ficha):
         mascaras = {"s": a, **M}
         for k, m in mascaras.items():
             z = oito(q(m))
-            Image.fromarray(np.dstack([z * 0, z * 0, z * 0, z])).save(sai(f"-{k}.webp"), quality=60, alpha_quality=80, method=6)
+            Image.fromarray(np.dstack([z * 0, z * 0, z * 0, z])).save(sai(f"-{k}.webp"), quality=60, alpha_quality=100 if pousa else 80, method=6)  # com menos, a sombra faz degraus
         if h is not None:
             Image.fromarray(oito(q(h))).save(sai("-h.webp"), quality=72, method=6)
         peso += sum(os.path.getsize(pasta + f) for f in os.listdir(pasta) if f.startswith(f"{nome}-{w}"))

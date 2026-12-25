@@ -104,7 +104,7 @@ def desenho(n, tipo, passo=0.018, largura=0.0016, altura=None, arq=None):
     ).outputs[0]
 
 
-def la(nome, cor, trama=0.0013, relevo=0.55, mescla=0.24, pelo=0.07, rug=0.74, costura=None, seda=False, padrao=None, forca=0.25, brilha=0.0):
+def la(nome, cor, trama=0.0013, relevo=0.55, mescla=0.24, pelo=0.07, rug=0.74, costura=None, seda=False, padrao=None, forca=0.25, brilha=0.0, giz=0.0):
     """lã penteada: sarja fina, fios de tons vizinhos, um pelo que apanha a luz de lado"""
     n = N(nome)
     uv = n.n("UVMap", uv_map="uv").outputs[0]
@@ -163,6 +163,9 @@ def la(nome, cor, trama=0.0013, relevo=0.55, mescla=0.24, pelo=0.07, rug=0.74, c
         n.liga(n.p.inputs["Base Color"].links[0].from_socket, tom.inputs[0])
         n.liga(conta(n, "ADD", 1.0, conta(n, "MULTIPLY", d, forca)), tom.inputs["Scale"])
         n.liga(tom.outputs[0], n.p.inputs["Base Color"])
+        if giz:  # a risca de giz é branca seja qual for o pano: soma-se, não multiplica
+            soma = n.n("VectorMath", operation="ADD", i_0=tom.outputs[0], i_1=conta(n, "MULTIPLY", d, giz))
+            n.liga(soma.outputs[0], n.p.inputs["Base Color"])
         if brilha:  # o desenho nota-se mais pelo lustro do que pela cor
             rug = conta(n, "SUBTRACT", rug, conta(n, "MULTIPLY", d, brilha))
     n.liga(nor, n.p.inputs["Normal"])

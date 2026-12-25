@@ -15,25 +15,22 @@ const linha = "background:linear-gradient(90deg,#ea4f55,#d32636 38%,#921919 78%,
 
 // A geral: um varão cheio, de noite, com o nome por cima.
 if (!so || so === "geral") {
-  await pagina.goto(`${base}/sobre-a-demonstracao/`, { waitUntil: "networkidle" });
-  await pagina.locator("#imagens").scrollIntoViewIfNeeded();
-  await pagina.waitForFunction(() => document.querySelectorAll("#imagens .figura[data-pronta]").length === document.querySelectorAll("#imagens .figura").length);
-  await pagina.evaluate(async ([nome, linha]) => {
+  await pagina.goto(`${base}/catalogo/`, { waitUntil: "networkidle" });
+  await pagina.evaluate(async ([nome, linha, ordem]) => {
     const palco = document.createElement("div");
     palco.className = "estudio em-escuro"; palco.dataset.luz = "noite";
     palco.style.cssText = "--cenario:#203560;position:fixed;inset:0;z-index:9999;height:630px;overflow:hidden";
     palco.innerHTML = `${nome}<span class="vara" style="top:176px;height:9px"></span>`;
-    const todas = [...document.querySelectorAll("#imagens .figura")], ordem = [4, 7, 1, 8, 2, 0, 5, 6, 3, 9];
-    ordem.map((i) => todas[i]).filter(Boolean).slice(0, 9).forEach((f, i, L) => {
+    ordem.map((id) => document.querySelector(`main [href*="/peca/${id}/"] .figura, main article:has([href*="/peca/${id}/"]) .figura`)).filter(Boolean).forEach((f, i, L) => {
       const d = document.createElement("div"), c = f.cloneNode(true), w = 236, x = 600 + (i - (L.length - 1) / 2) * 137;
-      d.style.cssText = `position:absolute;left:${x - w / 2}px;top:176px;width:${w}px;z-index:${i === 4 ? 9 : 1 + (i % 2)}`;
+      d.style.cssText = `position:absolute;left:${x - w / 2}px;top:176px;width:${w}px;z-index:${9 - Math.abs(i - (L.length - 1) / 2)}`;
       d.innerHTML = `<span style="position:absolute;left:50.460%;top:0;width:2.200px;height:23px;translate:-50% 0;${linha}"></span><div style="position:absolute;top:22px;left:0;width:100%"></div>`;
       d.lastChild.append(c); palco.append(d);
       c.querySelectorAll("img").forEach((q) => { q.sizes = "236px"; });
     });
     document.body.append(palco);
     await Promise.all([...palco.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));
-  }, [letras("left:330px;top:38px;width:540px;fill:#fff"), linha]);
+  }, [letras("left:330px;top:38px;width:540px;fill:#fff"), linha, ["fato-mussulo", "smoking-alvalade", "fato-marginal", "smoking-luar", "fato-ilha", "fato-maianga", "fato-baia", "fato-miramar", "safari-quissama"]]);
   await guardar("partilha");
 }
 
