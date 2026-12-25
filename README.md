@@ -17,12 +17,12 @@ Uma loja de moda masculina para o telemóvel, com catálogo, tamanhos, sete loja
 
 | Para o cliente | Para a loja, em `/painel/` |
 |---|---|
-| Vê um fato abrir-se peça a peça, passa a mão pelo varão e muda a cor de qualquer um | Muda um preço na lista, com um toque |
-| Procura sem acentos e com erros, filtra por categoria, cor, tamanho e preço | Cria artigos e junta cores sem nova fotografia |
-| Acerta o tamanho com a fita métrica, em cima do fato | Marca promoções com início e fim |
-| Vê as sete lojas pela distância e escolhe a sua | Abre, fecha e corrige lojas, horários e dias encerrados |
-| Veste o noivo e os padrinhos, e pede o grupo inteiro | Desfaz, exporta e importa todas as alterações |
-| Envia pelo WhatsApp um pedido já escrito, com uma ligação que mostra o fato | Vê logo na loja como ficou |
+| Vê um fato abrir-se peça a peça, passa a mão pelo varão e muda a cor de qualquer um | Cola a mensagem do cliente e tem o pedido arrumado, por loja e por estado |
+| Procura sem acentos e com erros, filtra por categoria, cor, tamanho e preço | Muda um preço na lista, com um toque |
+| Acerta o tamanho com a fita métrica, em cima do fato | Cria artigos, com a cor tirada da fotografia, e junta cores sem nova fotografia |
+| Vê as sete lojas no mapa e pela distância, e escolhe a sua | Marca promoções com início e fim |
+| Veste o noivo e os padrinhos, e pede o grupo inteiro | Abre, fecha e corrige lojas, horários e dias encerrados |
+| Envia pelo WhatsApp um pedido já escrito, com uma ligação que mostra o fato | Desfaz, exporta e importa todas as alterações |
 
 Cada loja pode ter um código QR à porta: `…/?loja=talatona` abre o site já com essa loja escolhida.
 
@@ -56,7 +56,7 @@ src/estado/     o que fica guardado no navegador
 src/componentes/  o que se vê, por assunto (catálogo, peça, lojas, noivos, painel…)
 src/app/        as páginas
 e2e/            testes de percursos completos
-ferramentas/    servidor local, ícones, imagens de partilha e a oficina dos fatos em 3D
+ferramentas/    servidor local, ícones, imagens de partilha, o mapa e a oficina dos fatos em 3D
 docs/           direcção criativa, fontes dos dados, como actualizar e testes
 ```
 
@@ -75,4 +75,4 @@ Cada alteração em `main` é verificada, testada, compilada e publicada pelo Gi
 
 ## Direitos
 
-O nome e o logótipo Izy Izzy pertencem à marca. As imagens foram desenhadas em 3D para esta demonstração. As letras têm licença OFL. O código não tem licença de reutilização: para o usar, pede autorização.
+O nome e o logótipo Izy Izzy pertencem à marca. As imagens foram desenhadas em 3D para esta demonstração. As letras têm licença OFL. A costa e as estradas do mapa são © contribuidores do OpenStreetMap e Overture Maps Foundation, licença ODbL. O código não tem licença de reutilização: para o usar, pede autorização.

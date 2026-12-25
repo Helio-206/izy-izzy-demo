@@ -113,6 +113,13 @@ test("catálogo: com mais cores do que cabem, diz-se quantas faltam", async ({ p
 
 test("noivos: do menu, da lista e de um smoking chega-se a montar o grupo", async ({ page, viewport }) => {
   await abrir(page, "catalogo/noivos/");
+  // A faixa é baixa e os fatos são altos: o que se lê tem de ficar inteiro à vista.
+  const faixa = (await page.locator(".estudio").filter({ hasText: "É para o grupo todo?" }).first().boundingBox())!;
+  for (const e of [page.getByRole("heading", { name: "É para o grupo todo?" }), page.getByRole("link", { name: "Montar o grupo" })]) {
+    const q = (await e.boundingBox())!;
+    expect(q.y).toBeGreaterThanOrEqual(faixa.y);
+    expect(q.y + q.height).toBeLessThanOrEqual(faixa.y + faixa.height);
+  }
   await page.getByRole("link", { name: "Montar o grupo" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Noivo e padrinhos" })).toBeVisible();
   await abrir(page, "peca/smoking-luar/?cor=marfim");

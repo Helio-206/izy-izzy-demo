@@ -4,7 +4,7 @@
 
 **Um fato inteiro, sem ninguém dentro. Só faltas tu.** Tudo o que se vende está pendurado de uma linha vermelha que sai da gravata do logótipo, como no varão de uma loja. À entrada, o fato abre-se peça a peça e volta a coser-se. A seguir passa-se a mão pelo varão, e o que chega ao meio vira-se para nós.
 
-De dia, o estúdio é claro. Quando se fala de noite e de casamentos, as luzes baixam e fica só a roupa iluminada.
+De dia, o estúdio é claro. Quando o fato da entrada se abre, cai a tarde: um azul onde tanto se lê a camisa branca como o fato, que é da cor da noite, com luz por trás a desenhar o contorno de cada peça. Quando se fala de noite e de casamentos, as luzes baixam ainda mais. A luz da sala é quente e só a de trás é azul, para um fato marfim continuar a parecer marfim.
 
 ## De onde vêm os sinais
 
@@ -42,14 +42,17 @@ As duas vão com o site, por isso nada se pede a outros servidores.
 
 ## Uma imagem, todas as cores
 
-Os dez fatos e os seis acessórios foram desenhados em 3D para esta demonstração, com o tecido simulado (ver [ferramentas/fato3d](../ferramentas/fato3d/README.md)). Cada um fotografa-se uma vez, em pano branco, com três coisas à parte: o recorte, as máscaras das partes que se pintam (casaco, lapela, calça, gravata) e o brilho do tecido. O navegador multiplica a cor e soma o brilho por cima. Uma cor nova criada no painel funciona logo, sem nova imagem.
+Os dez fatos e os nove acessórios foram desenhados em 3D para esta demonstração, com o tecido simulado (ver [ferramentas/fato3d](../ferramentas/fato3d/README.md)). Cada um fotografa-se uma vez, em pano branco, com quatro coisas à parte: o recorte, as máscaras das partes que se pintam (casaco, lapela, calça, gravata), o brilho do tecido e a luz de trás, para a noite. O navegador multiplica a cor e soma a luz por cima. Uma cor nova criada no painel funciona logo, sem nova imagem.
 
 Há quatro medidas de cada figura (360, 560, 820 e 1080 píxeis de largura) e o navegador escolhe a mais leve que fica nítida. As máscaras só se pedem com a imagem, na mesma medida: ver `vestir()` em `src/componentes/apontar.ts`.
+
+A loja pode sempre pôr uma fotografia sua no lugar do desenho. No varão ela pendura-se na mesma linha, como uma prova de estúdio, e a cor do pano tira-se dela.
 
 Regras que o trabalho seguiu:
 
 - O fato vazio tem as proporções de um corpo verdadeiro: ombros, mangas e pernas onde um homem os teria. Nenhuma peça solta que não pudesse estar assim.
 - As luzes estão quietas. Quando um fato se vira, é ele que roda.
+- Letra nunca pisa letra, em nenhum ecrã, em pé ou deitado. Há um teste que o mede.
 - Diz-se sempre que são desenhos, e não artigos da loja.
 - Nenhuma fotografia da Izy Izzy foi usada.
 
