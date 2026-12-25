@@ -24,3 +24,9 @@ export function lerKwanzas(escrito: string): LeituraPreco {
   if (valor > PRECO_MAXIMO) return { ok: false, erro: "O valor é demasiado alto. Confirme os zeros." };
   return valor > 0 ? { ok: true, valor } : MAL_ESCRITO;
 }
+
+/** Um preço ainda por acabar, como "99.0": não está certo, mas também não é erro. Só se acusa o que nunca vai dar um preço. */
+export function precoAMeio(escrito: string): boolean {
+  const limpo = escrito.replace(/k?z?$|aoa?$/i, "").trim();
+  return /^\d*(?:[.\s]\d{0,3})*(?:,\d{0,2})?$/.test(limpo) && Number(limpo.replace(/[.\s]/g, "").replace(",", ".")) <= PRECO_MAXIMO;
+}

@@ -19,6 +19,20 @@ test("mudar um preço na lista muda-o na loja, e desfaz-se", async ({ page }) =>
   await expect(page.getByText("Está igual ao que está publicado.")).toBeVisible();
 });
 
+test("escrever um preço com o ponto não acusa erro a meio, só se ficar incompleto", async ({ page }) => {
+  await abrir(page, "painel/");
+  const preco = page.getByRole("textbox", { name: "Preço de Fato Baía, em kwanzas" });
+  await preco.fill("");
+  for (const letra of "87.50") { await preco.press(letra); await expect(preco).toHaveAttribute("aria-invalid", "false"); }
+  await preco.press("Enter");
+  await expect(preco).toHaveAttribute("aria-invalid", "true");
+  await preco.press("0");
+  await expect(preco).toHaveAttribute("aria-invalid", "false");
+  await preco.press("Enter");
+  await expect(preco).toHaveValue("87.500");
+  await expect(page.getByText("Fato Baía: 87.500 Kz")).toBeVisible();
+});
+
 test("um preço mal escrito não se guarda", async ({ page }) => {
   await abrir(page, "painel/");
   const preco = page.getByRole("textbox", { name: "Preço de Fato Baía, em kwanzas" });

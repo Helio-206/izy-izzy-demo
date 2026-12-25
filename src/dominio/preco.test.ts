@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { formatarKwanzas, lerKwanzas, textoPreco } from "./preco";
+import { formatarKwanzas, lerKwanzas, precoAMeio, textoPreco } from "./preco";
 
 describe("formatarKwanzas", () => {
   test("escreve como a loja escreve nas publicações", () => {
@@ -37,5 +37,14 @@ describe("lerKwanzas", () => {
   });
   test("recusa texto, zero e valores negativos", () => {
     for (const mau of ["barato", "0", "-500", "12,345,67"]) expect(lerKwanzas(mau).ok).toBe(false);
+  });
+});
+
+describe("precoAMeio", () => {
+  test("enquanto se escreve um preço certo, nenhum passo é erro", () => {
+    for (const preco of ["87.500", "87 500", "1.250.000", "85000", "99.000,50"]) for (let n = 1; n <= preco.length; n++) expect(precoAMeio(preco.slice(0, n)), preco.slice(0, n)).toBe(true);
+  });
+  test("o que nunca vai dar um preço é erro logo à primeira letra", () => {
+    for (const mau of ["b", "87x", "-5", "12,345", "1.000.000.000"]) expect(precoAMeio(mau), mau).toBe(false);
   });
 });
