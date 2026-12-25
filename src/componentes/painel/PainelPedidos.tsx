@@ -59,6 +59,16 @@ export function PainelPedidos() {
     cartao?.scrollIntoView({ block: "center" });
     return true;
   };
+  /** Abre o campo e espreita o que está copiado: se já for um pedido novo, arruma-se sem mais nenhum toque. */
+  const abrirCampo = () => {
+    setAColar(!aColar);
+    if (aColar) return;
+    requestAnimationFrame(() => campo.current?.focus({ preventScroll: true }));
+    navigator.clipboard?.readText?.().then((copiado) => {
+      const lido = lerMensagem(copiado);
+      if (lido && !jaArrumado(armazens.recebidos.obter(), lido) && !campo.current?.value && receber(copiado)) setAColar(false);
+    }, () => { /* Sem licença para ler, cola-se à mão. */ });
+  };
   const colar = (e: FormEvent) => {
     e.preventDefault();
     if (receber(texto)) { setTexto(""); setErro(null); setAColar(false); return; }
@@ -71,7 +81,7 @@ export function PainelPedidos() {
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <p className="max-w-[58ch] text-noite-2">Quando chegar um pedido pelo WhatsApp, copie a mensagem e cole-a aqui. Fica arrumada pela loja e pelo ponto em que está, sem se perder na conversa.</p>
         <div className="flex flex-wrap gap-2.5">
-          <button type="button" className="botao botao-capsula" aria-expanded={aColar} aria-controls={`${id}-colar`} onClick={() => { setAColar((v) => !v); if (!aColar) requestAnimationFrame(() => campo.current?.focus({ preventScroll: true })); }}><Icone nome={aColar ? "menos" : "mais"} className="size-5" />Colar uma mensagem</button>
+          <button type="button" className="botao botao-capsula" aria-expanded={aColar} aria-controls={`${id}-colar`} onClick={abrirCampo}><Icone nome={aColar ? "menos" : "mais"} className="size-5" />Colar uma mensagem</button>
           {porTrazer && <button type="button" className="botao botao-contorno" onClick={() => receber(mensagemDaqui)}><Icone nome="saco" className="size-5" />Trazer o pedido deste navegador</button>}
         </div>
       </div>

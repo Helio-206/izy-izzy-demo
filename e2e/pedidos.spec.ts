@@ -75,6 +75,27 @@ test("o pedido que se fez neste navegador traz-se com um toque, uma só vez", as
   await expect(page.getByRole("button", { name: "Trazer o pedido deste navegador" })).toBeHidden();
 });
 
+test("com a mensagem já copiada, um só toque em «Colar uma mensagem» arruma o pedido", async ({ page, context }) => {
+  const texto = await pedirComoCliente(page);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await abrir(page, "painel/");
+  await page.evaluate((t) => navigator.clipboard.writeText(t), texto);
+  await page.getByRole("button", { name: "Colar uma mensagem" }).click();
+  await expect(pedido(page, "Ana Paulo")).toContainText("Fato Miramar");
+  await expect(page.getByRole("button", { name: "Colar uma mensagem" })).toHaveAttribute("aria-expanded", "false");
+  // O mesmo pedido não entra segunda vez: abre-se o campo, para colar outro.
+  await page.getByRole("button", { name: "Colar uma mensagem" }).click();
+  await expect(page.getByLabel("Mensagem recebida no WhatsApp")).toBeFocused();
+  await expect(page.getByRole("article")).toHaveCount(6);
+  await page.getByRole("button", { name: "Colar uma mensagem" }).click();
+  // Se o que está copiado não é um pedido, abre-se o campo, vazio e sem ralhar.
+  await page.evaluate(() => navigator.clipboard.writeText("Bom dia, têm fatos?"));
+  await page.getByRole("button", { name: "Colar uma mensagem" }).click();
+  await expect(page.getByLabel("Mensagem recebida no WhatsApp")).toBeFocused();
+  await expect(page.getByLabel("Mensagem recebida no WhatsApp")).toHaveValue("");
+  await expect(page.getByRole("alert").filter({ hasText: "Cole a mensagem inteira" })).toHaveCount(0);
+});
+
 test("uma conversa qualquer não entra, e diz-se o que falta", async ({ page }) => {
   await abrir(page, "painel/");
   await page.getByRole("button", { name: "Colar uma mensagem" }).click();
