@@ -98,7 +98,7 @@ test("no painel só desliza o miolo da janela", async ({ page }) => {
 
 test("em qualquer ecrã há um caminho à vista para os fatos", async ({ page }) => {
   await abrir(page, "lojas/");
-  const caminhos = page.getByRole("navigation").filter({ hasNotText: "Noivo e padrinhos" }).getByRole("link", { name: /^Fatos/ }).locator("visible=true");
+  const caminhos = page.locator("nav:not(footer nav)").getByRole("link", { name: /^Fatos/ }).locator("visible=true");
   await expect(caminhos.first()).toBeInViewport();
 });
 

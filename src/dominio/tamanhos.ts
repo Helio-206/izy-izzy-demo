@@ -57,6 +57,15 @@ export function tamanhoVizinho(pedido: string, tamanhos: string[]): string | nul
   return acima === undefined ? null : String(acima);
 }
 
+/** O que se diz a quem guarda o tamanho, sem prometer o que os fatos não têm. */
+export function avisoDoTamanho(casaco: string, tamanhosDosFatos: string[]): string {
+  const guardado = `Tamanho ${casaco} guardado.`;
+  if (!tamanhosDosFatos.length) return guardado;
+  const serve = tamanhoVizinho(casaco, tamanhosDosFatos);
+  if (serve === casaco) return `${guardado} Já aparece escolhido em cada fato.`;
+  return serve ? `${guardado} Os fatos começam no ${serve}, e é esse que aparece escolhido.` : `${guardado} Os fatos daqui vão até ao ${Math.max(...tamanhosDosFatos.map(Number))}: pergunta à loja pelo teu.`;
+}
+
 export const textoAltura = (cm: number) => `${(cm / 100).toFixed(2).replace(".", ",")} m`;
 export function textoMedidas({ peito, cintura, altura }: Medidas): string {
   const partes = [peito && `peito ${peito} cm`, cintura && `cintura ${cintura} cm`, altura && `altura ${textoAltura(altura)}`].filter(Boolean).join(", ");

@@ -4,10 +4,10 @@
 
 | Verificação | O que garante | Resultado | Comando |
 |---|---|---|---|
-| Regras | Preços, promoções, pedidos, mensagens, horários, tamanhos, cores, distâncias e o andar do varão | 210 testes | `npm test` |
-| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 97 passam, 1 não se aplica | `npm run test:e2e -- --project=telemovel` |
-| Percursos no tablet | Os mesmos, em 820 × 1100 | 91 passam, 7 não se aplicam | `npm run test:e2e -- --project=tablet` |
-| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 92 passam, 6 não se aplicam | `npm run test:e2e -- --project=computador` |
+| Regras | Preços, promoções, pedidos, mensagens escritas e lidas, horários, tamanhos, cores, distâncias e o andar do varão | 248 testes | `npm test` |
+| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 126 passam, 3 não se aplicam | `npm run test:e2e -- --project=telemovel` |
+| Percursos no tablet | Os mesmos, em 820 × 1100 | 119 passam, 10 não se aplicam | `npm run test:e2e -- --project=tablet` |
+| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 120 passam, 9 não se aplicam | `npm run test:e2e -- --project=computador` |
 | Acessibilidade | Regras WCAG 2.2 AA em todas as páginas, com o axe | Sem falhas | incluída nos percursos |
 | Tipos e estilo | TypeScript estrito e ESLint sem avisos | Limpo | `npm run tipos` e `npm run lint` |
 
@@ -15,11 +15,13 @@ Os testes "que não se aplicam" são de gestos que só existem noutro ecrã: por
 
 ## O que os percursos cobrem
 
-- **Entrada:** o fato que se abre com o deslizar, os nomes das peças que levam ao catálogo, a versão sem movimento e a que poupa dados.
-- **Varão:** passar a mão, tocar num fato do lado, usar o teclado, dizer para onde se vai, e o do meio sempre nítido, mesmo a baloiçar.
+- **Entrada:** o fato que se abre com o deslizar sem nunca piscar, a etiqueta de cada peça com o preço e o artigo, a versão sem movimento e a que poupa dados. Em nove tamanhos de ecrã, em pé e deitados, não há letra em cima de letra.
+- **Andar pelo site:** cada página nova abre no princípio, voltar atrás devolve o sítio onde se estava, e rodar o telemóvel não o perde.
+- **Varão:** passar a mão, tocar num fato do lado, usar o teclado, dizer para onde se vai, e o do meio sempre nítido, mesmo a baloiçar. Um fato que a loja junta com uma fotografia fica logo ao meio.
 - **Comprar:** mudar a cor do fato, vê-lo de perto e à noite, procurar com erros de escrita, somar filtros, escolher tamanho e loja, e confirmar palavra por palavra a mensagem que chega ao WhatsApp.
 - **Noivos:** montar o grupo, sair e voltar sem perder nada, pedir tudo de uma vez.
 - **Lojas:** ordenar pela distância, recusar a localização, abrir pelo código QR.
+- **Pedidos no painel:** a mensagem que o cliente manda, colada, vira um pedido com loja, artigos e valor, e avança até à entrega.
 - **Painel:** mudar preços, criar artigos e cores, marcar promoções, abrir e fechar lojas, desfazer, exportar e importar, usar uma fotografia própria.
 - **Quando corre mal:** rede lenta, toques dados antes de a página acabar de carregar, navegador que não guarda dados, artigos, cores e tamanhos que entretanto saíram do catálogo, ficheiros estragados, ecrã de 320 px e letra aumentada a 130 %.
 - **Aspecto:** o fato cabe inteiro no palco em qualquer ecrã, a letra nunca passa por cima de letra, o preço e o WhatsApp estão sempre à mão, e ao trocar de modelo o antigo fica à vista até o novo chegar.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GRELHAS, lerMedida, sugerirTamanho, tamanhoVizinho } from "./tamanhos";
+import { avisoDoTamanho, GRELHAS, lerMedida, sugerirTamanho, tamanhoVizinho } from "./tamanhos";
 
 describe("sugerir o tamanho do fato", () => {
   it("usa metade do peito, em números pares", () => {
@@ -53,5 +53,21 @@ describe("grelhas", () => {
   it("um tamanho acima de todos os que há não passa por outro mais pequeno", () => {
     expect(tamanhoVizinho("62", ["46", "48", "58"])).toBeNull();
     expect(tamanhoVizinho("44", ["46", "48", "58"])).toBe("46");
+  });
+});
+
+describe("o que se diz a quem guarda o tamanho", () => {
+  const fatos = ["46", "48", "50", "52", "54", "56", "58"];
+  it("só promete que aparece escolhido quando os fatos o têm", () => {
+    expect(avisoDoTamanho("52", fatos)).toBe("Tamanho 52 guardado. Já aparece escolhido em cada fato.");
+  });
+  it("a quem é mais pequeno do que o menor, diz qual aparece no lugar dele", () => {
+    expect(avisoDoTamanho("44", fatos)).toBe("Tamanho 44 guardado. Os fatos começam no 46, e é esse que aparece escolhido.");
+  });
+  it("a quem é maior do que o maior, diz até onde vão e o que fazer", () => {
+    expect(avisoDoTamanho("60", fatos)).toBe("Tamanho 60 guardado. Os fatos daqui vão até ao 58: pergunta à loja pelo teu.");
+  });
+  it("sem fatos no catálogo, diz só que ficou guardado", () => {
+    expect(avisoDoTamanho("52", [])).toBe("Tamanho 52 guardado.");
   });
 });

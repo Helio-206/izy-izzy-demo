@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { LETRAS, LIMITES, sugerirTamanho, textoAltura } from "@/dominio/tamanhos";
+import { avisoDoTamanho, LETRAS, LIMITES, sugerirTamanho, textoAltura } from "@/dominio/tamanhos";
 import { guardarTamanho } from "@/estado/accoes";
-import { useCliente } from "@/estado/loja";
+import { catalogoActual, useCliente } from "@/estado/loja";
 import { mostrarAviso } from "@/estado/avisos";
 import { MedidasNoFato } from "./MedidasNoFato";
 import { Regua } from "./Fita";
@@ -60,7 +60,7 @@ export function Calculadora({ aoUsar, accao = "Guardar o meu tamanho", prefixo =
           const guardou = guardarTamanho(s.casaco, m);
           if (aoUsar) aoUsar(s.casaco);
           if (!guardou) mostrarAviso(`Este navegador não deixa guardar. O ${s.casaco} vale só até fechares a página.`);
-          else if (!aoUsar) mostrarAviso(`Tamanho ${s.casaco} guardado. Já aparece escolhido em cada fato.`);
+          else if (!aoUsar) mostrarAviso(avisoDoTamanho(s.casaco, [...new Set(catalogoActual().produtos.filter((p) => p.visivel && p.grelha === "fato").flatMap((p) => p.tamanhos))]));
         }}>{accao}</button>
         <p className="mt-3 text-sm text-noite-2">É a tabela europeia habitual, e na loja prova-se sempre. O que medes aqui fica só no teu telemóvel.</p>
       </div>
