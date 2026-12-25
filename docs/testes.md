@@ -35,10 +35,14 @@ Medido a 1,6 Mbit/s com 150 ms de espera, no telemóvel, com o processador quatr
 
 | Página | Tempo | O que desceu até lá |
 |---|---|---|
-| Início | 1,2 s | 152 KB |
-| Catálogo | 1,6 s | 199 KB |
-| Fato Ilha | 1,9 s | 221 KB |
-| Noivo e padrinhos | 1,9 s | 205 KB |
+| Início | 1,2 s | 165 KB |
+| Catálogo | 1,7 s | 211 KB |
+| Fato Ilha | 1,9 s | 229 KB |
+| Noivo e padrinhos | 1,9 s | 209 KB |
+
+## Velocidade, no endereço público
+
+Lighthouse, a imitar um telemóvel modesto: Início 98, Catálogo 97, Fato Ilha 95, Noivo e padrinhos 98, Lojas 97, Painel 94. No computador, 100. Acessibilidade e boas práticas: 100 em todas. A nota de motores de busca é baixa de propósito: a demonstração pede para não aparecer no Google.
 
 ## O que ainda não foi testado
 
