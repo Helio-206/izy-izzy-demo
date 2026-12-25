@@ -32,6 +32,12 @@ Para trocar só uma cor de um artigo que já existe, **Pôr fotografia desta cor
 
 Para um modelo novo que se pinta de todas as cores, a figura precisa de um pano claro, das máscaras e do brilho, em `public/img/figuras/`, registada em `src/gerado/figuras.json`. O caminho todo está em [ferramentas/fato3d](../ferramentas/fato3d/README.md).
 
+## O varão e a entrada
+
+O varão da página inicial mostra os artigos que têm as 21 poses em `public/img/varao/`, pela ordem de `src/gerado/varao.json`. Um artigo só com fotografia aparece em todo o lado menos ali. Se a loja esconder um fato, ele sai do varão. Se lhe tirar a cor em que foi fotografado, também.
+
+O fato que se abre à entrada é o artigo com a figura `trespecas`. Se ele sair do catálogo, a cena continua e o botão passa a levar aos fatos daquela cor.
+
 ## A imagem que aparece ao partilhar
 
 Cada artigo tem a sua, em `public/partilha/`, tirada do próprio site: é o que se vê quando a ligação de um fato chega a uma conversa. Para fazer as que faltam, com o site a correr noutra janela (`npm run build && npm run ver`):

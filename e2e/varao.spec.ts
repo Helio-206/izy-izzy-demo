@@ -84,6 +84,22 @@ test.describe("o varão da página inicial", () => {
     await expect(varao(page).getByRole("link", { name: /Fato Ilha/ })).toHaveCount(0);
   });
 
+  test("um destino que ficou sem fatos deixa de se oferecer, e sem fato nenhum a página continua de pé", async ({ page }) => {
+    const erros: string[] = [];
+    page.on("pageerror", (e) => erros.push(String(e)));
+    await abrir(page, "painel/");
+    await page.getByRole("switch", { name: "Mostrar Safari Quissama na loja" }).press("Space");
+    await chegar(page);
+    await expect(varao(page).getByRole("button", { name: "Vou casar" })).toBeVisible();
+    await expect(varao(page).getByRole("button", { name: "Está calor" })).toHaveCount(0);
+    await abrir(page, "painel/");
+    for (const s of await page.getByRole("switch", { name: /Mostrar (Fato|Smoking) .+ na loja/ }).all()) await s.press("Space");
+    await abrir(page, "");
+    await expect(page.getByRole("heading", { name: "Só faltas tu" })).toBeAttached();
+    await expect(varao(page)).toHaveCount(0);
+    expect(erros).toEqual([]);
+  });
+
   test("com a poupança de dados ligada, vêm só as poses essenciais; e nada antes de se chegar perto", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } }));
     const pedidas = new Set<string>();

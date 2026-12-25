@@ -35,8 +35,11 @@ export function Varao() {
   const { produtos, promocoes } = useCatalogo();
   const agora = useAgora();
   const router = useRouter();
-  const [destino, setDestino] = useState<Destino | null>(null);
+  const [escolhido, setDestino] = useState<Destino | null>(null);
   const todos = useMemo(() => noVarao(produtos, ficha.fatos), [produtos]);
+  /** Só se oferece um destino para onde haja o que vestir. */
+  const destinos = DESTINOS.filter((d) => todos.some(({ produto }) => serve(produto, d.id)));
+  const destino = destinos.some((d) => d.id === escolhido) ? escolhido : null;
   const lista = useMemo(() => todos.filter(({ produto }) => serve(produto, destino)), [todos, destino]);
   const [actual, setActual] = useState(() => comeco(lista.length));
   const [quieto, setQuieto] = useState(true);
@@ -48,7 +51,8 @@ export function Varao() {
 
   const figuras = todos.map((f) => f.figura).join();
   useEffect(() => {
-    const [c, r] = [tela.current!, regua.current!];
+    const [c, r] = [tela.current, regua.current];
+    if (!c || !r) return;
     const ctx = c.getContext("2d")!;
     const fatos: Fato[] = figuras.split(",").filter(Boolean).map((figura, i) => ({ figura, alvo: i, sitio: i, sobe: 0, prumo: { graus: 0, impeto: 0 }, x: null, v: 0, ficheiros: Array(VOLTA.quantos).fill(null), poses: new Map(), aAbrir: new Set() }));
     // Num telemóvel com pouca memória abre-se só metade das poses.
@@ -223,7 +227,7 @@ export function Varao() {
       <div className="margens lg:flex lg:items-end lg:justify-between lg:gap-10">
         <h2 id="varao" className="titulo text-[2.75rem] md:text-[4.5rem]">Para onde vais?</h2>
         <div role="group" aria-label="Para onde vais" className="deslizar mt-4 flex gap-2 md:mx-0 md:px-0 lg:mt-0 lg:mb-2">
-          {DESTINOS.map((d) => <button key={d.nome} type="button" aria-pressed={destino === d.id} onClick={() => setDestino(d.id)} className="opcao shrink-0 not-aria-pressed:bg-branco/70">{d.nome}</button>)}
+          {destinos.map((d) => <button key={d.nome} type="button" aria-pressed={destino === d.id} onClick={() => setDestino(d.id)} className="opcao shrink-0 not-aria-pressed:bg-branco/70">{d.nome}</button>)}
         </div>
       </div>
 
