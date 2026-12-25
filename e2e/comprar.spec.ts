@@ -71,14 +71,18 @@ test("no safari, o bolso preferido segue na mensagem", async ({ page }) => {
 
 test("catálogo: filtros somam-se, ficam no endereço e o botão de voltar desfaz", async ({ page }) => {
   await abrir(page, "catalogo/");
-  const artigos = page.getByRole("article");
+  const artigos = page.getByRole("list", { name: "Artigos" }).getByRole("article");
+  const outros = page.getByRole("region", { name: "Já agora, vê também" }).getByRole("article");
   await expect(artigos).toHaveCount(16);
+  await expect(outros).toHaveCount(0);
   await page.getByRole("button", { name: "Fatos de noivo" }).click();
   await expect(page).toHaveURL(/catalogo\/noivos\/$/);
   await expect(artigos).toHaveCount(3);
   await page.getByRole("button", { name: "Filtros" }).click();
   await page.getByRole("group", { name: "Cor", exact: true }).getByRole("button", { name: "Preto" }).click();
   await expect(artigos).toHaveCount(1);
+  // Um artigo sozinho traz companhia.
+  await expect(outros).toHaveCount(2);
   await expect(artigos.first().getByRole("img", { name: /preto/ })).toBeVisible();
   await expect(page).toHaveURL(/cor=preto/);
   await page.goBack();

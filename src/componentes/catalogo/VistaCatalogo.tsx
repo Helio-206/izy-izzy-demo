@@ -93,7 +93,7 @@ export function VistaCatalogo({ filtros, aoMudar }: { filtros: Filtros; aoMudar:
       {lista.length ? (
         // Um artigo sozinho fica em grande, com os outros ao lado: os três acabam à mesma altura.
         <div className={um ? "md:grid md:grid-cols-2" : ""}>
-          <ul className={um ? "" : "grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
+          <ul aria-label="Artigos" className={um ? "" : "grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
             {lista.map((p, i) => <li key={p.id}><Cartao produto={p} prioridade={i < 2} familia={filtros.cor} sozinho={um} /></li>)}
           </ul>
           {outros.length > 0 && (
