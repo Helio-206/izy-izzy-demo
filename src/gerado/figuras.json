@@ -456,7 +456,8 @@
    "l",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "claro-perto": {
   "nome": "Três peças de quadrados, de perto",
@@ -477,7 +478,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "doisbotoes-perto": {
   "nome": "Fato de dois botões, de perto",
@@ -498,7 +500,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "debrum-perto": {
   "nome": "Fato com debrum, sem gravata, de perto",
@@ -518,7 +521,8 @@
   "panos": [
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "safari-perto": {
   "nome": "Safari de manga curta, de perto",
@@ -538,7 +542,8 @@
   "panos": [
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "camisa": {
   "nome": "Camisa",
