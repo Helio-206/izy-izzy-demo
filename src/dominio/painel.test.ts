@@ -54,7 +54,8 @@ describe("o que vem de um ficheiro", () => {
   });
   it("uma fotografia que não existe não entra no catálogo", () => {
     const com = (figura: string | null) => esquemaCatalogo.safeParse({ ...catalogoDeProva, produtos: [{ ...catalogoDeProva.produtos[0]!, figura }] }).success;
-    expect([com(null), com("abertura"), com("constructor"), com("xpto")]).toEqual([true, true, false, false]);
+    // "abertura" era uma fotografia da primeira versão: quem a tiver num ficheiro antigo não a traz de volta.
+    expect([com(null), com("trespecas"), com("constructor"), com("abertura")]).toEqual([true, true, false, false]);
   });
 });
 

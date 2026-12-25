@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, ViewTransition } from "react";
+import { useState, ViewTransition, type CSSProperties } from "react";
 import type { Familia, Produto } from "@/dominio/esquemas";
 import { precoDe } from "@/dominio/promocoes";
 import { useAgora, useCatalogo } from "@/estado/loja";
@@ -11,9 +11,9 @@ import { NoSitio } from "../figura/Pendurado";
 import { ligacaoPeca } from "./ligacao";
 import { Preco } from "./Preco";
 
-type Props = { produto: Produto; prioridade?: boolean; nivel?: "h2" | "h3"; /** Mostra logo a cor que se filtrou. */ familia?: Familia | null };
+type Props = { produto: Produto; prioridade?: boolean; nivel?: "h2" | "h3"; /** Mostra logo a cor que se filtrou. */ familia?: Familia | null; /** Está sozinho na lista: ocupa o dobro. */ sozinho?: boolean };
 
-export function Cartao({ produto, prioridade = false, nivel: Titulo = "h2", familia = null }: Props) {
+export function Cartao({ produto, prioridade = false, nivel: Titulo = "h2", familia = null, sozinho = false }: Props) {
   const { promocoes } = useCatalogo();
   const agora = useAgora();
   const [escolhida, setEscolhida] = useState<string | null>(null);
@@ -23,10 +23,10 @@ export function Cartao({ produto, prioridade = false, nivel: Titulo = "h2", fami
   const preco = precoDe(produto, promocoes, agora);
   return (
     <article className="group relative flex flex-col">
-      <Estudio cor={cor.cenario} luz={produto.categoria === "noivos" ? "noite" : "dia"} className="aspect-[5/9] overflow-hidden">
+      <Estudio cor={cor.cenario} luz={produto.categoria === "noivos" ? "noite" : "dia"} className={`${sozinho ? "aspect-[10/10.5]" : "aspect-[5/9]"} overflow-hidden`}>
         <span className="vara" aria-hidden="true" />
         <ViewTransition name={`peca-${produto.id}`} share="peca" default="none">
-          <NoSitio produto={produto} cor={cor} prioridade={prioridade} toque={toque} />
+          <NoSitio produto={produto} cor={cor} prioridade={prioridade} toque={toque} style={sozinho ? ({ "--larga": "40%" } as CSSProperties) : undefined} />
         </ViewTransition>
         {preco.promocao && (
           <p className="absolute top-0 right-3 z-4 rounded-b-full bg-gravata px-3 pt-3 pb-3.5 text-[0.8125rem] leading-none font-semibold text-branco">{preco.promocao.etiqueta}</p>

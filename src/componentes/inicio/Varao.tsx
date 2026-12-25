@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ficheiro } from "@/caminho";
 import { maisPerto, type Rede } from "@/dominio/percurso";
 import { precoDe } from "@/dominio/promocoes";
@@ -19,7 +19,8 @@ import "./varao.css";
 const VOLTA = { quantos: ficha.quantos, frente: ficha.frente };
 const DESTINOS: { id: Destino | null; nome: string }[] = [{ id: null, nome: "Todos" }, { id: "casar", nome: "Vou casar" }, { id: "convidado", nome: "Fui convidado" }, { id: "trabalhar", nome: "É para trabalhar" }, { id: "calor", nome: "Está calor" }];
 /** Onde a linha vermelha entra na imagem, em fracção da largura. De lado foge um pouco do meio, e o fato tem de ficar sempre por baixo dela. */
-const fioEm = (q: number) => { const a = Math.floor(q), [x, y] = [ficha.fio[a]!, ficha.fio[Math.min(a + 1, ficha.fio.length - 1)]!]; return x + (y - x) * (q - a); };
+const FIOS = new Map(ficha.fatos.map((f) => [f.figura, f.fio]));
+const fioEm = (figura: string, q: number) => { const fio = FIOS.get(figura)!, a = Math.floor(q), [x, y] = [fio[a]!, fio[Math.min(a + 1, fio.length - 1)]!]; return x + (y - x) * (q - a); };
 /** Até quantos lugares do meio se têm abertas as poses todas. Para lá disso só se vê o fato de lado. */
 const PERTO = 1.3;
 const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -132,7 +133,7 @@ export function Varao() {
       ctx.fillStyle = "#db3743"; ctx.fillRect(-g / 2, 0, g * 0.55, fim);
       const pose = (n: number) => f.poses.get(n);
       const [b1, b2] = [pose(a), pose(a + 1)];
-      const destino = [-fioEm(q) * W, linha - y, W, H] as const;
+      const destino = [-fioEm(f.figura, q) * W, linha - y, W, H] as const;
       if (peso > 0 && peso < 1 && b1 && b2) {
         mx.globalCompositeOperation = "copy"; mx.globalAlpha = 1 - peso; mx.drawImage(b1, 0, 0);
         mx.globalCompositeOperation = "lighter"; mx.globalAlpha = peso; mx.drawImage(b2, 0, 0);
@@ -219,9 +220,9 @@ export function Varao() {
 
   return (
     <Estudio cor={f.cor.cenario} como="section" aria-labelledby="varao" className="varao overflow-hidden">
-      <div className="margens md:flex md:items-end md:justify-between md:gap-10">
+      <div className="margens lg:flex lg:items-end lg:justify-between lg:gap-10">
         <h2 id="varao" className="titulo text-[2.75rem] md:text-[4.5rem]">Para onde vais?</h2>
-        <div role="group" aria-label="Para onde vais" className="deslizar mt-4 flex gap-2 md:mx-0 md:mt-0 md:mb-2 md:px-0">
+        <div role="group" aria-label="Para onde vais" className="deslizar mt-4 flex gap-2 md:mx-0 md:px-0 lg:mt-0 lg:mb-2">
           {DESTINOS.map((d) => <button key={d.nome} type="button" aria-pressed={destino === d.id} onClick={() => setDestino(d.id)} className="opcao shrink-0 not-aria-pressed:bg-branco/70">{d.nome}</button>)}
         </div>
       </div>
@@ -229,7 +230,7 @@ export function Varao() {
       <div className="varao__palco">
         <canvas ref={tela} aria-hidden="true" />
         <span className="vara" aria-hidden="true" />
-        <div ref={nitido} className="varao__nitido" data-quieto={quieto} aria-hidden="true"><Figura key={f.figura} nome={f.figura} tecido={f.cor.tecido} partes={f.produto.partes} medida="(min-width: 64rem) 20rem, 15rem" className="w-full" /></div>
+        <div ref={nitido} className="varao__nitido" data-quieto={quieto} aria-hidden="true" style={{ "--x": fioEm(f.figura, VOLTA.frente) } as CSSProperties}><Figura key={f.figura} nome={f.figura} tecido={f.cor.tecido} partes={f.produto.partes} medida="(min-width: 64rem) 20rem, 15rem" className="w-full" /></div>
         <ul
           ref={regua} className="varao__regua" aria-label="Fatos no varão"
           onClickCapture={(e) => {

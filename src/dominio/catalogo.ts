@@ -71,6 +71,18 @@ export function ordenar(produtos: Produto[], ordem: Ordem, { promocoes, agora }:
   });
 }
 
+/** Quando a lista não chega para encher uma fila, propõe-se mais, a começar pelo que se veste nos mesmos dias. Um fato puxa fatos, um acessório puxa acessórios. */
+export function jaAgora(lista: Produto[], todos: Produto[]): Produto[] {
+  if (!lista.length || lista.length >= 4) return [];
+  const genero = (p: Produto) => p.categoria === "acessorios";
+  const dias = new Set(lista.flatMap((p) => p.ocasioes));
+  const emComum = (p: Produto) => p.ocasioes.filter((o) => dias.has(o)).length;
+  return todos
+    .filter((p) => p.visivel && !lista.includes(p) && lista.some((q) => genero(q) === genero(p)))
+    .sort((a, b) => emComum(b) - emComum(a))
+    .slice(0, lista.length === 1 ? 2 : 4);
+}
+
 const ORDENS: Ordem[] = ["destaque", "preco", "preco-desc", "nome"];
 const umDe = <T extends string>(valor: string | null, lista: readonly T[]) => (lista as readonly (string | null)[]).includes(valor) ? (valor as T) : null;
 

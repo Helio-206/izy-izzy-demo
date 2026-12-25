@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { filtrar, filtrosVazios, NOMES_FAMILIA, NOMES_OCASIAO, ordenar, quantosFiltros, type Filtros, type Ordem } from "@/dominio/catalogo";
+import { filtrar, filtrosVazios, jaAgora, NOMES_FAMILIA, NOMES_OCASIAO, ordenar, quantosFiltros, type Filtros, type Ordem } from "@/dominio/catalogo";
 import { OCASIOES, type Familia } from "@/dominio/esquemas";
 import { LETRAS } from "@/dominio/tamanhos";
 import { promocaoActiva } from "@/dominio/promocoes";
@@ -21,6 +21,8 @@ export function VistaCatalogo({ filtros, aoMudar }: { filtros: Filtros; aoMudar:
   const id = useId();
   const visiveis = produtos.filter((p) => p.visivel);
   const lista = ordenar(filtrar(produtos, filtros, { categorias, promocoes, agora }), filtros.ordem, { promocoes, agora });
+  const outros = jaAgora(lista, produtos);
+  const um = lista.length === 1;
   const escolher = (m: Partial<Filtros>) => aoMudar({ ...filtros, ...m }, "escolha");
   // A categoria já se vê escolhida ao lado: o número do botão conta só o que está lá dentro.
   const n = quantosFiltros({ ...filtros, categoria: null });
@@ -89,9 +91,20 @@ export function VistaCatalogo({ filtros, aoMudar }: { filtros: Filtros; aoMudar:
       </div>
 
       {lista.length ? (
-        <ul className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {lista.map((p, i) => <li key={p.id}><Cartao produto={p} prioridade={i < 2} familia={filtros.cor} /></li>)}
-        </ul>
+        // Um artigo sozinho fica em grande, com os outros ao lado: os três acabam à mesma altura.
+        <div className={um ? "md:grid md:grid-cols-2" : ""}>
+          <ul className={um ? "" : "grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
+            {lista.map((p, i) => <li key={p.id}><Cartao produto={p} prioridade={i < 2} familia={filtros.cor} sozinho={um} /></li>)}
+          </ul>
+          {outros.length > 0 && (
+            <section aria-labelledby={`${id}-ja-agora`} className={um ? "pt-6 md:pt-0" : "pt-10 md:pt-16"}>
+              <h2 id={`${id}-ja-agora`} className={`titulo px-(--margem) pb-5 text-[2.25rem] ${um ? "md:flex md:h-[7.5vw] md:items-end md:px-4 md:pb-4 lg:text-[3rem]" : "md:text-[3.25rem]"}`}>Já agora, vê também</h2>
+              <ul className={`grid grid-cols-2 ${um ? "" : "lg:grid-cols-4"}`}>
+                {outros.map((p) => <li key={p.id}><Cartao produto={p} nivel="h3" /></li>)}
+              </ul>
+            </section>
+          )}
+        </div>
       ) : (
         <div className="margens pb-20">
           <p className="titulo text-[2rem]">Nada com essa combinação.</p>

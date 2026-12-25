@@ -200,7 +200,7 @@
   "nome": "Safari de manga curta",
   "laco": null,
   "fio": [
-   0.5046,
+   0.525,
    0.0093
   ],
   "largura": 1080,
@@ -350,6 +350,181 @@
   ],
   "panos": [
    "g",
+   "p"
+  ],
+  "brilho": true
+ },
+ "xaile-perto": {
+  "nome": "Smoking de lapela redonda, de perto",
+  "laco": "#1f2024",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "b",
+   "c",
+   "g",
+   "l",
+   "p"
+  ],
+  "brilho": true
+ },
+ "bicocetim-perto": {
+  "nome": "Smoking de lapela em bico, de perto",
+  "laco": "#1f2024",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "b",
+   "c",
+   "g",
+   "l",
+   "p"
+  ],
+  "brilho": true
+ },
+ "trespassado-perto": {
+  "nome": "Fato trespassado, de riscas, de perto",
+  "laco": "#6d1520",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "g",
+   "p"
+  ],
+  "brilho": true
+ },
+ "gala-perto": {
+  "nome": "Smoking trespassado, de perto",
+  "laco": "#1f2024",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "b",
+   "c",
+   "g",
+   "l",
+   "p"
+  ],
+  "brilho": true
+ },
+ "claro-perto": {
+  "nome": "Três peças de quadrados, de perto",
+  "laco": "#6b4a2c",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "g",
+   "p"
+  ],
+  "brilho": true
+ },
+ "doisbotoes-perto": {
+  "nome": "Fato de dois botões, de perto",
+  "laco": "#1c2f66",
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "g",
+   "p"
+  ],
+  "brilho": true
+ },
+ "debrum-perto": {
+  "nome": "Fato com debrum, sem gravata, de perto",
+  "laco": null,
+  "fio": [
+   0.4856,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
+   "p"
+  ],
+  "brilho": true
+ },
+ "safari-perto": {
+  "nome": "Safari de manga curta, de perto",
+  "laco": null,
+  "fio": [
+   0.5189,
+   0.0133
+  ],
+  "largura": 900,
+  "altura": 1125,
+  "larguras": [
+   360,
+   560,
+   820,
+   900
+  ],
+  "panos": [
    "p"
   ],
   "brilho": true

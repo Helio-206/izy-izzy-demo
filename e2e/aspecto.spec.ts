@@ -49,13 +49,16 @@ test("chega-se perto do fato, volta-se atrás, e apagam-se as luzes", async ({ p
   await abrir(page, "peca/fato-ilha/");
   const palco = page.locator(".palco");
   await expect(palco).toHaveAttribute("data-luz", "dia");
-  await palco.getByRole("button", { name: "De perto" }).click();
-  await expect(palco.getByRole("button", { name: "De perto" })).toHaveAttribute("aria-pressed", "true");
+  await palco.getByRole("button", { name: "De perto", exact: true }).click();
+  await expect(palco.getByRole("button", { name: "De perto", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(palco.locator(".de-perto .figura")).toHaveCSS("opacity", "1");
+  // A fotografia de perto chega ao fundo do palco: não fica uma tira vazia por baixo do casaco.
+  const [fundo, pano] = await palco.evaluate((e) => [e, e.querySelector(".de-perto__foto")!].map((x) => x.getBoundingClientRect().bottom));
+  expect(pano!).toBeGreaterThanOrEqual(fundo!);
   // Muda-se a cor sem sair de perto.
   await page.getByRole("region", { name: "Cor", exact: true }).getByRole("radio", { name: "Bordeaux" }).check();
   await expect(palco.locator(".de-perto .figura")).toHaveCSS("opacity", "1");
-  await palco.getByRole("button", { name: "Inteiro" }).click();
+  await palco.getByRole("button", { name: "Inteiro", exact: true }).click();
   await expect(palco.locator(".palco__peca")).toHaveCSS("opacity", "1");
   await palco.getByRole("button", { name: "À noite" }).click();
   await expect(palco).toHaveAttribute("data-luz", "noite");

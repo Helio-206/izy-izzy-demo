@@ -4,7 +4,7 @@
 .varao__palco canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
 .varao__palco .vara { z-index: 0; }
 /* Com a régua parada, entra por cima a imagem grande do fato do meio, igual à que está desenhada, e a baloiçar do mesmo sítio. */
-.varao__nitido { position: absolute; z-index: 2; top: var(--linha, 7.5%); left: calc(50% - 0.5046 * var(--w, 14rem)); width: var(--w, 14rem); pointer-events: none; visibility: hidden; opacity: 0; transform-origin: 50.46% calc(-1 * var(--linha, 7.5%)); will-change: transform; }
+.varao__nitido { position: absolute; z-index: 2; top: var(--linha, 7.5%); left: calc(50% - var(--x) * var(--w, 14rem)); width: var(--w, 14rem); pointer-events: none; visibility: hidden; opacity: 0; transform-origin: calc(var(--x) * 100%) calc(-1 * var(--linha, 7.5%)); will-change: transform; }
 .varao__nitido[data-quieto="true"] { visibility: visible; opacity: 1; transition: opacity 0.18s; }
 .varao__regua { position: absolute; z-index: 3; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; padding-inline: calc(50% - var(--passo, 10rem) / 2); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; touch-action: pan-x pan-y; }
 .varao__regua::-webkit-scrollbar { display: none; }

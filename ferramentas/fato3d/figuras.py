@@ -30,7 +30,8 @@ FIGURAS = dict(
     xaile=dict(casaco="xaile1", pescoco="laco", lenco=True, cetim=True, galao=True, preto=True, padrao=DESENHO, forca=-0.10, brilha=0.30),
     gala=dict(casaco="xaile4", pescoco="laco", lenco=True, cetim=True, preto=True, padrao=PINTA, giz=0.030),
     bicocetim=dict(casaco="bico1", pescoco="laco", cetim=True, galao=True, preto=True),
-    safari=dict(casaco="safari", pescoco=None, camisa=False),
+    # sem camisa por dentro, a linha prende na costura da gola, atrás, onde está a presilha
+    safari=dict(casaco="safari", pescoco=None, camisa=False, fio=(0.0, 0.070, 1.518)),
 )
 
 
@@ -420,7 +421,7 @@ def prepara(nome, cores=None):
             linha_do_tecto(0.0, 0.052, 1.522, 0.0007)
         return
     monta_figura(nome, cores)
-    linha_do_tecto()
+    linha_do_tecto(*FIGURAS.get(nome.split("-")[0], {}).get("fio", ()))
     if vista:
         QUADRO.update(VISTAS[vista])
     q = QUADRO

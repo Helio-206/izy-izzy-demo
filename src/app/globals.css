@@ -155,7 +155,8 @@
   }
   .palco .pendurado__linha::before { display: none; }
   /* De perto: a fotografia inteira cresce até bater certo com a outra, que se acende por cima. */
-  .de-perto { position: absolute; top: 50%; left: 50%; width: max(100cqw, calc((100cqh + var(--topo)) * 0.82)); aspect-ratio: 4 / 5; translate: -50% -46%; cursor: zoom-in; }
+  .de-perto { position: absolute; inset: 0; overflow: hidden; cursor: zoom-in; }
+  .de-perto__foto { position: absolute; top: 50%; left: 50%; width: max(100cqw, calc((100cqh + var(--topo)) * 0.82)); aspect-ratio: 4 / 5; translate: -50% -46%; }
   .de-perto .figura { opacity: 0; transition: opacity 0.3s; }
   [data-vista="perto"] .palco__peca { transform: translate(var(--dx), var(--dy)) scale(var(--k)); opacity: 0; }
   [data-vista="perto"] .de-perto { cursor: zoom-out; }

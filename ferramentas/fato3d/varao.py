@@ -62,10 +62,10 @@ if __name__ == "__main__":
             r = list(todos.map(lambda i: pose(n, i, K), range(len(POSES))))
         print(n, round(sum(x[2] for x in r) / 1024), "KB", flush=True)
     # por onde entra a linha em cada pose: não está bem no eixo, e de lado foge um pouco
-    fio = []
-    for i in range(len(POSES)):
-        a = np.asarray(Image.open(f"{SITE}/public/img/varao/{prontos[0]}/{i:02d}.webp"))[2, :, 3].astype(float)
-        fio.append(round(float((a * (np.arange(len(a)) + 0.5)).sum() / a.sum() / len(a)), 4))
+    fio = {}
+    for n in prontos:
+        L = [np.asarray(Image.open(f"{SITE}/public/img/varao/{n}/{i:02d}.webp"))[2, :, 3].astype(float) for i in range(len(POSES))]
+        fio[n] = [round(float((a * (np.arange(len(a)) + 0.5)).sum() / a.sum() / len(a)), 4) for a in L]
     larg, alto = Image.open(f"{SITE}/public/img/varao/{prontos[0]}/00.webp").size
-    ficha = dict(largura=larg, altura=alto, quantos=len(POSES), frente=FRENTE, fio=fio, fatos=[dict(figura=n, tecido=NO_VARAO[n]["casaco"]) for n in prontos])
-    json.dump(ficha, open(f"{SITE}/src/gerado/varao.json", "w"), indent=1)
+    ficha = dict(largura=larg, altura=alto, quantos=len(POSES), frente=FRENTE, fatos=[dict(figura=n, tecido=NO_VARAO[n]["casaco"], fio=fio[n]) for n in prontos])
+    json.dump(ficha, open(f"{SITE}/src/gerado/varao.json", "w"), separators=(",", ":"))

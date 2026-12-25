@@ -28,7 +28,7 @@ export function PalcoDaPeca({ produto, cor, toque, etiqueta }: { produto: Produt
 
   /** Quanto se aumenta a fotografia inteira para bater certo com a de perto, medido no ecrã que há. */
   const mudar = (v: "inteiro" | "perto") => {
-    const p = palco.current!, f = p.querySelector<HTMLElement>(".pendurado .figura"), g = p.querySelector<HTMLElement>(".de-perto");
+    const p = palco.current!, f = p.querySelector<HTMLElement>(".pendurado .figura"), g = p.querySelector<HTMLElement>(".de-perto__foto");
     if (f && g) {
       const [a, b, c] = [p.getBoundingClientRect(), f.getBoundingClientRect(), g.getBoundingClientRect()];
       // Já aumentada, a medida saía errada: fica a que se tirou ao abrir.
@@ -52,8 +52,10 @@ export function PalcoDaPeca({ produto, cor, toque, etiqueta }: { produto: Produt
         </ViewTransition>
         {perto && (
           <button type="button" className="de-perto" aria-label={aberto ? "Ver o fato inteiro" : "Ver o fato de perto"} aria-pressed={aberto} onPointerEnter={() => setPedida(true)} onClick={() => mudar(aberto ? "inteiro" : "perto")}>
-            {pedida && <Figura nome={perto} tecido={cor.tecido} partes={produto.partes} medida="(min-width: 64rem) 56vw, 120vw" className="w-full" />}
-            {pedida && linha && <span aria-hidden="true" className="de-perto__linha" style={{ left: `${linha[0]! * 100}%`, width: `${linha[1]! * 100}%` }} />}
+            <span className="de-perto__foto">
+              {pedida && <Figura nome={perto} tecido={cor.tecido} partes={produto.partes} medida="(min-width: 64rem) 56vw, 120vw" className="w-full" />}
+              {pedida && linha && <span aria-hidden="true" className="de-perto__linha" style={{ left: `${linha[0]! * 100}%`, width: `${linha[1]! * 100}%` }} />}
+            </span>
           </button>
         )}
       </div>

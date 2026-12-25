@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalogoDeProva } from "./prova";
-import { compreender, filtrar, filtrosDoEndereco, enderecoDosFiltros, filtrosVazios, ordenar } from "./catalogo";
+import { compreender, filtrar, filtrosDoEndereco, enderecoDosFiltros, filtrosVazios, jaAgora, ordenar } from "./catalogo";
 
 const { produtos, categorias, promocoes } = catalogoDeProva;
 const agora = new Date("2026-12-24T12:00:00Z");
@@ -53,5 +53,21 @@ describe("filtros", () => {
 describe("ordem", () => {
   it("por preço, com os sem preço no fim", () => {
     expect(ordenar(produtos.filter((p) => p.visivel), "preco", { promocoes, agora }).map((p) => p.id)).toEqual(["fato-safari", "fato-noivo", "fato-social", "gravata"]);
+  });
+});
+
+describe("quando há poucos artigos, propõem-se outros", () => {
+  const [base] = catalogoDeProva.produtos;
+  const artigo = (id: string, categoria: string, ocasioes: string[], visivel = true) => ({ ...base!, id, categoria, ocasioes, visivel }) as (typeof catalogoDeProva.produtos)[number];
+  const safari = artigo("safari", "safari", ["dia-a-dia", "trabalho"]);
+  const todos = [safari, artigo("gala", "noivos", ["casamento"]), artigo("um", "social", ["trabalho"]), artigo("dois", "social", ["trabalho", "dia-a-dia"]), artigo("cinto", "acessorios", ["trabalho", "dia-a-dia"]), artigo("escondido", "social", ["trabalho", "dia-a-dia"], false)];
+
+  it("primeiro os que servem para os mesmos dias, só do mesmo género e só os que estão à vista", () => {
+    expect(jaAgora([safari], todos).map((p) => p.id)).toEqual(["dois", "um"]);
+    expect(jaAgora([safari, todos[2]!], todos).map((p) => p.id)).toEqual(["dois", "gala"]);
+  });
+  it("com uma fila cheia, ou sem nada, não propõe", () => {
+    expect(jaAgora(todos.slice(0, 4), todos)).toEqual([]);
+    expect(jaAgora([], todos)).toEqual([]);
   });
 });
