@@ -148,8 +148,8 @@ export function Varao() {
       }
       ctx.restore();
       // A volta que a linha dá ao varão.
-      ctx.globalAlpha = 1 - f.sobe; ctx.fillStyle = "#b81c27";
-      ctx.beginPath(); ctx.roundRect(largo / 2 + x - 2.5, -2, 5, 10, 2.5); ctx.fill();
+      ctx.globalAlpha = 1 - f.sobe; ctx.strokeStyle = "#b81c27"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(largo / 2 + x, 0.5); ctx.lineTo(largo / 2 + x, 5.5); ctx.stroke();
       ctx.globalAlpha = 1;
     };
 
