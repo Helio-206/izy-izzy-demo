@@ -129,6 +129,23 @@ test.describe("o varão da página inicial", () => {
     await expect(varao(page).getByRole("button", { name: "Vou casar" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("cada toque numa seta conta, por mais depressa que se carregue", async ({ page, viewport }) => {
+    test.skip(viewport!.width < 768, "num telemóvel não há setas");
+    await chegar(page);
+    const carregar = (qual: string, vezes: number) => page.getByRole("button", { name: qual }).evaluate((b: HTMLElement, n) => { for (let k = 0; k < n; k++) b.click(); }, vezes);
+    await carregar("Fato seguinte", 3);
+    await expect(nome(page)).toHaveText("Fato Mussulo");
+    await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible({ timeout: 15_000 });
+    await carregar("Fato anterior", 5);
+    await expect(nome(page)).toHaveText("Fato Maianga");
+    // Mudar de ideias com a mão começa a contar dali.
+    await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible({ timeout: 15_000 });
+    await irAo(page, 6);
+    await expect(nome(page)).toHaveText("Fato Baía");
+    await carregar("Fato seguinte", 1);
+    await expect(nome(page)).toHaveText("Fato Mussulo");
+  });
+
   test("chegar à ponta com o teclado não perde o sítio", async ({ page, viewport }) => {
     test.skip(viewport!.width < 768, "num telemóvel não há setas");
     await chegar(page);

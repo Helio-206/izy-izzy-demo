@@ -63,6 +63,8 @@ export function Varao() {
   const motor = useRef<{ arrumar: (ids: string[], aoMeio: string | null) => void; medidas: () => Medidas; em: () => number }>(null);
   const arrasto = useRef<{ x: number; de: number; andou: boolean } | null>(null);
   const ultimoToque = useRef(0);
+  /** O fato para onde a régua vai a caminho. Parada, ou levada pela mão, não vai para nenhum. */
+  const rumo = useRef<number | null>(null);
   /** Lido uma vez, à chegada. Fica à espera de o catálogo desta loja estar carregado. */
   const guardado = useRef<Sitio | null | undefined>(undefined);
   const voltarA = useRef<Sitio | null>(null);
@@ -272,8 +274,12 @@ export function Varao() {
     aChegar.observe(nitido.current!, { subtree: true, attributes: true, attributeFilter: ["data-pronta"] });
     espreitar.observe(c); olhar.observe(c); tamanho.observe(c);
     r.addEventListener("scroll", acordar, { passive: true });
-    return () => { vivo = false; cancelAnimationFrame(relogio); espreitar.disconnect(); olhar.disconnect(); tamanho.disconnect(); aChegar.disconnect(); r.removeEventListener("scroll", acordar); for (const f of fatos) for (const b of f.poses.values()) b.close(); };
+    const aMao = () => { rumo.current = null; };
+    for (const e of ["pointerdown", "touchstart", "wheel"]) r.addEventListener(e, aMao, { passive: true });
+    return () => { vivo = false; cancelAnimationFrame(relogio); espreitar.disconnect(); olhar.disconnect(); tamanho.disconnect(); aChegar.disconnect(); r.removeEventListener("scroll", acordar); for (const e of ["pointerdown", "touchstart", "wheel"]) r.removeEventListener(e, aMao); for (const f of fatos) for (const b of f.poses.values()) b.close(); };
   }, [chaves]);
+
+  useEffect(() => { if (quieto) rumo.current = null; }, [quieto, actual]);
 
   const ordem = lista.map((f) => f.produto.id).join();
   useEffect(() => {
@@ -282,13 +288,15 @@ export function Varao() {
     if (v?.destino === destino) voltarA.current = null;
   }, [ordem, chaves, destino]);
 
-  const irPara = (i: number) => { const r = regua.current!; r.scrollTo({ left: i * motor.current!.medidas().abre, behavior: semMovimento() ? "auto" : "smooth" }); };
+  const irPara = (i: number) => { const r = regua.current!; rumo.current = i; r.scrollTo({ left: i * motor.current!.medidas().abre, behavior: semMovimento() ? "auto" : "smooth" }); };
   const i = Math.min(actual, lista.length - 1);
   const f = lista[i] ?? todos[0];
   const id = f?.produto.id;
   useEffect(() => { if (id) try { sessionStorage.setItem(GUARDADO, JSON.stringify({ destino, id, todos: chaves } satisfies Sitio)); } catch { /* Sem memória de sessão, volta-se ao princípio. */ } }, [destino, id, chaves]);
   if (!f) return null;
   const preco = precoDe(f.produto, promocoes, agora);
+  /** Conta a partir do fato para onde já se vai: carregando depressa na seta, cada toque anda um. */
+  const andar = (d: 1 | -1) => irPara(Math.min(lista.length - 1, Math.max(0, (rumo.current ?? i) + d)));
   const href = ligacaoPeca(f.produto, f.cor.id);
   const comprido = f.produto.nome.length > 17;
 
@@ -352,13 +360,13 @@ export function Varao() {
 
       {/* O nome tem sempre o mesmo espaço, curto ou comprido, para nada saltar de fato para fato. No computador as setas não fogem do rato. */}
       <div className="margens relative z-2 flex items-end justify-between gap-4 pb-12 md:items-center md:justify-center md:gap-8 md:pb-16">
-        <button type="button" onClick={() => irPara(Math.max(0, i - 1))} aria-disabled={i === 0} aria-label="Fato anterior" className="varao__seta"><Icone nome="esquerda" /></button>
+        <button type="button" onClick={() => andar(-1)} aria-disabled={i === 0} aria-label="Fato anterior" className="varao__seta"><Icone nome="esquerda" /></button>
         <div aria-live="polite" className="min-w-0 flex-1 md:w-[21rem] md:flex-none">
           <h3 key={f.produto.id} className={`titulo assenta flex min-h-[2.75rem] items-end md:min-h-[3.5rem] ${comprido ? "text-[1.375rem] leading-none md:text-[1.75rem]" : "text-[2rem] md:text-[2.75rem]"}`}><span className="line-clamp-2 text-balance">{f.produto.nome}</span></h3>
           <p className="mt-2 min-h-[4.1rem] leading-snug text-noite-2 md:mt-1 md:min-h-0"><Preco {...preco} className="font-semibold text-noite" /><span className="block text-[0.9375rem]">{f.produto.cores.length > 1 ? `Em ${f.produto.cores.length} cores` : f.cor.nome}</span></p>
         </div>
         <Link href={href} className="botao botao-capsula shrink-0">Ver este fato</Link>
-        <button type="button" onClick={() => irPara(Math.min(lista.length - 1, i + 1))} aria-disabled={i >= lista.length - 1} aria-label="Fato seguinte" className="varao__seta"><Icone nome="direita" /></button>
+        <button type="button" onClick={() => andar(1)} aria-disabled={i >= lista.length - 1} aria-label="Fato seguinte" className="varao__seta"><Icone nome="direita" /></button>
       </div>
     </Estudio>
   );
