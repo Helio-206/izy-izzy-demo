@@ -1,0 +1,123 @@
+/* A cena do fato: um palco preso ao ecrã enquanto a página desliza por trás. */
+.fato { --lvh: 1vh; --fundo: #eef0f4; --faixa: 2.25rem; /* o aviso de demonstração, que no início ainda está à vista */ position: relative; height: calc(430 * var(--svh)); color: var(--color-noite); background: var(--fundo); }
+@supports (height: 1lvh) { .fato { --lvh: 1lvh; } }
+.fato__fixo {
+  --k: 0; --costura: 0;
+  /* O palco cobre o ecrã todo mesmo quando o navegador recolhe as suas barras; o que interessa cabe na altura pequena. */
+  position: sticky; top: 0; height: calc(100 * var(--lvh) - var(--barra)); overflow: hidden; overflow: clip;
+  background: radial-gradient(75% 55% at 50% 42%, #fff 0%, #f6f7fa 45%, transparent 100%), linear-gradient(to bottom, #e9ecf2, var(--fundo) 70%, #e2e6ee);
+}
+/* Fechado, o estúdio está claro. Ao abrir, a luz da sala baixa e ficam as peças iluminadas. É uma camada por cima da outra, para não repintar o ecrã a cada quadro. */
+.fato__fixo::before {
+  content: ""; position: absolute; inset: 0; opacity: min(1, calc(var(--k) * 2));
+  background: radial-gradient(80% 60% at 50% 45%, #1d2f57 0%, #14213f 50%, transparent 100%), linear-gradient(to bottom, #0a1226, #0c1630 70%, #080f20);
+}
+/* O topo faz parte do palco enquanto ele está preso ao ecrã. */
+body:has(.fato__fixo[data-preso]) .topo { background: transparent; box-shadow: none; color: var(--color-noite); }
+body:has(.fato__fixo[data-preso][data-escuro]) .topo { color: #fff; }
+body:has(.fato__fixo[data-preso]:is([data-fase="chegada"], [data-fase="cosido"])) .topo [data-logo]:not(:focus-visible) { opacity: 0; }
+.fato[data-por-baixo-do-topo] { padding-top: 0; }
+
+/* A caixa tem o feitio do quadro e cabe sempre inteira. Tudo o que está lá dentro mede-se por ela. */
+.fato__caixa { position: absolute; top: var(--topo); left: 50%; translate: -50% 0; aspect-ratio: 2 / 3; width: min(100%, calc((100 * var(--svh) - var(--barra) - var(--topo) - var(--faixa)) * 2 / 3)); container-type: size; }
+.fato__letras { position: absolute; left: 4%; top: 0.39%; width: 92%; overflow: visible; }
+.fato__letras { transition: color 0.35s; }
+.fato__letras g { opacity: calc(1 - var(--k) * 0.93); }
+.fato__fixo[data-escuro] .fato__letras { color: #fff; }
+
+.fato__chao { position: absolute; left: 13%; top: 95.4%; width: 48%; height: 3.4%; border-radius: 50%; background: radial-gradient(closest-side, rgb(19 31 55 / 0.42), rgb(19 31 55 / 0.14) 55%, transparent); opacity: calc(1 - var(--k) * 3.5); }
+
+/* Pendurado: chega a baloiçar à volta da ponta da gravata, como um prumo, e em cinco segundos está quieto. */
+.fato__imagem { transform-origin: 30.9% 6.1%; rotate: calc(1deg * var(--prumo, 0)); }
+.fato__fixo[data-fase="chegada"] .fato__imagem { will-change: rotate; }
+.fato__chao { translate: calc(-1.5cqh * var(--prumo, 0)) 0; }
+
+.fato__imagem, .fato__imagem > *, .fato__imagem picture > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A meio da abertura a linha chega a sair do quadro por baixo: esbate-se em vez de parecer cortada. */
+.fato__imagem canvas { visibility: hidden; mask-image: linear-gradient(to bottom, #000 97.5%, transparent); }
+.fato__fixo:not([data-quieto]) .fato__imagem canvas { visibility: visible; }
+[data-js] .fato__fixo:not([data-quieto]):not([data-fase="chegada"]) .fato__fechado { visibility: hidden; }
+/* Aberto e quieto, entra a imagem grande, com o pormenor todo. */
+.fato__aberto { visibility: hidden; }
+.fato__fixo[data-todo-aberto] .fato__aberto { visibility: visible; }
+.fato__cor { clip-path: inset(100% 0 0 0); }
+.fato__cor[data-pronta="true"] { clip-path: inset(0); transition: clip-path 0.7s var(--ease-pano); }
+
+.fato__toques { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fato__toques[data-modo="l"] { display: none; }
+.fato__alvos polygon { fill: transparent; }
+.fato__fixo[data-fase="aberto"] .fato__alvos polygon { pointer-events: auto; cursor: pointer; }
+.fato__veu { fill: #0d1833; opacity: 0; transition: opacity 0.35s; }
+.fato__veu[data-ligado="true"] { opacity: 0.72; }
+.fato__pespontos path { fill: none; stroke: #d8323d; stroke-width: 1.6; stroke-dasharray: 5 3.5; stroke-linecap: round; }
+.fato__pespontos { opacity: min(1, calc((1 - var(--k) * 12))); }
+.fato__passa { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--costura)); }
+
+/* A agulha que cose a lapela: a ponta vai à frente, a linha vem atrás. */
+.fato__agulha { position: absolute; width: 11cqw; margin: -0.73cqw 0 0 -1.5cqw; transform-origin: 14% 50%; opacity: 0; transition: opacity 0.2s; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgb(8 16 38 / 0.35)); }
+
+/* Os nomes, escritos como numa etiqueta de alfaiate, por cima de cada peça. */
+.fato__pecas li { position: absolute; left: var(--r-x); top: var(--r-y); translate: -50% -50%; opacity: 0; scale: 0.92; transition: opacity 0.25s, scale 0.25s; pointer-events: none; }
+.fato__fixo[data-fase="aberto"] .fato__pecas li { opacity: 1; scale: 1; pointer-events: auto; transition: opacity 0.4s calc(var(--i) * 45ms), scale 0.6s var(--ease-mola) calc(var(--i) * 45ms); }
+.fato__pecas a { position: relative; display: block; padding: 0.1rem 0.1rem 0.2rem; font-family: var(--font-titulo); font-weight: 620; font-stretch: 62.5%; font-size: max(1.0625rem, 5.4cqw); line-height: 1; white-space: nowrap; background: repeating-linear-gradient(90deg, var(--color-gravata) 0 0.3rem, transparent 0.3rem 0.5rem) 0 100% / 100% 1.5px no-repeat; }
+.fato__pecas a::after { content: ""; position: absolute; inset: -0.8rem -0.7rem; }
+.fato__pecas a { color: #fff; background-image: repeating-linear-gradient(90deg, #ff6d66 0 0.3rem, transparent 0.3rem 0.5rem); text-shadow: 0 1px 6px rgb(8 16 38 / 0.6); }
+.fato__pecas a[data-letra="escura"] { color: var(--color-noite); background-image: repeating-linear-gradient(90deg, var(--color-gravata) 0 0.3rem, transparent 0.3rem 0.5rem); text-shadow: none; }
+.fato__pecas a:focus-visible { outline-color: #fff; }
+.fato__pecas li[data-so="l"] { display: none; }
+.fato__pecas a:hover { background-size: 100% 2.5px; }
+
+/* O texto aproveita a folga que houver entre a caixa e a beira do ecrã. */
+.fato__texto { position: absolute; left: 57%; right: calc(0.75rem - (100vw - 100cqw) / 2); bottom: 2.5%; transition: opacity 0.35s, translate 0.6s var(--ease-mola); opacity: 0; translate: 0 1.5rem; }
+.fato__fixo[data-fase="chegada"] .fato__texto[data-onde="chegada"], .fato__fixo[data-fase="cosido"] .fato__texto[data-onde="cosido"] { opacity: 1; translate: 0 0; }
+.fato__texto h1 { font-size: 10.7cqw; }
+.fato__texto h2 { font-size: 10.6cqw; }
+.fato__texto[data-onde="cosido"] { left: 60%; }
+.fato__texto p { margin-top: 0.6rem; font-size: max(0.875rem, 3.8cqw); line-height: 1.35; font-weight: 500; }
+.fato__texto[data-onde="cosido"] p { margin-top: 0.35rem; margin-bottom: 0.7rem; }
+.fato__texto fieldset > div { gap: 0.3rem 0.35rem; }
+.fato__texto .amostra { width: 2.625rem; height: 2.625rem; }
+.fato__texto .botao { margin-top: 0.8rem; padding-inline: 0.9rem; white-space: nowrap; font-size: max(0.875rem, 3.7cqw); }
+.fato__abre { display: none; position: absolute; right: 3%; top: 21%; }
+
+@media (min-aspect-ratio: 11/10) {
+  .fato__caixa { aspect-ratio: 1440 / 828; width: min(100%, calc((100 * var(--svh) - var(--barra) - var(--topo) - var(--faixa)) * 1440 / 828)); }
+  .fato__letras { top: -1.6%; }
+  .fato__imagem { transform-origin: 30.9% 13.3%; }
+  .fato__agulha { width: 4.2cqw; margin: -0.28cqw 0 0 -0.59cqw; }
+  .fato__chao { left: 24.5%; top: 95.2%; width: 18%; height: 3.4%; }
+  .fato__toques[data-modo="r"] { display: none; }
+  .fato__toques[data-modo="l"] { display: block; }
+  .fato__pecas li { left: var(--l-x); top: var(--l-y); }
+  .fato__pecas a { font-size: max(1.25rem, 2cqw); }
+  .fato__texto, .fato__texto[data-onde="cosido"] { left: 57%; right: 4%; bottom: auto; top: 38%; }
+  .fato__texto h1 { font-size: 7.4cqw; }
+  .fato__texto h2 { font-size: 5.6cqw; }
+  .fato__pecas li[data-so="l"] { display: block; }
+  .fato__texto p { margin-top: 1.4rem; max-width: 30ch; font-size: max(1.0625rem, 1.45cqw); }
+  .fato__texto[data-onde="cosido"] p { margin-top: 0.8rem; margin-bottom: 1rem; }
+  .fato__texto fieldset > div { gap: 0.5rem; }
+  .fato__texto .amostra { width: 3.25rem; height: 3.25rem; }
+  .fato__texto .botao { margin-top: 1.4rem; padding-inline: 1.25rem; font-size: 1rem; }
+}
+
+/* Telemóvel deitado: pouca altura, letra mais pequena. */
+@media (min-aspect-ratio: 11/10) and (max-height: 30rem) {
+  .fato__texto p { margin-top: 0.4rem; font-size: 0.8125rem; line-height: 1.25; }
+  .fato__texto[data-onde="cosido"] { top: 30%; }
+  .fato__texto[data-onde="cosido"] p { margin: 0.2rem 0 0.4rem; }
+  .fato__texto .botao { margin-top: 0.4rem; }
+  .fato__pecas a { font-size: 0.9375rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fato { height: auto; }
+  .fato__fixo { position: relative; }
+  .fato__fixo[data-fase="aberto"] .fato__abre { background: var(--color-branco); color: var(--color-noite); top: auto; bottom: 1.5%; right: 38%; }
+  .fato__abre { display: inline-flex; }
+}
+
+@supports not (width: 1cqw) {
+  .fato__texto h1 { font-size: 10.500vw; }
+  .fato__texto h2 { font-size: 8.500vw; }
+}
