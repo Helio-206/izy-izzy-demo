@@ -19,7 +19,7 @@ type Registo = {
 };
 export const registo = figuras as unknown as Record<string, Registo>;
 /** As que se escolhem no painel. As outras são pormenores das mesmas. */
-export const nomesDeFiguras = Object.keys(registo).filter((n) => !n.endsWith("-perto"));
+export const nomesDeFiguras = Object.keys(registo).filter((n) => !n.endsWith("-perto") && n !== "medir");
 /** O mesmo fato visto de perto, se houver. */
 export const dePerto = (nome: string | null) => (nome && `${nome}-perto` in registo ? `${nome}-perto` : null);
 

@@ -76,6 +76,7 @@ body:has(.fato__fixo[data-preso]:is([data-fase="chegada"], [data-fase="cosido"])
 /* A etiqueta da peça em que se tocou: cai presa à linha, com o furo por onde ela passa, e fica do lado do ecrã onde a peça não está. */
 .fato__cartao {
   position: absolute; z-index: 5; left: calc(0.75rem - (100vw - 100cqw) / 2); right: calc(0.75rem - (100vw - 100cqw) / 2); padding: 1.375rem 1.125rem 1.125rem;
+  max-width: 26rem; margin-inline: auto;
   background: #fff; color: var(--color-noite); box-shadow: 0 22px 44px -18px rgb(8 16 38 / 0.6); transform-origin: 50% -1.5rem; animation: cai 0.9s var(--ease-pano);
 }
 .fato__cartao[data-onde="baixo"] { bottom: calc(1.6% - var(--sobra) * 0.45); }
@@ -120,7 +121,8 @@ body:has(.fato__fixo[data-preso]:is([data-fase="chegada"], [data-fase="cosido"])
   .fato__pecas li { left: var(--l-x); top: var(--l-y); }
   .fato__pecas button { font-size: max(1.25rem, 2cqw); }
   .fato__dica { right: auto; left: 62%; top: 4%; font-size: 1.0625rem; }
-  .fato__cartao, .fato__cartao[data-onde] { left: var(--c-x); right: auto; top: min(var(--c-y), calc(100% - 15rem)); bottom: auto; width: 20rem; padding: 1.5rem 1.375rem 1.375rem; }
+  .fato__cartao, .fato__cartao[data-onde] { --larga: 20rem; --folga: calc((100vw - 100cqw) / 2); left: min(calc(var(--depois) + 1%), calc(100cqw + var(--folga) - var(--larga) - 0.75rem)); right: auto; top: min(var(--c-y), calc(100% - 15rem)); bottom: auto; width: var(--larga); margin: 0; padding: 1.5rem 1.375rem 1.375rem; }
+  .fato__cartao[data-lado="antes"][data-onde] { left: auto; right: calc(101% - var(--antes)); }
   .fato__cartao p { font-size: 1rem; }
   .fato__texto, .fato__texto[data-onde] { left: 57%; right: 4%; bottom: auto; top: 38%; }
   .fato__texto h1 { font-size: 7.4cqw; }
@@ -135,19 +137,26 @@ body:has(.fato__fixo[data-preso]:is([data-fase="chegada"], [data-fase="cosido"])
   .fato__texto .fato__desliza { margin-top: 1rem; font-size: 0.9375rem; }
 }
 
-/* Telemóvel deitado: pouca altura, letra mais pequena. */
+/* Telemóvel deitado: pouca altura. A cena encosta à esquerda e usa-a toda, até por trás do topo; o que se lê fica na coluna da direita. */
 @media (min-aspect-ratio: 11/10) and (max-height: 30rem) {
-  /* O desenho fica pequeno e ao meio: as letras aproveitam o ecrã até à beira. */
-  .fato__texto, .fato__texto[data-onde] { top: 24%; left: 60%; right: calc(1rem - (100vw - 100cqw) / 2); }
-  .fato__texto h1 { font-size: 2.125rem; }
-  .fato__texto h2 { font-size: 1.75rem; }
-  .fato__texto p { max-width: none; margin-top: 0.4rem; font-size: 0.875rem; line-height: 1.25; }
-  .fato__texto[data-onde="cosido"] p { margin: 0.2rem 0 0.4rem; }
-  .fato__texto .amostra { width: 2.375rem; height: 2.375rem; }
-  .fato__texto .botao { margin-top: 0.5rem; }
+  .fato__fixo { --alto: calc(100 * var(--svh) - var(--barra) - var(--faixa)); --beira: 0.75rem; }
+  .fato__caixa { top: 0; left: var(--beira); translate: 0 0; }
+  .fato__letras { top: 1.4%; }
+  .fato__texto, .fato__texto[data-onde] { top: 36%; left: 47%; right: calc(100cqw + var(--beira) + 1rem - 100vw); }
+  .fato__texto h1 { font-size: 2.5rem; }
+  .fato__texto h2 { font-size: 2rem; }
+  .fato__texto p { max-width: none; margin-top: 0.4rem; font-size: 0.9375rem; line-height: 1.25; }
+  .fato__texto[data-onde="cosido"] p { margin: 0.1rem 0 0.4rem; }
+  .fato__texto .amostra { width: 2.5rem; height: 2.5rem; }
+  .fato__texto .botao { margin-top: 0.6rem; }
   .fato__texto .fato__desliza { display: none; }
   .fato__pecas button { font-size: 0.9375rem; }
-  .fato__cartao, .fato__cartao[data-onde] { top: 0.5rem; }
+  .fato__dica { left: auto; right: calc(100cqw + var(--beira) + 1rem - 100vw); top: auto; bottom: 4%; font-size: 0.9375rem; }
+  .fato__cartao, .fato__cartao[data-onde] { --larga: 19rem; --folga: calc(100vw - 100cqw - var(--beira)); top: calc(var(--topo) + 0.125rem); padding: 0.8rem 1rem 0.9rem; }
+  .fato__cartao h2 { font-size: 1.5rem; }
+  .fato__cartao p { margin-top: 0.15rem; font-size: 0.875rem; line-height: 1.3; }
+  .fato__cartao .fato__preco { margin-top: 0.45rem; padding-top: 0.4rem; }
+  .fato__cartao .botao { min-height: 2.75rem; margin-top: 0.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

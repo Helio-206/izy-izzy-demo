@@ -9,12 +9,14 @@ async function chegar(page: Page) {
   await page.locator(".varao__palco").evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }));
   await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible({ timeout: 15_000 });
 }
+/** Leva a régua ao fato que está nesse lugar da fila, a contar do zero. */
+const irAo = (page: Page, lugar: number) => page.locator(".varao__regua").evaluate((r, n) => r.scrollTo({ left: r.children[0]!.clientWidth * n, behavior: "instant" }), lugar);
 
 test.describe("o varão da página inicial", () => {
   test("passa-se a mão e o fato que chega ao meio diz quem é", async ({ page }) => {
     await chegar(page);
     await expect(nome(page)).toHaveText("Fato Ilha");
-    await page.locator(".varao__regua").evaluate((r) => r.scrollTo({ left: r.children[0]!.clientWidth, behavior: "instant" }));
+    await irAo(page, 3);
     await expect(nome(page)).toHaveText("Smoking Luar");
     await expect(varao(page).getByText("95.000 Kz")).toBeVisible();
     await varao(page).getByRole("link", { name: "Ver este fato" }).click();
@@ -57,7 +59,7 @@ test.describe("o varão da página inicial", () => {
     await expect(fatos).toHaveCount(10);
     await varao(page).getByRole("button", { name: "Vou casar" }).click();
     await expect(fatos).toHaveCount(3);
-    await expect(nome(page)).toHaveText("Smoking Alvalade");
+    await expect(nome(page)).toHaveText("Smoking Luar");
     await varao(page).getByRole("button", { name: "Está calor" }).click();
     await expect(fatos).toHaveCount(1);
     await expect(nome(page)).toHaveText("Safari Quissama");
@@ -101,29 +103,29 @@ test.describe("o varão da página inicial", () => {
     await chegar(page);
     const q = (await page.locator(".varao__regua").boundingBox())!;
     // Com o primeiro fato ao meio, à esquerda não há nada.
-    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Fato anterior" }).click();
-    await expect(nome(page)).toHaveText("Fato Maianga");
+    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Fato anterior" }).click();
+    await expect(nome(page)).toHaveText("Smoking Fortaleza");
     await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible({ timeout: 15_000 });
     await page.mouse.click(q.x + q.width / 2 - 570, q.y + q.height / 2);
     await page.waitForTimeout(500);
-    await expect(nome(page)).toHaveText("Fato Maianga");
+    await expect(nome(page)).toHaveText("Smoking Fortaleza");
     const nova = context.waitForEvent("page");
     const ao = await sitio(page, 0.95);
     await page.mouse.click(ao.x, ao.y, { button: "middle" });
-    await expect(await nova).toHaveURL(/peca\/smoking-luar\//);
-    await expect(nome(page)).toHaveText("Fato Maianga");
+    await expect(await nova).toHaveURL(/peca\/safari-quissama\//);
+    await expect(nome(page)).toHaveText("Smoking Fortaleza");
   });
 
   test("ao voltar de uma peça está tudo como se deixou: o destino e o fato", async ({ page }) => {
     await chegar(page);
     await varao(page).getByRole("button", { name: "Vou casar" }).click();
-    await expect(nome(page)).toHaveText("Smoking Alvalade");
+    await expect(nome(page)).toHaveText("Smoking Luar");
     await page.locator(".varao__regua").evaluate((r) => r.scrollTo({ left: r.scrollWidth, behavior: "instant" }));
-    await expect(nome(page)).toHaveText("Smoking Fortaleza");
+    await expect(nome(page)).toHaveText("Smoking Alvalade");
     await varao(page).getByRole("link", { name: "Ver este fato" }).click();
-    await expect(page).toHaveURL(/peca\/smoking-fortaleza\//);
+    await expect(page).toHaveURL(/peca\/smoking-alvalade\//);
     await page.goBack();
-    await expect(nome(page)).toHaveText("Smoking Fortaleza");
+    await expect(nome(page)).toHaveText("Smoking Alvalade");
     await expect(varao(page).getByRole("button", { name: "Vou casar" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -133,7 +135,7 @@ test.describe("o varão da página inicial", () => {
     const seguinte = page.getByRole("button", { name: "Fato seguinte" });
     await seguinte.focus();
     for (let i = 0; i < 9; i++) { await page.keyboard.press("Enter"); await page.waitForTimeout(120); }
-    await expect(nome(page)).toHaveText("Safari Quissama");
+    await expect(nome(page)).toHaveText("Fato Marginal");
     await expect(seguinte).toBeFocused();
     await expect(seguinte).toHaveAttribute("aria-disabled", "true");
   });
@@ -181,7 +183,7 @@ test.describe("o varão da página inicial", () => {
     const [alto, sai, botao] = await Promise.all([varao(page).evaluate((e) => e.getBoundingClientRect().height), nome(page).evaluate((e) => { const q = e.firstElementChild!.getBoundingClientRect(); return { d: q.right, x: q.left }; }), varao(page).getByRole("link", { name: "Ver este fato" }).boundingBox()]);
     expect(sai.x).toBeGreaterThanOrEqual(0);
     expect(sai.d).toBeLessThanOrEqual(botao!.x);
-    await page.locator(".varao__regua").evaluate((r) => r.scrollTo({ left: r.children[0]!.clientWidth, behavior: "instant" }));
+    await irAo(page, 3);
     await expect(nome(page)).toHaveText("Smoking Luar");
     expect(Math.abs((await varao(page).evaluate((e) => e.getBoundingClientRect().height)) - alto)).toBeLessThan(1);
   });

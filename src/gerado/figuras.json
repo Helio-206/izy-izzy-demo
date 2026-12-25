@@ -39,7 +39,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "trespassado": {
   "nome": "Fato trespassado, de riscas",
@@ -123,7 +124,8 @@
   "panos": [
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "xaile": {
   "nome": "Smoking de lapela redonda",
@@ -216,7 +218,8 @@
   "panos": [
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "laco": {
   "nome": "Laço de veludo",
@@ -578,5 +581,22 @@
   ],
   "panos": [],
   "brilho": false
+ },
+ "medir": {
+  "nome": "Fato de um botão, para as medidas",
+  "laco": "#7d1522",
+  "largura": 1080,
+  "altura": 2382,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [
+   "g",
+   "p"
+  ],
+  "brilho": true
  }
 }

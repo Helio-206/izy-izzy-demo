@@ -147,7 +147,7 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
       </div>
 
       <div className="barra-accao fixed inset-x-0 bottom-(--barra) z-30 flex items-center gap-4 bg-branco px-(--margem) py-2.5 shadow-[0_-1px_0_var(--color-linha)] lg:hidden">
-        <p className="min-w-0 flex-1 leading-tight"><span className="algarismos block text-lg font-semibold">{textoPreco(preco.preco)}</span><span className="block truncate text-sm text-noite-2">{[cor.nome, temTamanho && (tamanho ? `tamanho ${tamanho}` : "sem tamanho")].filter(Boolean).join(", ")}</span></p>
+        <p className="min-w-0 flex-1 leading-tight"><span className="algarismos block text-lg font-semibold">{textoPreco(preco.preco)}</span><span className="block truncate text-sm text-noite-2">{!temTamanho ? cor.nome : tamanho ? `Tamanho ${tamanho}, ${cor.nome.toLowerCase()}` : "Falta o tamanho"}</span></p>
         <a href={ligacao} target="_blank" rel="noopener" className="botao botao-whatsapp shrink-0 px-6"><Icone nome="whatsapp" />Perguntar<span className="sr-only"> no WhatsApp</span></a>
       </div>
 

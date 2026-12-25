@@ -16,8 +16,8 @@ from figuras import NO_VARAO, POSES, QUADRO
 from revela import AQUI, SITE, estende, le, tom, vestida
 
 
-# a ordem no varão. A página abre no terceiro, que é o fato da entrada
-ORDEM = ["claro", "xaile", "trespecas", "doisbotoes", "trespassado", "debrum", "bicocetim", "umbotao", "gala", "safari"]
+# a ordem no varão. A página abre no do meio, que é o fato da entrada: assim há outros dos dois lados
+ORDEM = ["gala", "safari", "claro", "xaile", "trespecas", "doisbotoes", "trespassado", "debrum", "bicocetim", "umbotao"]
 FRENTE = POSES.index(QUADRO["az"])
 
 

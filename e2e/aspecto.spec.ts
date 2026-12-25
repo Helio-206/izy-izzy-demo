@@ -25,6 +25,12 @@ test("na peça, o preço e o WhatsApp estão sempre à mão", async ({ page }) =
   await expect(pedir).toHaveCount(1);
   await expect(pedir).toBeInViewport({ ratio: 1 });
   await expect(page.getByText("109.000 Kz").locator("visible=true").first()).toBeInViewport();
+  if (page.viewportSize()!.width >= 1024) return;
+  // No telemóvel diz-se ali mesmo o que falta e, depois, o que se escolheu.
+  const barra = page.locator(".barra-accao");
+  await expect(barra.getByText("Falta o tamanho")).toBeVisible();
+  await page.locator("main").getByRole("radio", { name: "52", exact: true }).check();
+  await expect(barra.getByText("Tamanho 52, preto")).toBeVisible();
 });
 
 test("o fato cabe inteiro no palco, seja qual for o ecrã", async ({ page }, info) => {

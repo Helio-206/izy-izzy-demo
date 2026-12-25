@@ -15,12 +15,14 @@ type Props = {
   comOFato: "vem" | "aqui" | null;
   /** Abriu-se com o teclado: quem não usa o rato tem de ir parar ao cartão. */
   focar: boolean;
+  /** Onde a peça começa e acaba, da esquerda para a direita, num ecrã largo (percentagens do quadro): a etiqueta cai ao lado e não por cima. */
+  lados: [number, number];
   /** Com o nome da peça, o foco volta a ele. */
   aoFechar: (voltarA: string | null) => void;
 };
 
 /** A etiqueta que cai da linha quando se toca numa peça: o que é, quanto custa e por onde se vai buscar. */
-export function CartaoDaPeca({ peca, artigo, comOFato, focar, aoFechar }: Props) {
+export function CartaoDaPeca({ peca, artigo, comOFato, lados: [antes, depois], focar, aoFechar }: Props) {
   const ligacao = useRef<HTMLAnchorElement>(null);
   useEffect(() => { if (focar) ligacao.current?.focus({ preventScroll: true }); }, [focar, peca.id]);
   useEffect(() => {
@@ -31,7 +33,7 @@ export function CartaoDaPeca({ peca, artigo, comOFato, focar, aoFechar }: Props)
     return () => { removeEventListener("keydown", tecla); removeEventListener("pointerdown", fora); };
   }, [aoFechar, peca.id]);
   return (
-    <section key={peca.id} aria-label={peca.nome} aria-live="polite" className="fato__cartao" data-onde={peca.r[1] > 56 ? "cima" : "baixo"} style={{ "--c-x": `${peca.c[0]}%`, "--c-y": `${peca.c[1]}%` } as CSSProperties}>
+    <section key={peca.id} aria-label={peca.nome} aria-live="polite" className="fato__cartao" data-onde={peca.r[1] > 56 ? "cima" : "baixo"} data-lado={depois > 76 ? "antes" : "depois"} style={{ "--antes": `${antes}%`, "--depois": `${depois}%`, "--c-y": `${peca.c}%` } as CSSProperties}>
       <h2 className="titulo">{peca.nome}</h2>
       <p>{peca.frase}</p>
       <p className="fato__preco"><span>{comOFato && artigo.preco ? `${comOFato === "vem" ? "Vem" : "Aqui"} com o ${artigo.nome}` : artigo.nome}</span> <strong className="algarismos">{artigo.preco}</strong></p>

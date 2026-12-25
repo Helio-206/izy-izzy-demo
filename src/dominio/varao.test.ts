@@ -50,8 +50,8 @@ describe("o varão: onde fica cada fato", () => {
     expect(qualEsta(-9999, 3, 10, m)).toBeNull();
     expect(qualEsta(9999, 3, 10, m)).toBeNull();
   });
-  it("abre num que tenha fatos dos dois lados, sempre que os haja", () => {
-    expect([1, 2, 3, 4, 10].map(comeco)).toEqual([0, 1, 1, 2, 2]);
+  it("abre ao meio, com tantos fatos de um lado como do outro", () => {
+    expect([1, 2, 3, 4, 10, 11].map(comeco)).toEqual([0, 0, 1, 1, 4, 5]);
     expect(comeco(0)).toBe(0);
   });
   it("desenha primeiro os de longe e por fim o do meio", () => {

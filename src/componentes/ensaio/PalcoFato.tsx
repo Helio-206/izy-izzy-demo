@@ -37,6 +37,13 @@ function Parado({ nome, className, prioridade = false, pronta, aoChegar }: { nom
   );
 }
 
+/** Onde cada peça começa e acaba no quadro largo. Os botões de punho estão na camisa. */
+function ladosDaPeca(id: string): [number, number] {
+  const xs = (de: string) => fato.modos.l.pecas.filter((q) => q.id === de).flatMap((q) => q.poligono.map(([x]) => x! * 100));
+  const l = xs(id).length ? xs(id) : xs("camisa");
+  return [Math.min(...l), Math.max(...l)];
+}
+
 /** O ficheiro de cada cor; o azul da cena é a própria imagem do fato fechado. */
 const ficheiroDaCor = (foto: string) => (foto === fato.cor ? "fechado" : foto);
 
@@ -304,7 +311,7 @@ export function PalcoFato({ cores, artigo, pecas, convite }: Props) {
           </ul>
 
           <p className="fato__dica" data-calada={peca ? "" : undefined}>Toca na peça que procuras</p>
-          {peca && <CartaoDaPeca peca={peca} artigo={pecas[peca.id] ?? doFato} comOFato={pecas[peca.id] ? null : artigo?.inclui.includes(peca.nome) ? "vem" : "aqui"} focar={tocada!.teclado} aoFechar={fechar} />}
+          {peca && <CartaoDaPeca peca={peca} artigo={pecas[peca.id] ?? doFato} comOFato={pecas[peca.id] ? null : artigo?.inclui.includes(peca.nome) ? "vem" : "aqui"} lados={ladosDaPeca(peca.id)} focar={tocada!.teclado} aoFechar={fechar} />}
 
           <div className="fato__texto" data-onde="chegada" inert={fase !== "chegada" && fase !== "abrir"}>
             <h1 className="titulo">Veste a{"\u00a0"}tua elegância</h1>

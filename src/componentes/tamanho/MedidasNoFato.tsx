@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import { textoAltura, type Medidas } from "@/dominio/tamanhos";
 import { Figura, registo } from "../figura/Figura";
 
-const FATO = "umbotao";
+/** O mesmo fato de um botão, mas tirado da linha: aqui há alguém a vesti-lo. */
+const FATO = "medir";
 /** A imagem mostra 1,72 m de alto a baixo, a começar 1,66 m acima do chão. Aqui trabalha-se numa folha de 1000 de largo. */
 const f = registo[FATO];
 const ESCALA = ((f ? f.altura / f.largura : 2.2055) * 1000) / 1.72;
@@ -27,7 +28,7 @@ export function MedidasNoFato({ activa, medidas, tecido = "#1f4aa6", className =
   const etiqueta = { peito: [770, y(1.275)], cintura: [745, y(1.055)], altura: [905, cimo + 60] }[activa] as [number, number];
   return (
     <div className={`medida ${className}`} aria-hidden="true">
-      <Figura nome={FATO} tecido={tecido} medida="(min-width: 64rem) 22rem, 60vw" className="medida__fato w-full" />
+      <Figura nome={FATO} tecido={tecido} medida="(min-width: 64rem) 22rem, 60vw" className="w-full" />
       <svg viewBox={`0 0 1000 ${Math.round(1.72 * ESCALA)}`} focusable="false" fill="none" strokeLinecap="butt">
         {/* A cabeça que falta: a linha sai do colarinho, dá-lhe a volta e torna a entrar. */}
         <path className="medida__cabeca" pathLength="1" stroke="var(--color-gravata)" strokeWidth="7" strokeLinecap="round" d={`M446 ${y(1.5)}C444 ${y(1.535)} 446 ${y(1.556)} 440 ${y(1.574)}C418 ${y(1.594)} 403 ${y(1.628)} 401 ${y(1.664)}C386 ${y(1.668)} 384 ${y(1.704)} 400 ${y(1.706)}C396 ${y(1.768)} 438 ${y(1.806)} 494 ${y(1.806)}C552 ${y(1.806)} 594 ${y(1.768)} 591 ${y(1.704)}C608 ${y(1.7)} 606 ${y(1.664)} 590 ${y(1.662)}C586 ${y(1.624)} 572 ${y(1.594)} 550 ${y(1.574)}C545 ${y(1.556)} 548 ${y(1.535)} 549 ${y(1.5)}`} />

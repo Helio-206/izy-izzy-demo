@@ -34,8 +34,8 @@ export function qualEsta(x: number, meio: number, quantos: number, m: Medidas): 
 /** Um fato que só tem a imagem de frente não roda: estreita ao virar-se, como uma fotografia pendurada. */
 export const larguraDeLado = (q: number, { quantos, frente }: Volta): number => Math.max(0.26, Math.cos((Math.abs(q - frente) / Math.max(frente, quantos - 1 - frente)) * 1.36));
 
-/** Em que fato se abre o varão: um que tenha outros dos dois lados, para se ver logo cheio. */
-export const comeco = (quantos: number): number => Math.min(2, Math.floor(quantos / 2));
+/** Em que fato se abre o varão: no do meio, para haver outros dos dois lados e se ver logo cheio. */
+export const comeco = (quantos: number): number => Math.max(0, Math.floor((quantos - 1) / 2));
 
 /** Os de longe por baixo, o do meio por cima de todos. */
 export const ordemDeDesenho = (meio: number, quantos: number): number[] => Array.from({ length: quantos }, (_, i) => i).sort((a, b) => Math.abs(b - meio) - Math.abs(a - meio) || a - b);

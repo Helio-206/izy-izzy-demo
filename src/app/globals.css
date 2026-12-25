@@ -141,7 +141,8 @@
   html:not([data-js]) .figura__brilho, .figura[data-pronta] .figura__brilho { background: var(--pano) 0 0 / 100% 100% no-repeat; }
   /* À noite: apagam-se as luzes do estúdio, e fica a que vem de trás, quente de um lado e fria do outro, a desenhar o contorno do pano. */
   .figura__penumbra, .figura__contraluz { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s; }
-  .figura__penumbra { background: #8f97bb; mix-blend-mode: multiply; }
+  /* A luz da sala é quente e baixa; o azul vem só de trás. Com uma sombra azulada, um fato marfim parecia azul-claro. */
+  .figura__penumbra { background: #b9b2ad; mix-blend-mode: multiply; }
   .figura__contraluz { mix-blend-mode: screen; }
   [data-luz="noite"] :is(.figura__penumbra, .figura__contraluz) { opacity: 1; }
   [data-luz="noite"] .figura[data-pronta] .figura__contraluz { background: var(--pano) 0 0 / 100% 100% no-repeat; }
@@ -254,7 +255,6 @@
   .medida-grande { width: 100%; margin-top: 12%; }
   @media (min-width: 48rem) { .medida-grande { width: min(100%, 18rem); margin-inline: auto; } }
   /* A linha do varão sai: daqui para cima quem a desenha é a cabeça. */
-  .medida__fato { clip-path: polygon(0 0, 49.4% 0, 49.4% 6.9%, 51.6% 6.9%, 51.6% 0, 100% 0, 100% 100%, 0 100%); }
   .medida > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .medida__fita path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s var(--ease-pano), d 0.3s var(--ease-mola); }
   .medida__fita[data-activa="true"] path { stroke-dashoffset: 0; }

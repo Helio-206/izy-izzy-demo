@@ -233,6 +233,48 @@ test.describe("à entrada: o fato que se abre", () => {
     }
   });
 
+  test("em nenhum ecrã, em pé ou deitado, há letra em cima de letra nem etiqueta em cima da peça", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    const ecras = { telemovel: [[390, 844], [320, 568], [844, 390], [740, 360], [667, 375]], tablet: [[820, 1180], [1180, 820]], computador: [[1440, 900], [1280, 720]] }[info.project.name]!;
+    /** Os pares que se pisam, entre o que está à vista e se lê. */
+    const pisados = (quais: string) => page.evaluate((quais) => {
+      const caixa = (e: Element) => { const q = document.createRange(); q.selectNodeContents(e); const [t, r] = [q.getBoundingClientRect(), e.getBoundingClientRect()]; return e instanceof HTMLElement && e.textContent && !e.matches(".botao, .amostra") ? { e, x: t.left, y: Math.max(t.top, r.top), d: t.right, b: Math.min(t.bottom, r.bottom) } : { e, x: r.left, y: r.top, d: r.right, b: r.bottom }; };
+      const l = [...document.querySelectorAll(quais)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(caixa).filter((c) => c.d - c.x > 1);
+      const nome = (c: { e: Element }) => (c.e.textContent?.trim() || c.e.getAttribute("aria-label") || c.e.tagName).slice(0, 30);
+      return l.flatMap((a, i) => l.slice(i + 1).filter((b) => !(a.e.matches("path") && b.e.matches("path")) && !a.e.contains(b.e) && !b.e.contains(a.e) && Math.min(a.d, b.d) - Math.max(a.x, b.x) > 2 && Math.min(a.b, b.b) - Math.max(a.y, b.y) > 2).map((b) => `${nome(a)} × ${nome(b)}`));
+    }, quais);
+    const topo = "header a:not([data-logo]), header button";
+    for (const [width, height] of ecras) {
+      const onde = `${width}×${height}`;
+      await page.setViewportSize({ width: width!, height: height! });
+      await abrir(page, "");
+      expect.soft(await pisados(`${topo}, .fato__letras path, .fato__texto[data-onde="chegada"] :is(h1, p, a)`), `${onde}, à chegada`).toEqual([]);
+      await irPara(page, 0.45, "aberto");
+      await page.waitForTimeout(700);
+      expect.soft(await pisados("header a, header button, .fato__dica, .fato__pecas li:not([style*='display: none']) button"), `${onde}, aberto`).toEqual([]);
+      for (const botao of await nomes(page).getByRole("button").all()) {
+        const nome = (await botao.textContent())!;
+        await botao.evaluate((b: HTMLElement) => b.click());
+        await page.waitForTimeout(950);
+        const c = (await cartao(page, nome).boundingBox())!;
+        await expect.soft(cartao(page, nome), `${onde}, etiqueta de ${nome}`).toBeInViewport({ ratio: 1 });
+        const [tapada, noTopo] = await page.evaluate(([c, topo]) => {
+          const area = (q: DOMRect) => Math.max(0, Math.min(q.right, c.x + c.width) - Math.max(q.left, c.x)) * Math.max(0, Math.min(q.bottom, c.y + c.height) - Math.max(q.top, c.y));
+          const id = document.querySelector<HTMLElement>(".fato__pecas button[aria-expanded=true]")!.dataset.nome;
+          const peca = [...document.querySelectorAll(`.fato__alvos [data-peca="${id}"]`)].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+          return [peca.reduce((s, q) => s + area(q), 0) / (peca.reduce((s, q) => s + q.width * q.height, 0) || 1), [...document.querySelectorAll(topo)].filter((e) => e.checkVisibility() && area(e.getBoundingClientRect()) > 4).length] as const;
+        }, [c, topo] as const);
+        expect.soft(tapada, `${onde}: a etiqueta tapa ${nome}`).toBeLessThan(0.4);
+        expect.soft(noTopo, `${onde}: a etiqueta de ${nome} fica por baixo do topo`).toBe(0);
+        await page.keyboard.press("Escape");
+      }
+      await irPara(page, 1, "cosido");
+      await page.waitForTimeout(700);
+      expect.soft(await pisados(`${topo}, .fato__letras path, .fato__texto[data-onde="cosido"] :is(h2, p, a, .amostra)`), `${onde}, cosido`).toEqual([]);
+      for (const c of await page.locator('.fato__texto[data-onde="cosido"] :is(.amostra, a)').all()) await expect.soft(c, `${onde}, cosido`).toBeInViewport({ ratio: 0.9 });
+    }
+  });
+
   test("o endereço antigo da cena leva à página inicial", async ({ page }) => {
     await page.goto("ensaio/");
     await expect(page).toHaveURL(/izy-izzy-demo\/$|:\d+\/$/, { timeout: 10_000 });
