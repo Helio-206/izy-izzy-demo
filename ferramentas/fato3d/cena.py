@@ -27,6 +27,14 @@ class N:
         s.p = s.t.nodes["Principled BSDF"]
         s.o = s.t.nodes["Material Output"]
 
+    @classmethod
+    def de(cls, m):
+        """pega num material que já existe"""
+        s = cls.__new__(cls)
+        s.m, s.t = m, m.node_tree
+        s.p, s.o = s.t.nodes["Principled BSDF"], s.t.nodes["Material Output"]
+        return s
+
     def n(s, tipo, **k):
         x = s.t.nodes.new("ShaderNode" + tipo)
         for a, v in k.items():
@@ -65,7 +73,38 @@ def conta(n, op, a, b=None, c=None):
     return x.outputs[0]
 
 
-def la(nome, cor, trama=0.0013, relevo=0.55, mescla=0.24, pelo=0.07, rug=0.74, costura=None, seda=False):
+def desenho(n, tipo, passo=0.018, largura=0.0016, altura=None, arq=None):
+    """o desenho do tecido, de 0 a 1: riscas, quadrados largos, pinta miúda, ou uma imagem que se repete"""
+    s = n.n("SeparateXYZ", i_0=n.n("UVMap", uv_map="pad").outputs[0])
+    u, v = s.outputs[0], s.outputs[1]
+    risca = lambda x, p: conta(
+        n, "LESS_THAN", conta(n, "MULTIPLY", conta(n, "ABSOLUTE", conta(n, "SUBTRACT", conta(n, "FRACT", conta(n, "DIVIDE", x, p)), 0.5)), p), largura / 2
+    )
+    if tipo == "risca":
+        return risca(u, passo)
+    if tipo == "quadrados":
+        return conta(n, "MAXIMUM", risca(u, passo), risca(v, altura or passo * 1.25))
+    if tipo == "quadradinhos":  # quadrados miúdos, desencontrados
+        w = conta(n, "FLOOR", conta(n, "DIVIDE", v, passo))
+        u2 = conta(n, "ADD", u, conta(n, "MULTIPLY", w, passo / 2))
+        return conta(n, "MULTIPLY", risca(u2, passo), risca(v, passo))
+    if tipo == "pinta":
+        k = math.pi / passo
+        par = conta(
+            n,
+            "MULTIPLY",
+            conta(n, "SINE", conta(n, "MULTIPLY", conta(n, "ADD", u, v), k)),
+            conta(n, "SINE", conta(n, "MULTIPLY", conta(n, "SUBTRACT", u, v), k)),
+        )
+        return conta(n, "GREATER_THAN", conta(n, "ABSOLUTE", par), 0.62)
+    im = bpy.data.images.load(arq, check_existing=True)
+    im.colorspace_settings.name = "Non-Color"
+    return n.n(
+        "TexImage", image=im, i_Vector=n.n("Mapping", i_Vector=n.n("UVMap", uv_map="pad").outputs[0], i_Scale=(1 / passo, 1 / passo, 1)).outputs[0]
+    ).outputs[0]
+
+
+def la(nome, cor, trama=0.0013, relevo=0.55, mescla=0.24, pelo=0.07, rug=0.74, costura=None, seda=False, padrao=None, forca=0.25, brilha=0.0):
     """lã penteada: sarja fina, fios de tons vizinhos, um pelo que apanha a luz de lado"""
     n = N(nome)
     uv = n.n("UVMap", uv_map="uv").outputs[0]
@@ -118,6 +157,14 @@ def la(nome, cor, trama=0.0013, relevo=0.55, mescla=0.24, pelo=0.07, rug=0.74, c
         n.liga(mx.outputs[2], esc2.inputs[6])
         esc2.inputs[7].default_value = (*[x * 0.18 for x in c], 1)
         n.pr(Base_Color=esc2.outputs[2])
+    if padrao:
+        d = desenho(n, **padrao)
+        tom = n.n("VectorMath", operation="SCALE")
+        n.liga(n.p.inputs["Base Color"].links[0].from_socket, tom.inputs[0])
+        n.liga(conta(n, "ADD", 1.0, conta(n, "MULTIPLY", d, forca)), tom.inputs["Scale"])
+        n.liga(tom.outputs[0], n.p.inputs["Base Color"])
+        if brilha:  # o desenho nota-se mais pelo lustro do que pela cor
+            rug = conta(n, "SUBTRACT", rug, conta(n, "MULTIPLY", d, brilha))
     n.liga(nor, n.p.inputs["Normal"])
     n.pr(Roughness=rug, Specular_IOR_Level=0.32, Sheen_Weight=pelo, Sheen_Roughness=0.42, Sheen_Tint=(*[min(1, x * 1.6 + 0.12) for x in c], 1))
     return n.m
@@ -143,6 +190,25 @@ def cetim(nome, cor, rug=0.34, padrao=None, esc=26.0, ani=0.45, tom=0.55):
     return n.m
 
 
+def veludo(nome, cor):
+    """veludo: quase nenhum brilho de frente, muito nas dobras"""
+    n = N(nome)
+    c = lin(cor)
+    uv = n.n("UVMap", uv_map="uv").outputs[0]
+    t = n.n("TexNoise", i_Vector=uv, i_Scale=1400.0, i_Detail=2.0)
+    b = n.n("Bump", i_Strength=0.35, i_Distance=0.0003, i_Height=t.outputs[0])
+    n.liga(b.outputs[0], n.p.inputs["Normal"])
+    n.pr(
+        Base_Color=(*c, 1),
+        Roughness=0.95,
+        Specular_IOR_Level=0.08,
+        Sheen_Weight=1.0,
+        Sheen_Roughness=0.30,
+        Sheen_Tint=(*[min(1, x * 2.2 + 0.05) for x in c], 1),
+    )
+    return n.m
+
+
 def liso(nome, cor, rug=0.3, spec=0.5, **k):
     n = N(nome)
     n.pr(Base_Color=(*lin(cor), 1), Roughness=rug, Specular_IOR_Level=spec, **k)
@@ -157,13 +223,14 @@ def imagem(nome, arq, rug=0.45):
     return n.m
 
 
-def pano_ob(nome, V, F, uv, fora, dentro=None, esp=0.0024, sub=1, tex=None, so_la=None):
+def pano_ob(nome, V, F, uv, fora, dentro=None, esp=0.0024, sub=1, tex=None, so_la=None, pad=None):
     o = malha(nome, V, F, uv, fora)
-    if tex is not None:
-        l = o.data.uv_layers.new(name="tex")
-        idx = np.empty(len(o.data.loops), int)
-        o.data.loops.foreach_get("vertex_index", idx)
-        l.data.foreach_set("uv", np.asarray(tex, np.float32)[idx].ravel())
+    for camada, valores in (("tex", tex), ("pad", pad)):
+        if valores is not None:
+            l = o.data.uv_layers.new(name=camada)
+            idx = np.empty(len(o.data.loops), int)
+            o.data.loops.foreach_get("vertex_index", idx)
+            l.data.foreach_set("uv", np.asarray(valores, np.float32)[idx].ravel())
     if dentro is not None:
         o.data.materials.append(dentro)
     if so_la is not None and dentro is not None:

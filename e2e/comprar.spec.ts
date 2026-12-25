@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { abrir, corDoPano, mensagemDe, semFalhasDeAcessibilidade } from "./apoio";
 
-test("na abertura, tocar numa amostra veste o fato e o cenário dessa cor", async ({ page }) => {
+test("no catálogo, tocar numa amostra veste o fato dessa cor, e ela segue para a peça", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await abrir(page, "");
-  const abertura = page.getByRole("region", { name: "Abertura" });
-  const antes = await corDoPano(page, "[data-abertura]");
-  await abertura.getByRole("radio", { name: "Bordeaux" }).check();
-  await expect(abertura.getByRole("img", { name: "Fato Marginal, bordeaux" })).toBeVisible();
-  expect(await corDoPano(page, "[data-abertura]")).not.toBe(antes);
-  await abertura.getByRole("link", { name: /ver Fato Marginal em bordeaux/ }).click();
+  await abrir(page, "catalogo/");
+  const cartao = page.getByRole("article").filter({ hasText: "Fato Marginal" });
+  const antes = await corDoPano(page, "article:first-of-type");
+  await cartao.getByRole("radio", { name: "Bordeaux" }).check();
+  await expect(cartao.getByRole("img", { name: "Fato Marginal, bordeaux" })).toBeVisible();
+  expect(await corDoPano(page, "article:first-of-type")).not.toBe(antes);
+  await cartao.getByRole("link", { name: "Fato Marginal" }).click();
   await expect(page).toHaveURL(/peca\/fato-marginal\/\?cor=bordeaux/);
   await expect(page.getByRole("region", { name: "Cor", exact: true }).getByRole("radio", { name: "Bordeaux" })).toBeChecked();
 });
@@ -130,7 +130,7 @@ test("noivos: o grupo vai inteiro para o pedido e pergunta pelo preço de grupo"
   await abrir(page, "noivos/?noivo=champanhe&padrinhos=garrafa");
   await expect(page.getByRole("group", { name: "Cor do noivo" }).getByRole("radio", { name: "Champanhe" })).toBeChecked();
   await page.getByRole("button", { name: "Mais padrinhos" }).click();
-  await expect(page.getByRole("img", { name: /Noivo com 5 padrinhos/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Fato do noivo com 5 fatos de padrinho/ })).toBeVisible();
   await page.getByText("Tamanhos dos padrinhos").click();
   await page.getByRole("combobox", { name: "Padrinho 1" }).selectOption("50");
   await page.getByRole("combobox", { name: "Padrinho 2" }).selectOption("50");

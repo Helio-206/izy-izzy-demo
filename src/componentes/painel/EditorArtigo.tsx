@@ -12,9 +12,9 @@ import { useAgora, useCatalogo } from "@/estado/loja";
 import { mudarCatalogo } from "@/estado/rascunho";
 import { Campo } from "../Campo";
 import { Preco } from "../catalogo/Preco";
-import { Cenario } from "../figura/Cenario";
+import { Estudio } from "../figura/Estudio";
 import { Figura, nomesDeFiguras, registo } from "../figura/Figura";
-import { ImagemDaCor } from "../figura/ImagemDaCor";
+import { NoSitio } from "../figura/Pendurado";
 import { Icone } from "../Icone";
 import { reduzirFotografia } from "./ficheiros";
 import { Gaveta } from "./Gaveta";
@@ -90,18 +90,16 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
   const COM_CAMPO = /^(nome|preco|referencia|resumo|descricao|inclui|sinonimos|tamanhos|cores\.)/;
   const outros = Object.entries(erros).filter(([k]) => !COM_CAMPO.test(k)).map(([, m]) => m);
   const final = precoDe({ ...artigo, id: inicial.id, preco: lido.ok ? lido.valor : null }, catalogo.promocoes, agora);
-  const figura = artigo.figura ? registo[artigo.figura] : undefined;
-  const dePe = Boolean(figura && figura.altura > figura.largura * 1.35) && !cor.imagem;
   const deGala = Boolean(artigo.partes.lapela);
 
   return (
     <Gaveta larga titulo={novo ? "Novo artigo" : artigo.nome || "Editar artigo"} aoFechar={aoFechar} aoGuardar={guardar} guardar="Guardar artigo" mexido={mexido} aDescartar={aDescartar} setADescartar={setADescartar} aoRetirar={novo ? undefined : () => { if (mudarCatalogo((c) => retirarProduto(c, inicial.id), `${inicial.nome}: retirado`)) aoFechar(); }}>
       <div ref={campos} className="md:grid md:min-h-full md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="md:sticky md:top-0 md:self-start">
-          <Cenario cor={cor.cenario} className="relative h-[calc(38*var(--dvh))] overflow-hidden md:h-[calc(100*var(--dvh)-26.500rem)] md:min-h-72">
-            <div className={cor.imagem ? "absolute inset-0" : dePe ? "absolute inset-x-0 top-[6%] mx-auto flex w-[min(62%,17rem)] justify-center md:w-[72%]" : "absolute inset-0 grid place-items-center p-[10%]"}><ImagemDaCor produto={artigo} cor={cor} medida="17rem" prioridade className="w-full" alt={`Como fica: ${artigo.nome || "artigo novo"}, ${cor.nome}`} /></div>
-            <p className="abertura__texto absolute inset-x-0 bottom-0 px-4 pt-10 pb-3"><span key={cor.nome} className="titulo block text-[1.75rem]">{cor.nome || NOMES_FAMILIA[cor.familia]}</span><Preco {...final} className="text-[0.9375rem] font-semibold" /></p>
-          </Cenario>
+          <Estudio cor={cor.cenario} luz={artigo.categoria === "noivos" ? "noite" : "dia"} className="h-[calc(44*var(--dvh))] overflow-hidden md:h-[calc(100*var(--dvh)-26.500rem)] md:min-h-80">
+            <div className="absolute inset-y-0 left-1/2 aspect-[5/9] h-full -translate-x-1/2 data-cheia:inset-x-0 data-cheia:left-0 data-cheia:aspect-auto data-cheia:translate-x-0" data-cheia={cor.imagem ? "" : undefined}><NoSitio produto={artigo} cor={cor} medida="17rem" prioridade alt={`Como fica: ${artigo.nome || "artigo novo"}, ${cor.nome}`} /></div>
+            <p className={`absolute bottom-0 left-0 z-4 px-4 pb-3 ${cor.imagem ? "bg-branco/85 pt-2 text-noite" : ""}`}><span key={cor.nome} className="titulo block text-[1.75rem]">{cor.nome || NOMES_FAMILIA[cor.familia]}</span><Preco {...final} className="text-[0.9375rem] font-semibold" /></p>
+          </Estudio>
           <div className="border-b border-linha p-4 md:border-r md:border-b-0">
             <div role="group" aria-label="Cores do artigo" className="flex flex-wrap items-center gap-2">
               {artigo.cores.map((c) => <button key={c.id} type="button" aria-pressed={c.id === cor.id} aria-label={c.nome || "Cor nova"} title={c.nome} onClick={() => setCorId(c.id)} className="grid size-11 place-items-center rounded-full aria-pressed:shadow-[inset_0_0_0_2.5px_var(--color-noite)]"><span className="size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(19_31_55/0.25)]" style={{ background: c.tecido }} /></button>)}
@@ -116,7 +114,7 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
               <Campo id={`${id}-familia`} etiqueta="Filtro"><select id={`${id}-familia`} className="campo py-2" value={cor.familia} onChange={(e) => mudarCor({ familia: e.target.value as Familia })}>{FAMILIAS.map((f) => <option key={f} value={f}>{NOMES_FAMILIA[f]}</option>)}</select></Campo>
             </div>
             {erroDaCor && <p id={`${id}-cor-erro`} role="alert" className="mt-1.5 text-[0.9375rem] font-semibold text-gravata-2 first-letter:uppercase">{erroDaCor}</p>}
-            <p className="mt-2.5 text-[0.9375rem] leading-snug text-noite-2">{cor.imagem ? "Uma fotografia sua fica com a cor que traz. Para vestir todas as cores tem de ser recortada: é um trabalho que se faz à parte, uma vez por modelo." : "Toque no quadrado e escolha a cor: a fotografia muda logo."}</p>
+            <p className="mt-2.5 text-[0.9375rem] leading-snug text-noite-2">{cor.imagem ? "Uma fotografia sua fica com a cor que traz. Para vestir todas as cores tem de ser preparada: é um trabalho que se faz à parte, uma vez por modelo." : "Toque no quadrado e escolha a cor: o fato muda logo."}</p>
             <div className="mt-2 flex flex-wrap gap-x-5">
               <button type="button" onClick={() => ficheiro.current?.click()} disabled={fotografia === "a-preparar"} className="ligacao py-2 text-[0.9375rem]">{fotografia === "a-preparar" ? "A preparar…" : cor.imagem ? "Trocar a fotografia desta cor" : "Pôr fotografia desta cor"}</button>
               {cor.imagem && <button type="button" onClick={() => mudarCor({ imagem: null, cenario: cenarioDe(cor.tecido) })} className="ligacao py-2 text-[0.9375rem]">Tirar a fotografia</button>}
@@ -150,10 +148,10 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
           <Campo id={`${id}-inclui`} etiqueta="O que vem" opcional ajuda="Uma peça por linha." erro={erroDe("inclui")}><textarea id={`${id}-inclui`} {...invalido("inclui")} className="campo" rows={3} value={inclui} onChange={(e) => { setMexido(true); setInclui(e.target.value); }} /></Campo>
           <Campo id={`${id}-sinonimos`} etiqueta="Outros nomes" opcional ajuda="Separados por vírgulas. A pesquisa também os encontra." erro={erroDe("sinonimos")}><textarea id={`${id}-sinonimos`} {...invalido("sinonimos")} className="campo" rows={3} value={sinonimos} onChange={(e) => { setMexido(true); setSinonimos(e.target.value); }} /></Campo>
           <fieldset className="sm:col-span-2">
-            <legend className="mb-1.5 font-semibold">Fotografia de base</legend>
-            <p className="mb-2.5 text-[0.9375rem] leading-snug text-noite-2">Uma fotografia serve para todas as cores. Na loja verdadeira estariam aqui as da Izy Izzy.</p>
+            <legend className="mb-1.5 font-semibold">Modelo de base</legend>
+            <p className="mb-2.5 text-[0.9375rem] leading-snug text-noite-2">Uma imagem serve para todas as cores. Na loja verdadeira estariam aqui os modelos da Izy Izzy.</p>
             <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-8">
-              {nomesDeFiguras.map((n) => { const f = registo[n]!; const alto = f.altura > f.largura * 1.35; return <button key={n} type="button" aria-pressed={artigo.figura === n} aria-label={f.nome} title={f.nome} onClick={() => mudar({ figura: artigo.figura === n ? null : n })} className={`flex aspect-[3/4] justify-center overflow-hidden bg-[#c9cfdb] aria-pressed:shadow-[0_0_0_3px_var(--color-gravata)] ${alto ? "items-start pt-1" : "items-center p-1"}`}><Figura nome={n} tecido={cor.tecido} className={alto ? "w-[86%]" : "w-full"} /></button>; })}
+              {nomesDeFiguras.map((n) => { const f = registo[n]!; const alto = f.altura > f.largura * 1.6; return <button key={n} type="button" aria-pressed={artigo.figura === n} aria-label={f.nome} title={f.nome} onClick={() => mudar({ figura: artigo.figura === n ? null : n })} className={`flex aspect-[3/4] justify-center overflow-hidden bg-papel aria-pressed:shadow-[0_0_0_3px_var(--color-gravata)] ${alto ? "items-start pt-1" : "items-center p-1"}`}><Figura nome={n} tecido={cor.tecido} medida="6rem" className={alto ? "w-[96%] shrink-0" : "w-full"} /></button>; })}
             </div>
           </fieldset>
           {artigo.figura && registo[artigo.figura]!.panos.includes("l") && <Interruptor mostrar ligado={deGala} etiqueta="Lapela, calça e laço pretos" aoMudar={(v) => mudar({ partes: v ? { lapela: PRETO, calca: PRETO, laco: PRETO } : { lapela: null, calca: null, laco: null } })} className="sm:col-span-2" />}

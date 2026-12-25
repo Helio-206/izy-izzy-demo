@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import catalogo from "#dados/catalogo.json";
-import { PalcoFato } from "@/componentes/ensaio/PalcoFato";
-import type { Produto } from "@/dominio/esquemas";
-import fato from "@/gerado/fato.json";
+import Link from "next/link";
+import { ficheiro } from "@/caminho";
 
-export const metadata: Metadata = { title: "Ensaio: o fato, peça a peça", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "O fato, peça a peça", robots: { index: false, follow: false } };
 
+/** A cena mudou-se para a página inicial. Quem tiver guardado este endereço vai lá ter. */
 export default function Ensaio() {
-  const cores = (catalogo.produtos[0] as Produto).cores.filter((c) => fato.cores.includes(c.id));
   return (
-    <>
-      <PalcoFato cores={cores} />
-      <section className="margens py-10 text-center text-noite-2">
-        <p className="mx-auto max-w-[46ch]">Fato desenhado em 3D para esta demonstração, com tecido simulado. Serve para mostrar a ideia, não é um artigo da loja.</p>
-      </section>
-    </>
+    <div className="margens grid min-h-[60vh] content-center">
+      <meta httpEquiv="refresh" content={`0; url=${ficheiro("/")}`} />
+      <p className="titulo text-[2.5rem]">O fato está agora à entrada.</p>
+      <Link href="/" className="botao botao-capsula mt-5 justify-self-start">Ir para a página inicial</Link>
+    </div>
   );
 }

@@ -5,9 +5,21 @@ import type { Partes } from "@/dominio/esquemas";
 import figuras from "@/gerado/figuras.json";
 import { Foto } from "./Foto";
 
-type Registo = { largura: number; altura: number; larguras: number[]; panos: string[]; laco: string | null; nome: string };
+type Registo = {
+  largura: number; altura: number; larguras: number[]; nome: string;
+  /** As partes que se pintam: p todo o pano, b o casaco, l a lapela, c a calça, g a gravata ou o laço. */
+  panos: string[];
+  /** Tem à parte o que o tecido reflecte. Soma-se por cima da cor: sem isso, o pano parecia pintado à mão. */
+  brilho: boolean;
+  /** Se a peça pende da linha vermelha: onde ela entra no quadro e que largura tem, em fracções da largura. */
+  fio?: number[];
+  laco: string | null;
+};
 export const registo = figuras as unknown as Record<string, Registo>;
-export const nomesDeFiguras = Object.keys(registo);
+/** As que se escolhem no painel. As outras são pormenores das mesmas. */
+export const nomesDeFiguras = Object.keys(registo).filter((n) => !n.endsWith("-perto"));
+/** O mesmo fato visto de perto, se houver. */
+export const dePerto = (nome: string | null) => (nome && `${nome}-perto` in registo ? `${nome}-perto` : null);
 
 export const semPartes: Partes = { lapela: null, calca: null, laco: null };
 /** Esta figura tem lapela e calça separadas do casaco? */
@@ -26,7 +38,7 @@ type Props = {
 };
 
 /**
- * Uma fotografia só, com o pano a branco, e a cor posta por cima no navegador. Muda sem carregar nada e serve qualquer cor,
+ * Uma imagem só, com o pano a branco, e a cor posta por cima no navegador. Muda sem carregar nada e serve qualquer cor,
  * também as que a loja inventar no painel.
  */
 export function Figura({ nome, tecido, partes = semPartes, alt = "", medida = "(min-width: 64rem) 17rem, 46vw", prioridade = false, className = "" }: Props) {
@@ -52,6 +64,7 @@ export function Figura({ nome, tecido, partes = semPartes, alt = "", medida = "(
           {p !== "g" && p !== "l" && <span suppressHydrationWarning className="figura__luz" style={{ "--pano": `url(${url(`-${p}.webp`)})`, backgroundColor: luzDe(cor) } as CSSProperties} />}
         </span>
       ))}
+      {f.brilho && <span aria-hidden="true" suppressHydrationWarning className="figura__brilho" style={{ "--pano": `url(${url("-h.webp")})` } as CSSProperties} />}
     </div>
   );
 }

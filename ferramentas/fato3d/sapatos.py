@@ -96,7 +96,38 @@ def boca(n):
     return np.stack([x + 0.004, y, z], -1)
 
 
-def tudo():
+def fivelas(M):
+    """duas tiras a atravessar o peito do pé, cada uma com a sua fivela do lado de fora"""
+    tiras, ouro, agulhas = [], [], []
+    for k, (y0, y1) in enumerate(((-0.0700, -0.0615), (-0.0430, -0.0335))):
+        u = np.linspace(-0.92, 0.74, 60)  # de dentro para fora
+        x = 0.040 * np.sin(u * np.pi / 2)
+        y = y0 + (y1 - y0) * (u + 1) / 2
+        z = palm(y) + 0.075 * np.cos(u * np.pi / 2) ** 0.7 + 0.010
+        C = cola(np.stack([x + cx(y), y, z], -1), 50)
+        N_ = grad(C)
+        T_ = np.gradient(C, axis=0)
+        T_ /= np.linalg.norm(T_, axis=1, keepdims=True)
+        W = np.cross(N_, T_)
+        v = np.linspace(-1, 1, 9)
+        ponta = np.sqrt(np.clip(1 - np.clip((np.abs(u - 0.0) - 0.66) / 0.10, 0, 1) ** 2 * (u > 0), 0.05, 1))
+        larg = 0.0076 * ponta
+        P = C[:, None] + W[:, None] * (v[None, :, None] * larg[:, None, None]) + N_[:, None] * (0.0014 + 0.0011 * (1 - v**4))[None, :, None]
+        tiras.append((P.reshape(-1, 3), faces(60, 9)))
+        i = 44
+        o, n_, t_, w_ = C[i] + N_[i] * 0.0036, N_[i], T_[i], W[i]
+        a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+        r_ = (np.abs(np.cos(a)) ** 6 + np.abs(np.sin(a)) ** 6) ** (-1 / 6)
+        q = o + (0.0072 * r_ * np.cos(a))[:, None] * t_ + (0.0102 * r_ * np.sin(a))[:, None] * w_
+        ouro.append(D_.tubinho(np.r_[q, q[:2]], 0.00125, 10, False))
+        ouro.append(D_.tubinho(np.linspace(o - t_ * 0.0074 + n_ * 0.0008, o + t_ * 0.0085 + n_ * 0.0012, 8), 0.0008, 8))
+    V, F = D_.junta(tiras)
+    M["tiras"] = (V, F, V[:, :2])
+    V, F = D_.junta(ouro)
+    M["fivela"] = (V, F, V[:, :2])
+
+
+def tudo(fecho="atacador", picotado=False):
     n, m = 240, 96
     B = contorno(n)
     A = cola(boca(n), 40)
@@ -156,6 +187,25 @@ def tudo():
             cs.append(D_.pespontos(Q + grad(Q) * 0.0003, passo=0.0023, ponto=0.0015, r=0.00020))
     V, G = D_.junta(cs)
     M["pesponto"] = (V, G, V[:, :2])
+    if picotado:  # uma fila de furinhos a acompanhar a biqueira, grandes e pequenos à vez
+        xx = np.linspace(-0.041, 0.041, 41)
+        yy = np.full(41, -0.1512) - 0.10 * xx**2 / 0.05
+        q = cola(np.stack([xx + cx(yy), yy, palm(yy) + 0.03], -1), 40)
+        q = q[q[:, 2] > palm(q[:, 1]) + 0.004]
+        G_ = grad(q)
+        furos = []
+        for i, (o, n_) in enumerate(zip(q, G_)):
+            a = np.linspace(0, 2 * np.pi, 10, endpoint=False)
+            x_ = np.cross(n_, [0, 1.0, 0])
+            x_ /= np.linalg.norm(x_)
+            y_ = np.cross(n_, x_)
+            r_ = 0.00095 if i % 2 else 0.00055
+            anel = o + n_ * 0.00135 + r_ * (np.cos(a)[:, None] * x_ + np.sin(a)[:, None] * y_)
+            furos.append((np.r_[anel, (o + n_ * 0.0014)[None]], np.array([(k, (k + 1) % 10, 10, 10) for k in range(10)])))
+        V, G = D_.junta(furos)
+        M["furo"] = (V, G, V[:, :2])
+    if fecho == "fivelas":
+        fivelas(M)
     # abertura e atacadores
     at = []
     yf = np.linspace(-0.0790, -0.0370, 70)
@@ -184,8 +234,11 @@ def tudo():
         q = topo(px, py)
         at.append(D_.tubinho(q + grad(q) * (0.0017 + 0.0012 * (1 - t))[:, None], 0.00115, 8))
     at.append(D_.tubinho(np.stack([c + np.array([x_, 0, 0]) for x_ in np.linspace(-0.0030, 0.0030, 8)]), 0.0024, 12))
-    V, G = D_.junta(at)
-    M["atacador"] = (V, G, V[:, :2])
+    if fecho == "atacador":
+        V, G = D_.junta(at)
+        M["atacador"] = (V, G, V[:, :2])
+    else:
+        del M["fenda"]
     # orla da boca, com debrum
     V, G = D_.tubinho(np.r_[P[0], P[0][:2]], 0.0013, 8, False)
     M["debrum"] = (V, G, V[:, :2])
@@ -249,9 +302,9 @@ def tudo():
 PE_ESQ = (np.array([0.1150, 0.0020, 0.0]), np.radians(7.0))  # onde pousa e quanto abre
 
 
-def par():
+def par(**feitio):
     R = {}
-    for k, (V, F, uv) in tudo().items():
+    for k, (V, F, uv) in tudo(**feitio).items():
         o, g = PE_ESQ
         c, s = np.cos(g), np.sin(g)
         W = np.stack([V[:, 0] * c - V[:, 1] * s, V[:, 0] * s + V[:, 1] * c, V[:, 2]], -1) + o
@@ -263,3 +316,5 @@ def par():
 
 if __name__ == "__main__":
     guarda("malhas/sapatos.npz", par())
+    guarda("malhas/sapatos_oxford.npz", par(picotado=True))
+    guarda("malhas/sapatos_fivelas.npz", par(fecho="fivelas"))

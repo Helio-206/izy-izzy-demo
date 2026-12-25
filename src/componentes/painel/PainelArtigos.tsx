@@ -9,8 +9,7 @@ import { precoDe } from "@/dominio/promocoes";
 import { useAgora, useCatalogo } from "@/estado/loja";
 import { mostrarAviso } from "@/estado/avisos";
 import { mudarCatalogo } from "@/estado/rascunho";
-import { Cenario } from "../figura/Cenario";
-import { ImagemDaCor } from "../figura/ImagemDaCor";
+import { Miniatura } from "../figura/Miniatura";
 import { Icone } from "../Icone";
 import { EditorArtigo } from "./EditorArtigo";
 import { reduzirFotografia } from "./ficheiros";
@@ -51,10 +50,9 @@ export function PainelArtigos() {
         {lista.map((p) => {
           const cor = p.cores[0]!;
           const { promocao, preco } = precoDe(p, catalogo.promocoes, agora);
-          const solta = p.categoria === "acessorios";
           return (
             <li key={p.id} data-artigo={p.id} className={`flex items-center gap-3.5 py-3 md:gap-5 ${p.visivel ? "" : "opacity-60"}`}>
-              <Cenario cor={cor.cenario} className={`relative flex h-22 w-17 shrink-0 justify-center overflow-hidden ${solta ? "items-center p-1.5" : "items-start pt-1.5"}`}><ImagemDaCor produto={p} cor={cor} alt="" className={solta ? "w-full" : "w-14"} /></Cenario>
+              <Miniatura produto={p} cor={cor} medida="4.25rem" className="h-24 w-17" />
               <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-5">
                 <div className="min-w-0">
                   <h3 className="truncate leading-tight font-semibold">{p.nome}</h3>

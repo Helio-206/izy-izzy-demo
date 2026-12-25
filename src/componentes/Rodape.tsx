@@ -37,7 +37,7 @@ export function Rodape() {
             <ul>
               <li><Link href="/painel/" className={casa}>Painel da loja</Link></li>
               <li><Link href="/sobre-a-demonstracao/" className={casa}>O que é real e o que é exemplo</Link></li>
-              <li><Link href="/sobre-a-demonstracao/#creditos" className={casa}>Créditos das fotografias</Link></li>
+              <li><Link href="/sobre-a-demonstracao/#imagens" className={casa}>De onde vêm as imagens</Link></li>
             </ul>
           </div>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, ViewTransition, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import type { Produto } from "@/dominio/esquemas";
 import { pedidoVazio, chaveDe } from "@/dominio/pedido";
 import { textoPreco } from "@/dominio/preco";
@@ -14,19 +14,16 @@ import { useCatalogo, useCliente, useLojasAbertas, useNoNavegador } from "@/esta
 import { Cartao } from "../catalogo/Cartao";
 import { Preco } from "../catalogo/Preco";
 import { Amostras } from "../figura/Amostras";
-import { Cenario } from "../figura/Cenario";
-import { registo } from "../figura/Figura";
-import { ImagemDaCor } from "../figura/ImagemDaCor";
 import { Icone } from "../Icone";
 import { BotaoDeLoja } from "../lojas/BotaoDeLoja";
 import { abrirLojas } from "../lojas/DialogoLojas";
 import { EstadoDaLoja } from "../lojas/EstadoDaLoja";
-import { Logo } from "../marca/Logo";
 import { Balao } from "../pedido/Balao";
 import { escrever, useContextoDoPedido } from "../pedido/enviar";
 import { Calculadora } from "../tamanho/Calculadora";
 import { Fita } from "../tamanho/Fita";
 import { BOLSOS } from "./bolsos";
+import { PalcoDaPeca } from "./PalcoDaPeca";
 
 export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor que vinha no endereço. */ corPedida: string | null }) {
   const noNavegador = useNoNavegador();
@@ -45,6 +42,8 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
   const tamanho = temTamanho ? (tamanhoEscolhido ?? serve) : "Único";
   const lojas = useLojasAbertas();
   const [bolso, setBolso] = useState<string | null>(null);
+  /** Cada cor que se escolhe dá um toque no fato, e ele baloiça. */
+  const [toque, setToque] = useState(0);
   const [verMensagem, setVerMensagem] = useState(false);
   const guia = useRef<HTMLDialogElement>(null);
 
@@ -54,13 +53,12 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
   const linha = { ...escolha, produtoId: produto.id };
   const { texto, ligacao } = escrever({ ...pedidoVazio, linhas: [{ ...linha, chave: chaveDe(linha), quantidade: 1 }] }, contexto);
 
-  const figura = produto.figura ? registo[produto.figura] : undefined;
-  const dePe = Boolean(figura && figura.altura > figura.largura * 1.35) && !cor.imagem;
   const categoria = categorias.find((c) => c.id === produto.categoria);
   const combina = produto.combina.map((id) => produtos.find((p) => p.id === id)).filter((p): p is Produto => Boolean(p?.visivel));
 
   const mudarCor = (id: string) => {
     setCor(id);
+    setToque((n) => n + 1);
     const q = new URLSearchParams(location.search);
     q.set("cor", id);
     window.history.replaceState(null, "", `${location.pathname}?${q}`);
@@ -69,15 +67,7 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
   return (
     <>
       <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Cenario cor={cor.cenario} data-por-baixo-do-topo="" data-partido="" className="palco relative h-[calc(66*var(--svh))] min-h-[26rem] overflow-hidden lg:sticky lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
-          <Logo gravata="currentColor" className="absolute top-1/2 right-0 h-auto w-[calc(58*var(--svh))] origin-center translate-x-[43%] -translate-y-1/2 rotate-90 opacity-15 lg:w-[calc(80*var(--svh))]" />
-          <ViewTransition name={`peca-${produto.id}`} share="peca" default="none">
-            <div className={cor.imagem ? "absolute inset-0" : dePe ? "de-pe" : "absolute inset-0 grid place-items-center px-[14%] pt-(--topo) pb-[6%]"} style={dePe ? { "--larga": figura!.largura > figura!.altura * 0.5 ? "min(92%, 34rem)" : "min(64%, 23rem)", "--razao": figura!.largura / figura!.altura } as CSSProperties : undefined}>
-              <ImagemDaCor produto={produto} cor={cor} medida={dePe ? "(min-width: 64rem) 30rem, 60vw" : "(min-width: 64rem) 32rem, 62vw"} prioridade className={dePe ? "w-full" : "w-full max-w-lg"} />
-            </div>
-          </ViewTransition>
-          {preco.promocao && <p className="absolute right-(--margem) bottom-5 rounded-full bg-gravata px-3.5 py-2 text-sm leading-none font-semibold text-branco lg:bottom-9">{preco.promocao.etiqueta}</p>}
-        </Cenario>
+        <PalcoDaPeca key={produto.id} produto={produto} cor={cor} toque={toque} etiqueta={preco.promocao?.etiqueta ?? null} />
 
         <div className="margens pt-6 pb-10 lg:max-w-2xl lg:px-12 lg:pt-10 xl:px-16">
           {categoria && <Link href={`/catalogo/${categoria.id}/`} className="ligacao text-[0.9375rem]">{categoria.nome}</Link>}
@@ -147,7 +137,7 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
             {produto.tecido && <Linha termo="Tecido">{produto.tecido}</Linha>}
             {(produto.grelha === "fato" || produto.grelha === "safari") && <Linha termo="Ajustes">É pronto-a-vestir. As bainhas e os ajustes fazem-se na loja.</Linha>}
             <Linha termo="Entrega">Levantas na loja ou recebes em casa, em qualquer província. O custo combina-se no WhatsApp.</Linha>
-            <Linha termo="Nesta demonstração">Fotografia de banco de imagens, com a cor posta no computador. {produto.referencia.startsWith("DEMO") ? "Nome e referência são de exemplo." : ""} <Link href="/sobre-a-demonstracao/" className="ligacao">O que é real aqui</Link></Linha>
+            <Linha termo="Nesta demonstração">Peça desenhada em 3D para mostrar a ideia: não é a fotografia de um artigo da loja. {produto.referencia.startsWith("DEMO") ? "Nome e referência são de exemplo." : ""} <Link href="/sobre-a-demonstracao/" className="ligacao">O que é real aqui</Link></Linha>
           </dl>
         </div>
       </div>
@@ -170,7 +160,7 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
             <h2 id="titulo-guia" className="titulo text-[2.25rem]">Três medidas, um tamanho</h2>
             <button type="button" onClick={() => guia.current?.close()} aria-label="Fechar" className="-mt-2 -mr-2 grid size-12 shrink-0 place-items-center"><Icone nome="fechar" /></button>
           </div>
-          <Calculadora prefixo="guia" accao="Usar este tamanho" aoUsar={(t) => { setTamanho(tamanhoVizinho(t, produto.tamanhos)); guia.current?.close(); }} />
+          <Calculadora junta prefixo="guia" accao="Usar este tamanho" aoUsar={(t) => { setTamanho(tamanhoVizinho(t, produto.tamanhos)); guia.current?.close(); }} />
         </div>
       </dialog>
     </>

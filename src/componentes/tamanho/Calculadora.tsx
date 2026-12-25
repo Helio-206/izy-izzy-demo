@@ -5,15 +5,15 @@ import { LETRAS, LIMITES, sugerirTamanho, textoAltura } from "@/dominio/tamanhos
 import { guardarTamanho } from "@/estado/accoes";
 import { useCliente } from "@/estado/loja";
 import { mostrarAviso } from "@/estado/avisos";
-import { DesenhoMedidas } from "./DesenhoMedidas";
+import { MedidasNoFato } from "./MedidasNoFato";
 import { Regua } from "./Fita";
 
 /** Onde as fitas esperam enquanto ninguém mede. Não é medida de ninguém, e por isso não se guarda nem se envia. */
 const INICIO = { peito: 100, cintura: 88, altura: 176 };
 const COMPRIMENTO = { curto: "comprimento curto", normal: "comprimento normal", longo: "comprimento longo" } as const;
 
-/** Três medidas, um tamanho. O desenho mostra onde a fita passa, enquanto se mexe em cada uma. */
-export function Calculadora({ aoUsar, accao = "Guardar o meu tamanho", prefixo = "medida" }: { aoUsar?: (tamanho: string) => void; accao?: string; prefixo?: string }) {
+/** Três medidas, um tamanho. O fato mostra onde a fita passa, enquanto se mexe em cada uma. */
+export function Calculadora({ aoUsar, accao = "Guardar o meu tamanho", prefixo = "medida", junta = false }: { aoUsar?: (tamanho: string) => void; accao?: string; prefixo?: string; /** Numa janela por cima da página há pouco espaço: no telemóvel não se mostra o fato. */ junta?: boolean }) {
   const cliente = useCliente();
   const [peito, setPeito] = useState<number | null>(null);
   const [cintura, setCintura] = useState<number | null>(null);
@@ -23,8 +23,9 @@ export function Calculadora({ aoUsar, accao = "Guardar o meu tamanho", prefixo =
   const s = sugerirTamanho(m);
 
   return (
-    <div className="grid gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <div className="space-y-8">
+    <div className={`grid gap-x-12 gap-y-8 ${junta ? "md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]" : "grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-x-5! md:gap-x-12! md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)_minmax(0,19rem)]"}`}>
+      {!junta && <MedidasNoFato activa={activa} medidas={m} className="medida-grande" />}
+      <div className={junta ? "space-y-8" : "space-y-5 md:space-y-8 lg:order-first"}>
         <div onFocus={() => setActiva("peito")} onPointerDown={() => setActiva("peito")}>
           <Regua id={`${prefixo}-peito`} etiqueta="Peito" unidade="cm" minimo={LIMITES.peito[0]} maximo={LIMITES.peito[1]} valor={m.peito} inicio={INICIO.peito} aoMudar={(v) => { setActiva("peito"); setPeito(v); }} />
           <p className="mt-1.5 text-sm text-noite-2">À volta da parte mais larga, por baixo dos braços.</p>
@@ -37,8 +38,8 @@ export function Calculadora({ aoUsar, accao = "Guardar o meu tamanho", prefixo =
           <Regua id={`${prefixo}-altura`} etiqueta="Altura" unidade="" minimo={LIMITES.altura[0]} maximo={LIMITES.altura[1]} valor={m.altura} inicio={INICIO.altura} formatar={textoAltura} aoMudar={(v) => { setActiva("altura"); setAltura(v); }} />
         </div>
       </div>
-      <div className="flex flex-col">
-        <DesenhoMedidas activa={activa} className="mx-auto hidden h-72 w-auto md:block" />
+      <div className={`flex flex-col ${junta ? "" : "col-span-2 lg:col-span-1"}`}>
+        {junta && <MedidasNoFato activa={activa} medidas={m} className="mx-auto mt-10 mb-4 hidden w-34 md:block" />}
         <div role="status" aria-live="polite" className="bg-papel p-5">
           {s ? (
             <>

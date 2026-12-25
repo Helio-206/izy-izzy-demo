@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { partilhar } from "@/partilhar";
 import Link from "next/link";
 import catalogo from "#dados/catalogo.json";
-import creditos from "#dados/creditos.json";
 import dados from "#dados/lojas.json";
-import { Figura, registo } from "@/componentes/figura/Figura";
+import { Figura, registo, semPartes } from "@/componentes/figura/Figura";
+import type { Produto } from "@/dominio/esquemas";
+import varao from "@/gerado/varao.json";
 import { formatarKwanzas } from "@/dominio/preco";
 import { dataPorExtenso } from "@/dominio/promocoes";
 
@@ -13,6 +14,9 @@ export const metadata: Metadata = { title: "O que é real e o que é exemplo", .
 const { marca, estabelecimentos } = dados;
 const rede = (nome: string) => marca.redes.find((r) => r.nome === nome)!.endereco;
 const publicados = catalogo.produtos.filter((p) => p.precoFonte === "publicado");
+/** Os dez fatos, nas cores em que estão no varão. */
+const MOSTRA = varao.fatos.filter((f) => registo[f.figura]).map((f) => [f.figura, f.tecido] as const);
+const partesDe = (figura: string) => (catalogo.produtos as Produto[]).find((p) => p.figura === figura)?.partes ?? semPartes;
 const precos = [...new Map(publicados.map((p) => [p.categoria, p])).values()];
 
 const REAL = [
@@ -64,17 +68,12 @@ export default function SobreADemonstracao() {
         <p className="mt-3 max-w-[64ch]">O pedido, as medidas e a loja escolhida ficam guardados neste navegador e em mais lado nenhum. Nada é enviado até carregares em enviar no WhatsApp. A localização, se a deixares usar, serve só para ordenar as lojas e esquece-se ao fechar a página. O que se muda no <Link href="/painel/" className="ligacao">painel da loja</Link> também fica só aqui: mais ninguém vê.</p>
       </section>
 
-      <section aria-labelledby="creditos" id="creditos" className="mt-14 scroll-mt-24 md:mt-20">
-        <h2 className="titulo text-[2.25rem] md:text-[3rem]">Créditos das fotografias</h2>
-        <p className="mt-3 max-w-[64ch]">Nenhuma imagem é da Izy Izzy. São fotografias de banco de imagens, com a <a href={creditos.licenca} target="_blank" rel="noopener noreferrer" className="ligacao">licença do Pexels</a>. Os fatos foram recortados e a cor do tecido foi posta no computador. As pessoas fotografadas não têm ligação à marca nem a esta proposta.</p>
-        <ul className="mt-6 grid gap-x-8 md:grid-cols-2">
-          {creditos.fotografias.map((f) => (
-            <li key={f.pagina} className="flex flex-wrap items-center gap-x-4 border-b border-linha py-2.5">
-              <span className="flex h-16 w-14 shrink-0 items-start justify-center overflow-hidden bg-[#c9cfdb] pt-1"><Figura nome={f.figuras[0]!} tecido="#7d879d" className={registo[f.figuras[0]!]!.altura > registo[f.figuras[0]!]!.largura * 1.35 ? "w-9" : "w-11 self-center"} /></span>
-              <span className="min-w-0 flex-1 leading-tight"><span className="block font-semibold">{f.autor}</span><span className="text-[0.9375rem] text-noite-2">{registo[f.figuras[0]!]!.nome}</span></span>
-              <a href={f.pagina} target="_blank" rel="noopener noreferrer" className="ligacao py-2 text-[0.9375rem]" aria-label={`Fotografia de ${f.autor} no Pexels: ${registo[f.figuras[0]!]!.nome.toLowerCase()}`}>Pexels</a>
-            </li>
-          ))}
+      <section aria-labelledby="titulo-imagens" id="imagens" className="mt-14 scroll-mt-24 md:mt-20">
+        <h2 id="titulo-imagens" className="titulo text-[2.25rem] md:text-[3rem]">De onde vêm as imagens</h2>
+        <p className="mt-3 max-w-[64ch]">Nenhuma é da Izy Izzy, e nenhuma é uma fotografia. Os dez fatos, os sapatos, os cintos e os outros acessórios foram desenhados em 3D para esta proposta, com o tecido simulado no computador. Cada um fez-se uma vez, em branco, e é o site que lhe põe a cor.</p>
+        <p className="mt-3 max-w-[64ch]">Servem para mostrar a ideia: não são artigos da loja. Com as peças verdadeiras, ficavam aqui as fotografias delas.</p>
+        <ul className="mt-6 grid grid-cols-5 gap-px bg-linha md:grid-cols-10">
+          {MOSTRA.map(([nome, tecido]) => <li key={nome} className="flex justify-center bg-branco px-1 pt-2 pb-3"><Figura nome={nome} tecido={tecido} partes={partesDe(nome)} alt={registo[nome]!.nome} medida="(min-width: 48rem) 9vw, 18vw" className="w-full" /></li>)}
         </ul>
         <p className="mt-6 max-w-[64ch] text-[0.9375rem] text-noite-2">Letras: Noto Serif Display e Instrument Sans, ambas com licença livre OFL.</p>
       </section>

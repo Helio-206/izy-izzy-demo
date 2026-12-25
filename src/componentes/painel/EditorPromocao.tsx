@@ -9,8 +9,7 @@ import { useAgora, useCatalogo } from "@/estado/loja";
 import { mudarCatalogo } from "@/estado/rascunho";
 import { Campo } from "../Campo";
 import { Preco } from "../catalogo/Preco";
-import { Cenario } from "../figura/Cenario";
-import { ImagemDaCor } from "../figura/ImagemDaCor";
+import { Miniatura } from "../figura/Miniatura";
 import { Gaveta } from "./Gaveta";
 import { Interruptor } from "./Interruptor";
 
@@ -80,10 +79,9 @@ export function EditorPromocao({ inicial, nova, aoFechar }: { inicial: Promocao;
           {abrangidos.slice(0, 3).map((x) => {
             const cor = x.cores[0]!;
             const final = precoDe(x, [{ ...actual, ligada: true, inicio: hojeEmLuanda(noDia), fim: hojeEmLuanda(noDia) }], noDia);
-            const solta = x.categoria === "acessorios";
             return (
               <li key={x.id}>
-                <Cenario cor={cor.cenario} className={`relative flex aspect-[4/4.500] justify-center overflow-hidden ${solta ? "items-center p-4" : "items-start pt-3"}`}><ImagemDaCor produto={x} cor={cor} alt="" className={solta ? "w-full" : "w-[62%]"} />{final.promocao && <span className="absolute top-0 right-2 rounded-b-full bg-gravata px-2.5 pt-2 pb-2.5 text-xs leading-none font-semibold text-branco">{actual.etiqueta || (actual.desconto.tipo === "percentagem" ? `Menos ${actual.desconto.valor}%` : "Promoção")}</span>}</Cenario>
+                <div className="relative"><Miniatura produto={x} cor={cor} medida="10rem" className="aspect-[4/4.500] w-full" />{final.promocao && <span className="absolute top-0 right-2 rounded-b-full bg-gravata px-2.5 pt-2 pb-2.5 text-xs leading-none font-semibold text-branco">{actual.etiqueta || (actual.desconto.tipo === "percentagem" ? `Menos ${actual.desconto.valor}%` : "Promoção")}</span>}</div>
                 <p className="mt-1.5 text-[0.9375rem] leading-tight font-semibold">{x.nome}</p>
                 <Preco {...final} className="text-[0.9375rem]" />
               </li>

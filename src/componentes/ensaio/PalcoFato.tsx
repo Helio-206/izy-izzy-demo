@@ -48,7 +48,7 @@ function CorNova({ cor }: { cor: string }) {
  * Um fato inteiro, sem ninguém dentro, pendurado na gravata do logótipo por uma linha vermelha.
  * Ao deslizar abre-se peça a peça, e volta a coser-se. Os quadros são desenhados num canvas; os primeiros a chegar são os que mais contam.
  */
-export function PalcoFato({ cores }: { cores: Pick<Cor, "id" | "nome" | "tecido" | "familia">[] }) {
+export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | "tecido" | "familia">[]; /** O artigo do catálogo que está em cena, se a loja o tiver à vista. */ artigo?: { nome: string; preco: string; href: (cor: string) => string } }) {
   const router = useRouter();
   const pista = useRef<HTMLElement>(null);
   const fixo = useRef<HTMLDivElement>(null);
@@ -274,7 +274,9 @@ export function PalcoFato({ cores }: { cores: Pick<Cor, "id" | "nome" | "tecido"
             <h2 className="titulo">E a cor?</h2>
             <p aria-live="polite">{escolhida.nome}</p>
             <Amostras cores={cores} valor={cor} aoEscolher={(id) => setCores(([, actual]) => [actual, id])} nome="cor-do-fato" etiqueta="Cor do fato" />
-            <Link href={`/catalogo/social/?cor=${escolhida.familia}`} className="botao botao-capsula botao-pequeno">Ver fatos nesta cor</Link>
+            {artigo
+              ? <Link href={artigo.href(escolhida.id)} className="botao botao-capsula botao-pequeno fato__artigo"><span>{artigo.nome}</span><span className="algarismos">{artigo.preco}</span></Link>
+              : <Link href={`/catalogo/social/?cor=${escolhida.familia}`} className="botao botao-capsula botao-pequeno">Ver fatos nesta cor</Link>}
           </div>
         </div>
       </div>

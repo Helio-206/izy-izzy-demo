@@ -129,5 +129,5 @@ test("a loja pode pôr a sua própria fotografia numa cor", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Trocar a fotografia desta cor" })).toBeVisible();
   await page.getByRole("button", { name: "Guardar artigo" }).click();
   await abrir(page, "peca/fato-marginal/");
-  await expect(page.getByRole("img", { name: "Fato Marginal, azul-real" }).first()).toHaveAttribute("src", /^data:image\/webp/);
+  await expect(page.getByRole("img", { name: "Fato Marginal, areia" }).first()).toHaveAttribute("src", /^data:image\/webp/);
 });

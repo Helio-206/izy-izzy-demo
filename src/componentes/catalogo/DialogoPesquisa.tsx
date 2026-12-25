@@ -6,8 +6,7 @@ import { useId, useRef, useState } from "react";
 import { compreender, enderecoDosFiltros, filtrar, filtrosVazios, NOMES_FAMILIA, NOMES_OCASIAO } from "@/dominio/catalogo";
 import { precoDe } from "@/dominio/promocoes";
 import { useAgora, useCatalogo } from "@/estado/loja";
-import { Cenario } from "../figura/Cenario";
-import { ImagemDaCor } from "../figura/ImagemDaCor";
+import { Miniatura } from "../figura/Miniatura";
 import { Icone } from "../Icone";
 import { ligacaoPeca } from "./ligacao";
 import { SUGESTOES } from "./sugestoes";
@@ -65,7 +64,7 @@ export function DialogoPesquisa() {
             return (
               <li key={p.id}>
                 <Link href={ligacaoPeca(p, cor.id)} onClick={fechar} className="flex items-center gap-4 py-2.5 hover:bg-papel">
-                  <Cenario cor={cor.cenario} className="relative flex size-20 shrink-0 items-start justify-center overflow-hidden pt-1.5"><ImagemDaCor produto={p} cor={cor} alt="" className="w-14" /></Cenario>
+                  <Miniatura produto={p} cor={cor} className="h-24 w-20" />
                   <span className="min-w-0 flex-1">
                     <span className="block leading-tight font-semibold">{p.nome}</span>
                     <span className="block text-[0.9375rem] text-noite-2">{cor.nome}</span>

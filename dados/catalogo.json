@@ -90,9 +90,17 @@
       "referencia": "DEMO-S01",
       "nome": "Fato Marginal",
       "categoria": "social",
-      "figura": "abertura",
+      "figura": "umbotao",
       "resumo": "Um botão e lapela de entalhe. De gravata vai ao escritório, de laço vai à festa.",
       "cores": [
+        {
+          "id": "areia",
+          "nome": "Areia",
+          "familia": "bege",
+          "tecido": "#d9b384",
+          "cenario": "#dfbf98",
+          "imagem": null
+        },
         {
           "id": "azul-real",
           "nome": "Azul-real",
@@ -105,8 +113,8 @@
           "id": "azul-noite",
           "nome": "Azul-noite",
           "familia": "azul",
-          "tecido": "#232c4a",
-          "cenario": "#424a63",
+          "tecido": "#203560",
+          "cenario": "#3f5176",
           "imagem": null
         },
         {
@@ -134,14 +142,6 @@
           "imagem": null
         },
         {
-          "id": "areia",
-          "nome": "Areia",
-          "familia": "bege",
-          "tecido": "#d9b384",
-          "cenario": "#dfbf98",
-          "imagem": null
-        },
-        {
           "id": "preto",
           "nome": "Preto",
           "familia": "preto",
@@ -157,7 +157,7 @@
         "cerimonia",
         "casamento"
       ],
-      "descricao": "O casaco cruza à frente e a lapela em bico alarga os ombros. Fica bem com camisa escura, sem gravata.",
+      "descricao": "O casaco cruza à frente e a lapela em bico alarga os ombros. A risca de giz é fina e lê-se em qualquer das cores.",
       "tecido": "",
       "inclui": [
         "Casaco",
@@ -198,8 +198,16 @@
       "nome": "Fato Baía",
       "categoria": "social",
       "figura": "trespassado",
-      "resumo": "Trespassado de seis botões, com lapela em bico.",
+      "resumo": "Trespassado de seis botões, com lapela em bico e risca de giz.",
       "cores": [
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        },
         {
           "id": "marfim",
           "nome": "Marfim",
@@ -212,8 +220,8 @@
           "id": "azul-noite",
           "nome": "Azul-noite",
           "familia": "azul",
-          "tecido": "#232c4a",
-          "cenario": "#424a63",
+          "tecido": "#203560",
+          "cenario": "#3f5176",
           "imagem": null
         },
         {
@@ -238,14 +246,6 @@
           "familia": "verde",
           "tecido": "#8a7857",
           "cenario": "#9d8e72",
-          "imagem": null
-        },
-        {
-          "id": "preto",
-          "nome": "Preto",
-          "familia": "preto",
-          "tecido": "#1f2024",
-          "cenario": "#3e3f43",
           "imagem": null
         }
       ],
@@ -297,9 +297,17 @@
       "referencia": "DEMO-S03",
       "nome": "Fato Miramar",
       "categoria": "social",
-      "figura": "classico",
+      "figura": "doisbotoes",
       "resumo": "Dois botões. O fato que serve para quase tudo.",
       "cores": [
+        {
+          "id": "cinza-claro",
+          "nome": "Cinza-claro",
+          "familia": "cinzento",
+          "tecido": "#a7a8b0",
+          "cenario": "#b5b6bd",
+          "imagem": null
+        },
         {
           "id": "areia",
           "nome": "Areia",
@@ -312,8 +320,8 @@
           "id": "azul-noite",
           "nome": "Azul-noite",
           "familia": "azul",
-          "tecido": "#232c4a",
-          "cenario": "#424a63",
+          "tecido": "#203560",
+          "cenario": "#3f5176",
           "imagem": null
         },
         {
@@ -322,14 +330,6 @@
           "familia": "preto",
           "tecido": "#1f2024",
           "cenario": "#3e3f43",
-          "imagem": null
-        },
-        {
-          "id": "cinza-claro",
-          "nome": "Cinza-claro",
-          "familia": "cinzento",
-          "tecido": "#a7a8b0",
-          "cenario": "#b5b6bd",
           "imagem": null
         },
         {
@@ -349,7 +349,7 @@
         "cerimonia",
         "casamento"
       ],
-      "descricao": "Tiras o casaco e continuas composto: o colete tem lapela própria e quatro botões à vista.",
+      "descricao": "Tiras o casaco e continuas composto: o colete tem cinco botões e costas de cetim. É o fato que se abre à entrada do site.",
       "tecido": "",
       "inclui": [
         "Casaco",
@@ -390,7 +390,7 @@
       "nome": "Fato Ilha",
       "categoria": "social",
       "figura": "trespecas",
-      "resumo": "Três peças, com colete trespassado.",
+      "resumo": "Três peças, com lapela em bico e colete de cinco botões.",
       "cores": [
         {
           "id": "azul-real",
@@ -404,8 +404,8 @@
           "id": "azul-noite",
           "nome": "Azul-noite",
           "familia": "azul",
-          "tecido": "#232c4a",
-          "cenario": "#424a63",
+          "tecido": "#203560",
+          "cenario": "#3f5176",
           "imagem": null
         },
         {
@@ -414,6 +414,30 @@
           "familia": "vermelho",
           "tecido": "#6b1f30",
           "cenario": "#803e4d",
+          "imagem": null
+        },
+        {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#45605b",
+          "imagem": null
+        },
+        {
+          "id": "areia",
+          "nome": "Areia",
+          "familia": "bege",
+          "tecido": "#d9b384",
+          "cenario": "#dfbf98",
           "imagem": null
         },
         {
@@ -432,7 +456,7 @@
         "casamento",
         "cerimonia"
       ],
-      "descricao": "Casaco de um botão, colete e calça no mesmo tom. Pede gravata escura e sapato preto.",
+      "descricao": "Casaco de um botão com bolsos de chapa, colete e calça do mesmo tecido, de quadrados largos que só se notam de perto. Pede gravata escura.",
       "tecido": "",
       "inclui": [
         "Casaco",
@@ -473,7 +497,7 @@
       "referencia": "DEMO-S05",
       "nome": "Fato Maianga",
       "categoria": "social",
-      "figura": "marfim",
+      "figura": "claro",
       "resumo": "Três peças em tons claros, para festas de dia.",
       "cores": [
         {
@@ -531,7 +555,7 @@
       "ocasioes": [
         "cerimonia"
       ],
-      "descricao": "Um fio preto desenha a lapela e os bolsos. Com camisa clara, dispensa gravata.",
+      "descricao": "Um fio preto desenha a lapela, a frente e os bolsos. Com camisa clara, dispensa gravata.",
       "tecido": "",
       "inclui": [
         "Casaco",
@@ -573,6 +597,14 @@
       "resumo": "Debrum preto na lapela e nos bolsos. Feito para a noite.",
       "cores": [
         {
+          "id": "marfim",
+          "nome": "Marfim",
+          "familia": "branco",
+          "tecido": "#f3efe4",
+          "cenario": "#ddd9ce",
+          "imagem": null
+        },
+        {
           "id": "bordeaux",
           "nome": "Bordeaux",
           "familia": "vermelho",
@@ -597,11 +629,11 @@
           "imagem": null
         },
         {
-          "id": "preto",
-          "nome": "Preto",
-          "familia": "preto",
-          "tecido": "#1f2024",
-          "cenario": "#3e3f43",
+          "id": "areia",
+          "nome": "Areia",
+          "familia": "bege",
+          "tecido": "#d9b384",
+          "cenario": "#dfbf98",
           "imagem": null
         }
       ],
@@ -652,9 +684,17 @@
       "referencia": "DEMO-N01",
       "nome": "Smoking Luar",
       "categoria": "noivos",
-      "figura": "noivo",
+      "figura": "xaile",
       "resumo": "Lapela redonda, calça e laço pretos.",
       "cores": [
+        {
+          "id": "bordeaux",
+          "nome": "Bordeaux",
+          "familia": "vermelho",
+          "tecido": "#6b1f30",
+          "cenario": "#803e4d",
+          "imagem": null
+        },
         {
           "id": "marfim",
           "nome": "Marfim",
@@ -680,14 +720,6 @@
           "imagem": null
         },
         {
-          "id": "bordeaux",
-          "nome": "Bordeaux",
-          "familia": "vermelho",
-          "tecido": "#6b1f30",
-          "cenario": "#803e4d",
-          "imagem": null
-        },
-        {
           "id": "garrafa",
           "nome": "Verde-garrafa",
           "familia": "verde",
@@ -703,7 +735,7 @@
         "casamento",
         "cerimonia"
       ],
-      "descricao": "Casaco trespassado de quatro botões forrados e calça do mesmo tecido, com um desenho miúdo que só se vê de perto.",
+      "descricao": "Casaco trespassado de quatro botões forrados, com um desenho miúdo que só se vê de perto. A lapela, a calça e o laço são pretos.",
       "tecido": "",
       "inclui": [
         "Casaco",
@@ -718,8 +750,8 @@
       ],
       "partes": {
         "lapela": "#1f2024",
-        "calca": null,
-        "laco": null
+        "calca": "#1f2024",
+        "laco": "#1f2024"
       },
       "tamanhos": [
         "46",
@@ -750,8 +782,8 @@
           "id": "azul-noite",
           "nome": "Azul-noite",
           "familia": "azul",
-          "tecido": "#232c4a",
-          "cenario": "#424a63",
+          "tecido": "#203560",
+          "cenario": "#3f5176",
           "imagem": null
         },
         {
@@ -794,7 +826,7 @@
         "casamento",
         "cerimonia"
       ],
-      "descricao": "Lapela de entalhe preta sobre casaco de cor. Bom para o noivo que quer cor e para os padrinhos que querem preto.",
+      "descricao": "Um botão, lapela em bico de cetim e calça preta. Bom para o noivo que quer cor e para os padrinhos que querem preto.",
       "tecido": "",
       "inclui": [
         "Casaco",
@@ -833,9 +865,17 @@
       "referencia": "DEMO-N03",
       "nome": "Smoking Alvalade",
       "categoria": "noivos",
-      "figura": "abertura",
-      "resumo": "Casaco de cor, com lapela, calça e laço pretos.",
+      "figura": "bicocetim",
+      "resumo": "Lapela em bico de cetim preto, sobre casaco de cor.",
       "cores": [
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#45605b",
+          "imagem": null
+        },
         {
           "id": "bordeaux",
           "nome": "Bordeaux",
@@ -858,14 +898,6 @@
           "familia": "branco",
           "tecido": "#f3efe4",
           "cenario": "#ddd9ce",
-          "imagem": null
-        },
-        {
-          "id": "garrafa",
-          "nome": "Verde-garrafa",
-          "familia": "verde",
-          "tecido": "#274640",
-          "cenario": "#45605b",
           "imagem": null
         },
         {
@@ -938,8 +970,8 @@
           "id": "azul-noite",
           "nome": "Azul-noite",
           "familia": "azul",
-          "tecido": "#232c4a",
-          "cenario": "#424a63",
+          "tecido": "#203560",
+          "cenario": "#3f5176",
           "imagem": null
         },
         {
@@ -1028,7 +1060,7 @@
           "nome": "Bordeaux",
           "familia": "vermelho",
           "tecido": "#6b1f30",
-          "cenario": "#d9adb4",
+          "cenario": "#803e4d",
           "imagem": null
         },
         {
@@ -1036,7 +1068,7 @@
           "nome": "Preto",
           "familia": "preto",
           "tecido": "#1f2024",
-          "cenario": "#c9cfdb",
+          "cenario": "#3e3f43",
           "imagem": null
         },
         {
@@ -1044,7 +1076,7 @@
           "nome": "Azul-real",
           "familia": "azul",
           "tecido": "#1f4aa6",
-          "cenario": "#a9bbe4",
+          "cenario": "#3e63b2",
           "imagem": null
         },
         {
@@ -1052,7 +1084,7 @@
           "nome": "Verde-garrafa",
           "familia": "verde",
           "tecido": "#274640",
-          "cenario": "#a9c4bd",
+          "cenario": "#45605b",
           "imagem": null
         },
         {
@@ -1060,7 +1092,7 @@
           "nome": "Areia",
           "familia": "bege",
           "tecido": "#d9b384",
-          "cenario": "#e8d2b4",
+          "cenario": "#dfbf98",
           "imagem": null
         }
       ],
@@ -1108,7 +1140,7 @@
           "nome": "Azul-real",
           "familia": "azul",
           "tecido": "#1f4aa6",
-          "cenario": "#a9bbe4",
+          "cenario": "#3e63b2",
           "imagem": null
         },
         {
@@ -1116,7 +1148,7 @@
           "nome": "Bordeaux",
           "familia": "vermelho",
           "tecido": "#6b1f30",
-          "cenario": "#d9adb4",
+          "cenario": "#803e4d",
           "imagem": null
         },
         {
@@ -1124,7 +1156,7 @@
           "nome": "Preto",
           "familia": "preto",
           "tecido": "#1f2024",
-          "cenario": "#c9cfdb",
+          "cenario": "#3e3f43",
           "imagem": null
         },
         {
@@ -1132,7 +1164,7 @@
           "nome": "Verde-garrafa",
           "familia": "verde",
           "tecido": "#274640",
-          "cenario": "#a9c4bd",
+          "cenario": "#45605b",
           "imagem": null
         }
       ],
@@ -1188,7 +1220,7 @@
           "nome": "Preto",
           "familia": "preto",
           "tecido": "#1f2024",
-          "cenario": "#c9cfdb",
+          "cenario": "#3e3f43",
           "imagem": null
         }
       ],
@@ -1244,7 +1276,7 @@
           "nome": "Castanho",
           "familia": "castanho",
           "tecido": "#5a2a22",
-          "cenario": "#d8b4a4",
+          "cenario": "#714841",
           "imagem": null
         }
       ],
@@ -1291,7 +1323,7 @@
           "nome": "Preto, castanho ou cinza",
           "familia": "preto",
           "tecido": "#2a2623",
-          "cenario": "#c4bbaa",
+          "cenario": "#484442",
           "imagem": null
         }
       ],
@@ -1302,7 +1334,7 @@
         "casamento",
         "cerimonia"
       ],
-      "descricao": "Par de botões de punho entrelaçados, em dourado e preto, dentro da caixa.",
+      "descricao": "Par de botões de punho dourados, com uma gravata em esmalte vermelho, dentro da caixa.",
       "tecido": "",
       "inclui": [],
       "sinonimos": [
@@ -1337,11 +1369,11 @@
       "resumo": "Em caixa, prontos a oferecer.",
       "cores": [
         {
-          "id": "dourado",
-          "nome": "Dourado e preto",
+          "id": "dourado-e-vermelho",
+          "nome": "Dourado e vermelho",
           "familia": "dourado",
           "tecido": "#b98d5a",
-          "cenario": "#d5c4a1",
+          "cenario": "#c49f74",
           "imagem": null
         }
       ],

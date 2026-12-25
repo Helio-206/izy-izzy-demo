@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { cenarioDe } from "@/dominio/cor";
 import { somar, textoSoma } from "@/dominio/mensagem";
 import { chaveDe, contar, pedidoVazio } from "@/dominio/pedido";
 import { textoPreco } from "@/dominio/preco";
@@ -12,13 +11,13 @@ import { LETRAS } from "@/dominio/tamanhos";
 import { juntarVarios } from "@/estado/accoes";
 import { useCatalogo, useCliente, useNoNavegador } from "@/estado/loja";
 import { Amostras } from "../figura/Amostras";
-import { Cenario } from "../figura/Cenario";
 import { Comitiva, PADRINHOS_A_VISTA } from "../figura/Comitiva";
+import { Estudio } from "../figura/Estudio";
 import { Icone } from "../Icone";
 import { Quantos } from "../Quantos";
 import { escrever, useContextoDoPedido } from "../pedido/enviar";
 import { corDe } from "./cores";
-import { coresDoGrupo, DESCONTO_ACIMA_DE, escolhasVazias, grupoDoEndereco, grupoParaEndereco, linhasDoGrupo, PADRINHOS_NO_MAXIMO, paletasDoGrupo, TAMANHOS_DO_GRUPO, type Escolhas } from "./grupo";
+import { coresDoGrupo, DESCONTO_ACIMA_DE, escolhasVazias, grupoDoEndereco, grupoParaEndereco, linhasDoGrupo, PADRINHOS_NO_MAXIMO, paletasDoGrupo, TAMANHOS_DO_GRUPO, trajeDe, type Escolhas } from "./grupo";
 
 /** As cores podem vir no endereço, a partir da página inicial. Enquanto não se sabe, mostra-se o primeiro conjunto. */
 export const GrupoDoEndereco = () => <Suspense fallback={<div data-a-chegar="" className="contents"><MontarGrupo inicial={escolhasVazias} /></div>}><ComEndereco /></Suspense>;
@@ -32,7 +31,9 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
   const [primeiras] = useState(inicial);
   const [escolhas, setEscolhas] = useState(primeiras);
   const { tamanhos } = escolhas;
-  const mudar = (parte: Partial<Escolhas>) => setEscolhas((e) => ({ ...e, ...parte }));
+  /** Mexer nas cores dá um toque no varão, e os fatos baloiçam. */
+  const [toque, setToque] = useState(0);
+  const mudar = (parte: Partial<Escolhas>) => { setEscolhas((e) => ({ ...e, ...parte })); if (parte.noivo || parte.padrinhos) setToque((n) => n + 1); };
   useEffect(() => {
     if (escolhas === primeiras) return;
     const q = grupoParaEndereco(escolhas);
@@ -50,8 +51,7 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
   const pedido = { ...pedidoVazio, ocasiao: "casamento" as const, linhas: linhas.map((l) => ({ ...l, chave: chaveDe(l) })), notas: quantos + 1 > DESCONTO_ACIMA_DE ? `Somos ${quantos + 1} no grupo. Fazem preço de grupo?` : "" };
   const { ligacao } = escrever(pedido, contexto);
   const soma = textoSoma(somar(pedido, catalogo.produtos, catalogo.promocoes, contexto.agora));
-  const cenario = cenarioDe(corDe(padrinhos).tecido);
-  /** "Smoking Luar, 95.000 Kz": o que vai mesmo no pedido, porque a fotografia só mostra a cor. */
+  /** "Smoking Luar, 95.000 Kz": o que vai mesmo no pedido. */
   const modelo = (corId: string, doNoivo: boolean) => {
     const linha = linhasDoGrupo(catalogo, doNoivo ? { noivo: { cor: corId, tamanho: null }, padrinhos: { cor: "", tamanhos: [] } } : { noivo: { cor: "", tamanho: null }, padrinhos: { cor: corId, tamanhos: [null] } })[0];
     const p = linha && catalogo.produtos.find((x) => x.id === linha.produtoId);
@@ -80,11 +80,11 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <Cenario cor={cenario} data-por-baixo-do-topo="" data-partido="" className="deitado-solto sticky top-0 z-10 flex h-[calc(52*var(--svh))] min-h-[21rem] flex-col justify-end overflow-hidden lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
-        <h1 className="titulo margens relative z-30 mb-auto pt-2 text-[2.5rem] lg:pt-6 lg:text-[4.75rem]">Noivo e padrinhos</h1>
-        <Comitiva noivo={corDe(noivo).tecido} padrinhos={corDe(padrinhos).tecido} quantos={quantos} largura={quantos >= 3 ? (quantos > 4 ? 7.4 : 6.3) : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 9.4 : 8.3) : undefined} altura={quantos >= 3 ? 4.4 : quantos === 2 ? 3.4 : 2.9} prioridade className="comitiva-grande" />
+      <Estudio cor={corDe(padrinhos).tecido} luz="noite" data-por-baixo-do-topo="" data-partido="" className="deitado-solto sticky top-0 z-10 flex h-[calc(52*var(--svh))] min-h-[21rem] flex-col justify-end overflow-hidden lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
+        <h1 className="titulo margens relative z-30 mb-auto pt-1 text-[2.25rem] lg:pt-6 lg:text-[4.75rem]">Noivo e padrinhos</h1>
+        <Comitiva noivo={trajeDe(catalogo, noivo, true)} padrinhos={trajeDe(catalogo, padrinhos, false)} quantos={quantos} largura={quantos >= 3 ? 2.75 : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 4.2 : 3.6) : undefined} toque={toque} prioridade className="comitiva-grande" />
         {quantos > PADRINHOS_A_VISTA && <p className="absolute right-(--margem) bottom-3 z-30 rounded-full bg-branco px-3 py-1 text-sm font-semibold text-noite">e mais {quantos - PADRINHOS_A_VISTA}</p>}
-      </Cenario>
+      </Estudio>
 
       <div className="margens relative space-y-9 bg-branco pt-7 pb-12 lg:px-12 lg:pt-10 xl:px-16">
         <section aria-labelledby="prontas">
@@ -130,7 +130,7 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
             <button type="button" onClick={() => juntarVarios(linhas, `${contar(pedido)} fatos no pedido`, { ocasiao: "casamento" })} className="botao botao-contorno"><Icone nome="saco" />Juntar ao pedido</button>
           </div>
         </section>
-        <p className="text-[0.9375rem] text-noite-2">Os homens da fotografia vestem modelos diferentes, para veres a cor. No pedido, os padrinhos levam todos o mesmo. <Link href="/catalogo/noivos/" className="ligacao">Ver os modelos um a um</Link></p>
+        <p className="text-[0.9375rem] text-noite-2">O que vês pendurado é o que segue no pedido, na cor escolhida. <Link href="/catalogo/noivos/" className="ligacao">Ver os modelos um a um</Link></p>
       </div>
     </div>
   );

@@ -141,16 +141,6 @@ test.describe("o que se muda no painel chega a todo o lado", () => {
     expect((await guardado(page, "pedido")).linhas.reduce((s: number, l: { quantidade: number }) => s + l.quantidade, 0)).toBe(5);
   });
 
-  test("com o fato da abertura escondido, a página inicial mostra outro que existe", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await esconder(page, "Fato Marginal");
-    await abrir(page, "");
-    const abertura = page.getByRole("region", { name: "Abertura" });
-    await expect(abertura.getByText("Fato Marginal")).toHaveCount(0);
-    await abertura.getByRole("link", { name: /Kz\s?, ver Fato / }).click();
-    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/saiu do catálogo/);
-  });
-
   test("um artigo, uma cor ou um tamanho que acabam deixam o pedido coerente", async ({ page }) => {
     const linha = (produtoId: string, corId: string, tamanho: string) => ({ chave: `${produtoId}:${corId}:${tamanho}`, produtoId, corId, tamanho, quantidade: 1 });
     const pedido = (linhas: unknown[]) => ({ codigo: "IZ-241226-TEST", linhas, modo: "experimentar", zona: "", ocasiao: null, data: null, nome: "", notas: "" });

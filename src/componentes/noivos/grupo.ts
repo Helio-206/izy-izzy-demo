@@ -1,5 +1,6 @@
 import type { Catalogo } from "@/dominio/esquemas";
 import type { Escolha } from "@/dominio/pedido";
+import type { Traje } from "../figura/Comitiva";
 import { CORES_DO_GRUPO } from "./cores";
 import { PALETAS } from "./paletas";
 
@@ -8,11 +9,23 @@ export const PADRINHOS_NO_MAXIMO = 12;
 /** A marca respondeu em público que só faz desconto acima de quatro peças. */
 export const DESCONTO_ACIMA_DE = 4;
 
-/** O modelo dos noivos que tem esta cor. O smoking de lapela redonda vem primeiro, porque é o que se vê na fotografia. */
+/** O modelo dos noivos que tem esta cor. */
 function modeloCom({ produtos }: Pick<Catalogo, "produtos">, cor: string, preferidos: string[]): { produtoId: string; corId: string } | null {
   const noivos = produtos.filter((p) => p.visivel && p.categoria === "noivos" && p.cores.some((c) => c.id === cor));
   const p = preferidos.map((id) => noivos.find((x) => x.id === id)).find(Boolean) ?? noivos[0];
   return p ? { produtoId: p.id, corId: cor } : null;
+}
+
+const DO_NOIVO = ["smoking-luar"];
+const DOS_PADRINHOS = ["smoking-alvalade", "smoking-fortaleza"];
+/** O que se vê pendurado: o mesmo modelo que segue no pedido, com a cor do tecido que ele tem no catálogo. */
+export function trajeDe(catalogo: Pick<Catalogo, "produtos">, cor: string, noivo: boolean): Traje {
+  const m = modeloCom(catalogo, cor, noivo ? DO_NOIVO : DOS_PADRINHOS);
+  const p = catalogo.produtos.find((x) => x.id === m?.produtoId);
+  const tecido = p?.cores.find((c) => c.id === cor)?.tecido ?? CORES_DO_GRUPO.find((c) => c.id === cor)?.tecido ?? CORES_DO_GRUPO[0]!.tecido;
+  const recurso = noivo ? "xaile" : "bicocetim";
+  // Um modelo que a loja tenha posto só com fotografia não se sabe pintar: mostra-se o de recurso.
+  return p?.figura ? { figura: p.figura, tecido, partes: p.partes } : { figura: recurso, tecido };
 }
 
 /** Só se oferecem as cores que algum modelo à vista na loja tem. */
@@ -47,9 +60,9 @@ export function grupoDoEndereco(q: { get: (nome: string) => string | null }): Es
 /** Passa o grupo a linhas de pedido: uma para o noivo e uma por cada tamanho dos padrinhos. */
 export function linhasDoGrupo(catalogo: Pick<Catalogo, "produtos">, grupo: Grupo): (Escolha & { quantidade: number })[] {
   const linhas: (Escolha & { quantidade: number })[] = [];
-  const noivo = modeloCom(catalogo, grupo.noivo.cor, ["smoking-luar"]);
+  const noivo = modeloCom(catalogo, grupo.noivo.cor, DO_NOIVO);
   if (noivo) linhas.push({ ...noivo, tamanho: grupo.noivo.tamanho, quantidade: 1 });
-  const padrinho = modeloCom(catalogo, grupo.padrinhos.cor, ["smoking-alvalade", "smoking-fortaleza"]);
+  const padrinho = modeloCom(catalogo, grupo.padrinhos.cor, DOS_PADRINHOS);
   if (padrinho) {
     const porTamanho = new Map<string | null, number>();
     for (const t of grupo.padrinhos.tamanhos) porTamanho.set(t, (porTamanho.get(t) ?? 0) + 1);

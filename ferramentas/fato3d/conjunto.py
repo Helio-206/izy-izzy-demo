@@ -33,8 +33,8 @@ def algodao(nome, cor="#fbfbf9", rug=0.72, relevo=0.22, fio=0.00055, borda=None)
     return n.m
 
 
-def seda(nome, cor="#a5141f", nerv=0.00115, rug=0.34):
-    """seda da gravata: nervura em diagonal, riscas do mesmo vermelho e um brilho que corre"""
+def seda(nome, cor="#a5141f", nerv=0.00115, rug=0.34, fio=(0.55, 0.20, 0.16), padrao=None):
+    """seda da gravata: nervura em diagonal, riscas do mesmo tom (ou um desenho miúdo) e um brilho que corre. fio: a cor da risca fina"""
     n = N(nome)
     uv = n.n("UVMap", uv_map="uv").outputs[0]
     s = n.n("SeparateXYZ", i_0=uv)
@@ -47,12 +47,14 @@ def seda(nome, cor="#a5141f", nerv=0.00115, rug=0.34):
     r = conta(n, "FRACT", conta(n, "DIVIDE", q, 0.0225))
     f = conta(n, "MULTIPLY", conta(n, "GREATER_THAN", r, 0.16), conta(n, "LESS_THAN", r, 0.58))
     fino = conta(n, "MULTIPLY", conta(n, "GREATER_THAN", r, 0.72), conta(n, "LESS_THAN", r, 0.78))
+    if padrao:
+        f, fino = desenho(n, **padrao), 0.0
     m1 = n.n("Mix", data_type="RGBA", i_0=f)
     m1.inputs[6].default_value = (*[x * 1.25 + 0.004 for x in c], 1)
     m1.inputs[7].default_value = (*[x * 0.52 for x in c], 1)
     m2 = n.n("Mix", data_type="RGBA", i_0=conta(n, "MULTIPLY", fino, 0.75))
     n.liga(m1.outputs[2], m2.inputs[6])
-    m2.inputs[7].default_value = (0.55, 0.20, 0.16, 1)
+    m2.inputs[7].default_value = (*fio, 1)
     n.pr(
         Base_Color=m2.outputs[2],
         Roughness=conta(n, "ADD", rug - 0.04, conta(n, "MULTIPLY", f, 0.12)),

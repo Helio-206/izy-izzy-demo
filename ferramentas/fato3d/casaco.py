@@ -1,4 +1,4 @@
-"""O casaco: um botão de cada lado do que é preciso. Lapela em bico, dois botões, bolsos de pala, forro."""
+"""O casaco. O molde de base é o da cena: lapela em bico, dois botões, bolsos de pala. molde() troca-lhe as medidas para os outros modelos."""
 
 import numpy as np, sys
 from corpo import *
@@ -11,6 +11,12 @@ NUCA = np.array([0.080, 1.516])  # onde a lapela começa a virar; onde chega ao 
 FRENTE_BAIXO = np.array([(0.046, 0.824), (0.024, 0.857), (0.005, 0.897), (-0.010, 0.942), (-0.0165, 0.985), (-0.018, 1.03), (-0.018, 1.08), (-0.018, 1.135)])
 BAINHA = np.array([(0.046, 0.824), (0.072, 0.800), (0.103, 0.785), (0.140, 0.7775)])  # o canto redondo da frente, em baixo
 CAVA = dict(y=0.004, z=1.4025, ry=0.064, rz=0.0765)
+PERTO = (0.05, 0.55)  # até que ângulo a frente de cima passa por cima da de baixo, e em quanto se desfaz
+BASE = (0.03, 0.09)  # o mesmo para a lapela, em metros a partir do meio
+COMECA, QUEDA = 0.052, (0.02, 0.05)  # onde a lapela de baixo começa a ver-se
+PRESA = 0.045  # meia largura do que está preso pelos botões
+XAILE = None  # orla de fora da lapela redonda, ponto a ponto
+FUNDO = 0.7755  # altura da bainha, dos lados e atrás
 
 
 def ang(P):  # pontos vistos de frente (lado esquerdo dele, +x) → (theta,z)
@@ -33,7 +39,7 @@ def corpo(nu=330, ns=150):
     d[:, 0] -= 2 * np.pi  # u=1: esquerda dele (por cima); u=0: direita dele
     b = ang(curva(BAINHA, 40))
     q = np.linspace(b[-1, 0], np.pi, 60)[1:]
-    meia = np.r_[b, np.c_[q, np.full(len(q), 0.7755)]]
+    meia = np.r_[b, np.c_[q, np.full(len(q), FUNDO)]]
     baixo = np.r_[np.c_[-meia[:, 0], meia[:, 1]], np.c_[meia[::-1, 0] - 2 * np.pi, meia[::-1, 1]][1:]]
     tn = T.angulo(NUCA[0], NUCA[1])
     q = np.linspace(tn, np.pi, 60)
@@ -43,7 +49,7 @@ def corpo(nu=330, ns=150):
     g = grelha(*[reparte(c * esc, k) for c, k in ((baixo, nu), (d, ns), (e, ns), (cima, nu))]) / esc
     th, z = g[..., 0], g[..., 1]
     fr = np.minimum(np.abs(th), np.abs(th + 2 * np.pi))
-    perto = 1 - suave((fr - 0.05) / 0.55)
+    perto = 1 - suave((fr - PERTO[0]) / PERTO[1])
     cima_ = th < -np.pi
     h = np.where(cima_, 0.0030, -0.0016) * perto
     P = T.em(th, z, h)
@@ -86,6 +92,19 @@ D = (NUCA - QUEBRA) / np.linalg.norm(NUCA - QUEBRA)
 PERP = np.array([D[1], -D[0]])  # ao longo da quebra; para fora
 BICO = np.array([0.181, 1.458])
 DENTE = np.array([0.128, 1.4385])  # a ponta e o encontro com a gola
+PONTA = np.array([0.1415, 1.4745])  # a ponta da gola
+
+
+def molde(**k):
+    """troca medidas do molde: quebra, frente, bainha, bico, dente, ponta, perto, base, comeca, queda, presa, xaile"""
+    global QUEBRA, FRENTE_BAIXO, BAINHA, BICO, DENTE, PONTA, PERTO, BASE, COMECA, QUEDA, PRESA, XAILE, FUNDO, D, PERP
+    FUNDO = k.get("fundo", FUNDO)
+    m = lambda n, v: np.array(k[n], float) if n in k else v
+    QUEBRA, FRENTE_BAIXO, BAINHA = m("quebra", QUEBRA), m("frente", FRENTE_BAIXO), m("bainha", BAINHA)
+    BICO, DENTE, PONTA, XAILE = m("bico", BICO), m("dente", DENTE), m("ponta", PONTA), m("xaile", XAILE)
+    PERTO, BASE, COMECA, QUEDA, PRESA = (k.get(n, v) for n, v in (("perto", PERTO), ("base", BASE), ("comeca", COMECA), ("queda", QUEDA), ("presa", PRESA)))
+    D = (NUCA - QUEBRA) / np.linalg.norm(NUCA - QUEBRA)
+    PERP = np.array([D[1], -D[0]])
 
 
 def local(p):
@@ -94,6 +113,8 @@ def local(p):
 
 
 def lapela(nr=46, nt=110, por_baixo=False):
+    if XAILE is not None:
+        return lapela_redonda(nr, nt, por_baixo)
     (ab, rb), (ad, rd), (an, _) = local(BICO), local(DENTE), local(NUCA)
     LT = an
     a = np.linspace(0, ab, 200)
@@ -105,11 +126,28 @@ def lapela(nr=46, nt=110, por_baixo=False):
     rr = np.maximum(r, 0)
     baixo = np.interp(rr, fora, a)
     cima = np.where(rr < rd, LT + (ad - LT) * (rr / rd) ** 1.05, ad + (ab - ad) * (np.maximum(rr - rd, 0) / (rb - rd)) ** 0.92)
-    baixo = np.maximum(baixo, 0.052) if por_baixo else baixo
+    baixo = np.maximum(baixo, COMECA) if por_baixo else baixo
     t = np.linspace(0, 1, nt)[:, None]
     al = baixo + (cima - baixo) * t
-    r = np.repeat(r, nt, 0)
-    # a volta do rolo: por dentro, à volta e por fora
+    return enrola(al, np.repeat(r, nt, 0), LT, por_baixo)
+
+
+def lapela_redonda(nr=46, nt=110, por_baixo=False):
+    """a lapela do smoking: uma só curva, sem dente. Mede-se a largura a cada altura em vez de se cortar um bico"""
+    orla = np.array([local(p) for p in curva(XAILE, 160)])
+    adj, rdj = local(XAILE[-1])
+    LT = local(NUCA)[0]
+    q = np.linspace(-0.026, 1.0, nr + 14)[None, :]
+    s = np.maximum(q, 0)
+    t = np.linspace(0, 1, nt)[:, None]
+    comeco = COMECA if por_baixo else 0.0
+    al = comeco + (LT + (adj - LT) * s**1.05 - comeco) * t
+    largura = np.interp(al, orla[:, 0], orla[:, 1]) * (suave((al - comeco + 0.003) / 0.075) if por_baixo else 1.0)
+    return enrola(al, np.where(q < 0, q, s * largura), LT, por_baixo)
+
+
+def enrola(al, r, LT, por_baixo):
+    """dobra o pano na linha de quebra: por dentro, à volta do rolo e por fora, a pousar no peito"""
     f = np.clip(al / LT, 0, 1)
     ro = 0.0035 + 0.0055 * np.sin(np.pi * np.clip(f * 0.92 + 0.04, 0, 1)) ** 0.7  # raio do rolo, maior a meio
     s = r
@@ -117,20 +155,22 @@ def lapela(nr=46, nt=110, por_baixo=False):
     x = np.where(s < -ro * np.pi / 2, -(s + ro * np.pi / 2), np.where(s > ro * np.pi / 2, s - ro * np.pi / 2, 0))
     rx = x + ro * (1 - np.sin(volta))
     h = -ro * np.cos(volta)
-    assente = 0.0042 + 0.0 * r
+    assente = 0.0042
     h = np.where(s > ro * np.pi / 2, assente + (ro - assente) * np.exp(-((x / 0.022) ** 1.3)), h + 0.0)  # pousa devagar no peito
     XZ = QUEBRA + al[..., None] * D + rx[..., None] * PERP
     P = T.frente(XZ[..., 0], XZ[..., 1])
-    base = (-0.0016 if por_baixo else 0.0030) * (1 - suave((np.abs(XZ[..., 0]) - 0.03) / 0.09))
+    base = (-0.0016 if por_baixo else 0.0030) * (1 - suave((np.abs(XZ[..., 0]) - BASE[0]) / BASE[1]))
     nasce = suave(al / 0.055)
     h = (
         h * nasce
         + (0.0006 * np.sign(np.maximum(s, 0)) - 0.0012 - 0.0045 * (s < -0.001)) * (1 - nasce)
-        - (0.0062 * (1 - suave((al - 0.02) / 0.05)) if por_baixo else 0)
+        - (0.0062 * (1 - suave((al - QUEDA[0]) / QUEDA[1])) if por_baixo else 0)
     )
+    if por_baixo and QUEBRA[0] < -0.05:  # trespassado: some-se só onde a frente de cima a cobre, e não a uma altura certa
+        coberta = ((XZ * [-1, 1] - QUEBRA) * PERP).sum(-1)
+        h = h + 0.0062 * (1 - suave((al - QUEDA[0]) / QUEDA[1])) - 0.0095 * suave((coberta + 0.002) / 0.012)
     P = P + T.grad(P) * (h + base)[..., None]
-    uv = np.stack([al, r], -1)
-    return P, faces(*P.shape[:2]), uv
+    return P, faces(*P.shape[:2]), np.stack([al, r], -1)
 
 
 # ------------------------------------------------------------------ gola
@@ -138,7 +178,7 @@ def gola(np_=160, nc=36):
     """da ponta esquerda, pela nuca, à direita. c: do pé (dentro), pela dobra, até à orla de fora"""
     S = lambda x, y, z: np.array([x, y, z])
     k = np_ // 2 + 1
-    ponta = T.frente(0.1415, 1.4745, 0.0046)
+    ponta = T.frente(PONTA[0], PONTA[1], 0.0046)
     de = T.frente(DENTE[0] - 0.0005, DENTE[1] + 0.0022, 0.0046)
     dobra = curva(
         [
@@ -309,7 +349,7 @@ def corpo_vivo(V, F, uv, sem=2):
     x, y, z = V.T
     np.abs(np.arctan2(x, -y))
     fr = y < 0
-    preso = (z > 1.30) | (fr & (np.abs(x) < 0.045) & (z > 0.985)) | ((z > 1.17) & fr & (np.abs(x) < 0.15))
+    preso = (z > 1.30) | (fr & (np.abs(x) < PRESA) & (z > 0.985)) | ((z > 1.17) & fr & (np.abs(x) < 0.15))
     dentro = Campo(lambda P: CASACO.f(P) + 0.0085, V.min(0) - 0.05, V.max(0) + 0.05, 0.006)
     rng = np.random.default_rng(sem)
 

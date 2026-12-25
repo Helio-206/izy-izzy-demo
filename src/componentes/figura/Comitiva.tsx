@@ -1,39 +1,41 @@
 import type { CSSProperties } from "react";
 import type { Partes } from "@/dominio/esquemas";
-import { Figura, registo, semPartes } from "./Figura";
-import { GENTE } from "./gente";
+import { Figura } from "./Figura";
+import { Pendurado } from "./Pendurado";
 
-/** De quem está mais perto do noivo para quem está mais longe. */
-const PADRINHOS = ["marfim", "gala", "debrum", "abertura", "trespassado"];
-const SITIOS = [[1.6], [-1.6, 1.6], [-1.6, 1.6, -3], [-1.6, 1.6, -3, 3], [-1.6, 1.6, -3, 3, 4.3]];
-export const PADRINHOS_A_VISTA = PADRINHOS.length;
+/** Onde fica cada padrinho, em larguras de fato a contar do noivo: primeiro os que estão ao lado dele. */
+const SITIOS = [-0.68, 0.68, -1.26, 1.26, 1.76, -1.76];
+export const PADRINHOS_A_VISTA = SITIOS.length - 1;
 
 const PRETO = "#1f2024";
 export const DE_GALA: Partes = { lapela: PRETO, calca: PRETO, laco: PRETO };
 
-type Props = { noivo: string; padrinhos: string; quantos: number; /** Largura do quadro em cabeças. Mais pequena, as pontas saem da margem. */ largura?: number; /** A mesma medida, em ecrãs largos. */ noComputador?: number; altura?: number; prioridade?: boolean; className?: string };
+/** O que cada um veste: o fato, a cor dele e o que não segue essa cor. */
+export type Traje = { figura: string; tecido: string; partes?: Partes };
+type Props = { noivo: Traje; padrinhos: Traje; quantos: number; /** Quantos fatos cabem na largura do quadro. Com menos, as pontas saem da margem. */ largura?: number; noComputador?: number; toque?: number; prioridade?: boolean; className?: string };
 
-/** O noivo ao centro e os padrinhos à volta, cada grupo com a sua cor. */
-export function Comitiva({ noivo, padrinhos, quantos, largura, noComputador, altura = 4.55, prioridade, className = "" }: Props) {
+/** O noivo ao centro e os padrinhos à volta, todos pendurados no mesmo varão. */
+export function Comitiva({ noivo, padrinhos, quantos, largura, noComputador, toque, prioridade, className = "" }: Props) {
   const n = Math.min(PADRINHOS_A_VISTA, Math.max(0, quantos));
-  const sitios = n ? SITIOS[n - 1]! : [];
+  const sitios = SITIOS.slice(0, n).map((x) => (n === 1 ? Math.abs(x) : x));
   const [min, max] = [Math.min(0, ...sitios), Math.max(0, ...sitios)];
-  const meio = (min + max) / 2;
-  const larga = largura ?? max - min + 2.5;
-  const pessoa = (figura: string, x: number, tecido: string, partes: Partes, z: number) => {
-    const g = GENTE[figura]!;
-    const f = registo[figura]!;
+  const larga = largura ?? max - min + 1;
+  const pessoa = (chave: string, { figura, tecido, partes = DE_GALA }: Traje, x: number) => {
+    const longe = Math.abs(x);
     return (
-      <div key={figura} className="absolute transition-[left,opacity] duration-700 ease-mola" style={{ left: `calc(50% + ${(x - meio - g.cara / g.cabeca).toFixed(3)} * var(--cabeca))`, top: `calc(${g.desce} * var(--cabeca))`, width: `calc(${(f.largura / g.cabeca).toFixed(3)} * var(--cabeca))`, zIndex: z } as CSSProperties}>
-        <Figura nome={figura} tecido={tecido} partes={partes} prioridade={prioridade} medida="(min-width: 64rem) 26vw, 42vw" />
+      <div key={chave} className="comitiva__lugar" style={{ "--p": (x - (min + max) / 2).toFixed(3), "--e": (1 - longe * 0.075).toFixed(3), zIndex: 10 - Math.round(longe * 4) } as CSSProperties}>
+        <Pendurado figura={figura} toque={toque} style={{ "--larga": "100%", "--linha": "12.4%", animationDelay: `${(longe * 90).toFixed(0)}ms` } as CSSProperties}>
+          <Figura nome={figura} tecido={tecido} partes={partes} prioridade={prioridade} medida="(min-width: 64rem) 20vw, 38vw" className="w-full" />
+        </Pendurado>
       </div>
     );
   };
   return (
-    <div role="img" aria-label={n ? `Noivo com ${n} ${n === 1 ? "padrinho" : "padrinhos"}, vestidos nas cores escolhidas` : "Noivo vestido na cor escolhida"} className={`@container relative overflow-hidden ${className}`}>
-      <div className="comitiva relative mx-auto overflow-clip" style={{ "--larga": larga, "--larga-computador": noComputador ?? larga, height: `calc(${altura} * var(--cabeca))` } as CSSProperties}>
-        {sitios.map((x, i) => pessoa(PADRINHOS[i]!, x, padrinhos, PADRINHOS[i] === "marfim" || PADRINHOS[i] === "debrum" || PADRINHOS[i] === "trespassado" ? semPartes : { ...DE_GALA, calca: null }, 10 - Math.round(Math.abs(x))))}
-        {pessoa("noivo", 0, noivo, DE_GALA, 20)}
+    <div role="img" aria-label={n ? `Fato do noivo com ${n} ${n === 1 ? "fato de padrinho" : "fatos de padrinho"}, nas cores escolhidas` : "Fato do noivo na cor escolhida"} className={`comitiva ${className}`} style={{ "--largura": larga, "--largura-computador": noComputador ?? larga } as CSSProperties}>
+      <span className="vara" aria-hidden="true" />
+      <div className="comitiva__grupo">
+        {sitios.map((x, i) => pessoa(`p${i}`, padrinhos, x))}
+        {pessoa("noivo", noivo, 0)}
       </div>
     </div>
   );

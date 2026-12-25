@@ -231,7 +231,7 @@ class Cena:
     def poe(s, t):
         for g, e in s.pais.items():
             e.matrix_world = matriz(g, t, s.P)
-        for g, a, b in (("camisa", 0.40, 0.78), ("gravata", 0.34, 0.70)):
+        for g, a, b in (("camisa", 0.40, 0.78), ("gravata", 0.34, 0.70), ("sapato_e", 0.34, 0.60), ("sapato_d", 0.36, 0.62)):
             for o in s.O.get(g, []):
                 k = o.data.shape_keys
                 if k:

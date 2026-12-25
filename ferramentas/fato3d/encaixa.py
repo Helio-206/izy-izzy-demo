@@ -159,27 +159,33 @@ def botao_punho():
 ABERTA = {}
 
 
-def veste():
-    J, C, S, G, K, B, X, L = [le(n) for n in ("casaco", "colete", "camisa", "gravata", "calcas", "cinto", "sapatos", "lenco")]
+def veste(casaco="casaco", colete=True, pescoco="gravata", lenco=True, camisa=True, sapatos="sapatos", decote=1.262):
+    """veste um conjunto. decote: a altura a que a gravata se mete por baixo do que está à frente dela"""
+    ABERTA.clear()
+    J, K, B, X = [le(n) for n in (casaco, "calcas", "cinto", sapatos)]
+    C = le("colete") if colete else {}
+    S = le("camisa") if camisa else {}
+    G = le(pescoco) if pescoco else {}
+    L = le("lenco") if lenco else {}
     R = {}
     tronco = lambda V: np.abs(V[:, 0]) < 0.225
     rj = limite([(J["corpo"][0], J["corpo"][1])], 0.0026, 0.0012)
     for k in C:
         C[k][0] = mete(C[k][0], rj, lambda V: V[:, 2] < 1.50) if k in ("frente", "costas") else C[k][0]
-    for k in ("frente", "costas"):
+    for k in ("frente", "costas") if colete else ():
         C[k][0] = sob(C[k][0], np.r_[C["frente"][1], C["costas"][1]], [(J["corpo"][0], J["corpo"][1], "tronco")], 0.0036, 0.02, 2, lambda V: V[:, 2] > 1.36)
     # os pormenores do colete seguem o pano
-    C0 = le("colete")
-    lv = leva_com(C0["frente"][0], C["frente"][0], np.r_[C["frente"][1], C["costas"][1]])
-    for k in C:
-        if k not in ("frente", "costas"):
-            C[k][0] = lv(C[k][0])
-    rc = limite([(C["frente"][0], C["frente"][1]), (C["costas"][0], C["costas"][1])], 0.0024, 0.0010)
-    rr = np.minimum(rj, rc)
+    rr = rj
+    if colete:
+        C0 = le("colete")
+        lv = leva_com(C0["frente"][0], C["frente"][0], np.r_[C["frente"][1], C["costas"][1]])
+        for k in C:
+            if k not in ("frente", "costas"):
+                C[k][0] = lv(C[k][0])
+        rr = np.minimum(rj, limite([(C["frente"][0], C["frente"][1]), (C["costas"][0], C["costas"][1])], 0.0024, 0.0010))
     # cinto e cós por baixo do colete
-    {k: v[0].copy() for k, v in B.items()}
     for k in B:
-        B[k][0] = mete(B[k][0], rr - (0.0 if k != "fivela" else 0.0), None, 8.0)
+        B[k][0] = mete(B[k][0], rr, None, 8.0)
     rb = limite([(B["tira"][0], B["tira"][1])], 0.0, 0.0004)
     zona = lambda V: V[:, 2] > 0.90
     for k in K:
@@ -187,79 +193,89 @@ def veste():
             K[k][0] = mete(K[k][0], rr, None, 8.0)
         else:
             K[k][0] = mete(mete(K[k][0], rb, zona, 8.0), rr, zona, 8.0)
+    # o laço dos atacadores fica apertado por baixo da calça; à solta, furava a bainha
+    for l in "ed":
+        for p in ("atacador",):
+            k = f"{p}_{l}"
+            if k in X:
+                ABERTA["sapatos/" + k] = X[k][0].copy()
+                X[k][0] = sob(X[k][0], X[k][1], [(K["perna_" + l][0], K["perna_" + l][1], "membro")], 0.0042, 0.034, 5, None, 0.012)
     cos = [(K[k][0], K[k][1]) for k in ("cos_e", "cos_d", "perna_e", "perna_d")]
     rk = limite([(V, F[(V[F][..., 2].mean(1) > 0.86)]) for V, F in cos], 0.0024, 0.0010)
-    # a gravata entre a camisa e o colete
-    for k in ("pa", "tras", "volta"):
-        ABERTA["gravata/" + k] = G[k][0].copy()
-    fr = C["frente"]
-    m = fr[0][fr[1]][..., 1].mean(1) < 0
-    from scipy.spatial import cKDTree
+    # a gravata entre a camisa e o que estiver à frente dela: o colete, ou o próprio casaco
+    for k in G:
+        if k != "no":
+            ABERTA["gravata/" + k] = G[k][0].copy()
+    if "pa" in G:
+        fr = C["frente"] if colete else J["corpo"]
+        m = fr[0][fr[1]][..., 1].mean(1) < 0
+        from scipy.spatial import cKDTree
 
-    q = fr[0][fr[1][m]].reshape(-1, 3)
-    q = q[(np.abs(q[:, 0]) < 0.075)]
-    arv = cKDTree(q[:, [0, 2]])
-    for k in ("pa", "tras"):
-        V = G[k][0]
-        d, i = arv.query(V[:, [0, 2]], k=6)
-        w = np.exp(-((d / 0.004) ** 2)) + 1e-9
-        yw = (q[i, 1] * w).sum(1) / w.sum(1)
-        alvo = yw + (0.0040 if k == "pa" else 0.0066)
-        z = V[:, 2]
-        perto = suave((1.262 - z) / 0.030) * (d[:, 0] < 0.012)
-        V[:, 1] = np.where(perto > 0, V[:, 1] * (1 - perto) + np.maximum(V[:, 1], alvo) * perto, V[:, 1])
-    for k in ("pa",):
-        V = G[k][0]
+        q = fr[0][fr[1][m]].reshape(-1, 3)
+        q = q[(np.abs(q[:, 0]) < 0.075)]
+        arv = cKDTree(q[:, [0, 2]])
+        for k in ("pa", "tras"):
+            V = G[k][0]
+            d, i = arv.query(V[:, [0, 2]], k=6)
+            w = np.exp(-((d / 0.004) ** 2)) + 1e-9
+            yw = (q[i, 1] * w).sum(1) / w.sum(1) if colete else np.max(q[i, 1], 1)
+            alvo = yw + (0.0040 if k == "pa" else 0.0066)
+            perto = suave((decote - V[:, 2]) / 0.030) * (d[:, 0] < 0.012)
+            V[:, 1] = np.where(perto > 0, V[:, 1] * (1 - perto) + np.maximum(V[:, 1], alvo) * perto, V[:, 1])
     # a camisa por dentro de tudo
-    rs = np.minimum(np.minimum(rr, rk), rb - 0.0030)
-    rg = limite([(G["pa"][0], G["pa"][1]), (G["tras"][0], G["tras"][1])], 0.0030, 0.0010)
-    rg[int((1.445 - Z0) / DZ) :] = np.inf
-    S0 = S["corpo"][0].copy()
-    q = S0.copy()
-    z = q[:, 2]
-    q[:, 2] = np.where(z < 0.985, 0.985 - (0.985 - z) * 0.42, z)
-    ec = 1 - 0.20 * suave((1.0 - z) / 0.075)
-    q[:, 0] *= ec
-    q[:, 1] = YC + (q[:, 1] - YC) * ec
-    S["corpo"][0] = mete(mete(q, rs, lambda V: tronco(V) & (V[:, 2] < 1.47), 5.0), rg, lambda V: V[:, 1] < 0, 5.0)
-    S["corpo"][0] = sob(
-        S["corpo"][0],
-        S["corpo"][1],
-        [(C["frente"][0], np.r_[C["frente"][1], C["costas"][1]], "tronco"), (J["corpo"][0], J["corpo"][1], "tronco")],
-        0.0036,
-        0.02,
-        3,
-        lambda V: V[:, 2] > 1.33,
-    )
-    lv = leva_com(S0, S["corpo"][0], S["corpo"][1])
-    ABERTA["camisa/corpo"] = S0
-    for k in ("carcela", "botoes", "linha"):
-        ABERTA["camisa/" + k] = S[k][0].copy()
-        S[k][0] = lv(S[k][0])
-    for l in "ed":
-        m = [(J["manga_" + l][0], J["manga_" + l][1], "membro")]
-        ABERTA["camisa/manga_" + l] = S["manga_" + l][0].copy()
-        S["manga_" + l][0] = sob(S["manga_" + l][0], S["manga_" + l][1], m, 0.0040, 0.030, 4)
-        ABERTA["camisa/punho_" + l] = S["punho_" + l][0].copy()
-        S["punho_" + l][0] = sob(S["punho_" + l][0], S["punho_" + l][1], m, 0.0036, 0.02, 2)
-    ABERTA["camisa/folha"] = S["folha"][0].copy()
-    S["folha"][0] = sob(
-        S["folha"][0], S["folha"][1], [(J[k][0], J[k][1], "tronco") for k in ("gola", "lapela_e", "lapela_d", "corpo")], 0.0050, 0.026, 5, None, 0.012, 40
-    )
-    from pano import alisa
+    if camisa:
+        rs = np.minimum(np.minimum(rr, rk), rb - 0.0030)
+        rg = limite([(G["pa"][0], G["pa"][1]), (G["tras"][0], G["tras"][1])], 0.0030, 0.0010) if "pa" in G else np.full((NZ, NT), np.inf)
+        rg[int((1.445 - Z0) / DZ) :] = np.inf
+        S0 = S["corpo"][0].copy()
+        q = S0.copy()
+        z = q[:, 2]
+        q[:, 2] = np.where(z < 0.985, 0.985 - (0.985 - z) * 0.42, z)
+        ec = 1 - 0.20 * suave((1.0 - z) / 0.075)
+        q[:, 0] *= ec
+        q[:, 1] = YC + (q[:, 1] - YC) * ec
+        S["corpo"][0] = mete(mete(q, rs, lambda V: tronco(V) & (V[:, 2] < 1.47), 5.0), rg, lambda V: V[:, 1] < 0, 5.0)
+        S["corpo"][0] = sob(
+            S["corpo"][0],
+            S["corpo"][1],
+            ([(C["frente"][0], np.r_[C["frente"][1], C["costas"][1]], "tronco")] if colete else []) + [(J["corpo"][0], J["corpo"][1], "tronco")],
+            0.0036,
+            0.02,
+            3,
+            lambda V: V[:, 2] > 1.33,
+        )
+        lv = leva_com(S0, S["corpo"][0], S["corpo"][1])
+        ABERTA["camisa/corpo"] = S0
+        for k in ("carcela", "botoes", "linha"):
+            ABERTA["camisa/" + k] = S[k][0].copy()
+            S[k][0] = lv(S[k][0])
+        for l in "ed":
+            m = [(J["manga_" + l][0], J["manga_" + l][1], "membro")]
+            ABERTA["camisa/manga_" + l] = S["manga_" + l][0].copy()
+            S["manga_" + l][0] = sob(S["manga_" + l][0], S["manga_" + l][1], m, 0.0040, 0.030, 4)
+            ABERTA["camisa/punho_" + l] = S["punho_" + l][0].copy()
+            S["punho_" + l][0] = sob(S["punho_" + l][0], S["punho_" + l][1], m, 0.0036, 0.02, 2)
+        ABERTA["camisa/folha"] = S["folha"][0].copy()
+        S["folha"][0] = sob(
+            S["folha"][0], S["folha"][1], [(J[k][0], J[k][1], "tronco") for k in ("gola", "lapela_e", "lapela_d", "corpo")], 0.0050, 0.026, 5, None, 0.012, 40
+        )
+        from pano import alisa
 
-    S["folha"][0] = alisa(S["folha"][0], S["folha"][1], 14)
-    ABERTA["camisa/pe"] = S["pe"][0].copy()
-    q = S["pe"][0]
-    np.hypot(q[:, 0], q[:, 1] - 0.004)
-    lado_ = suave((np.abs(q[:, 0]) - 0.030) / 0.02) * suave((0.045 - q[:, 1]) / 0.03)
-    q = q.copy()
-    q[:, 0] -= np.sign(q[:, 0]) * 0.0055 * lado_
-    S["pe"][0] = q
-    G["volta"][0] = sob(G["volta"][0], G["volta"][1], [(S["folha"][0], S["folha"][1], "tronco")], 0.0046, 0.02, 4)
+        S["folha"][0] = alisa(S["folha"][0], S["folha"][1], 14)
+        ABERTA["camisa/pe"] = S["pe"][0].copy()
+        q = S["pe"][0]
+        np.hypot(q[:, 0], q[:, 1] - 0.004)
+        lado_ = suave((np.abs(q[:, 0]) - 0.030) / 0.02) * suave((0.045 - q[:, 1]) / 0.03)
+        q = q.copy()
+        q[:, 0] -= np.sign(q[:, 0]) * 0.0055 * lado_
+        S["pe"][0] = q
+        if "volta" in G:
+            G["volta"][0] = sob(G["volta"][0], G["volta"][1], [(S["folha"][0], S["folha"][1], "tronco")], 0.0046, 0.02, 4)
     for g, D in dict(casaco=J, lenco=L, colete=C, gravata=G, camisa=S, cinto=B, calcas=K, sapatos=X).items():
         for k, v in D.items():
             R[f"{g}/{k}"] = v
+    if not camisa:
+        return R
     # botões de punho
     P, _, _, (o, n, d) = CA.punho()
     y = -d
@@ -274,16 +290,19 @@ def veste():
     return R
 
 
+def guarda_conjunto(arq, R):
+    assert all(np.isfinite(v[0]).all() for v in R.values()), "há pontos perdidos"
+    np.savez(
+        arq,
+        **{k + "|" + n: x for k, (V, F, uv) in R.items() for n, x in (("V", V), ("F", F), ("uv", uv))},
+        **{k + "|A": v for k, v in ABERTA.items() if k in R},
+    )
+
+
 if __name__ == "__main__":
     import time
 
     t = time.time()
     R = veste()
-    np.savez(
-        __import__("sys").argv[1] if len(__import__("sys").argv) > 1 else "malhas/conjunto.npz",
-        **{k + "|" + n: x for k, (V, F, uv) in R.items() for n, x in (("V", V), ("F", F), ("uv", uv))},
-        **{k + "|A": v for k, v in ABERTA.items()},
-    )
-    print(
-        len(R), "peças", sum(len(v[0]) for v in R.values()), "pontos", round(time.time() - t, 1), "s", [k for k, v in R.items() if not np.isfinite(v[0]).all()]
-    )
+    guarda_conjunto("malhas/conjunto.npz", R)
+    print(len(R), "peças", sum(len(v[0]) for v in R.values()), "pontos", round(time.time() - t, 1), "s")

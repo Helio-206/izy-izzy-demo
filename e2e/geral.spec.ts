@@ -41,7 +41,7 @@ test.describe("todas as páginas", () => {
     await p.goto("peca/smoking-luar/");
     await expect(p.getByRole("heading", { level: 1 })).toHaveText("Smoking Luar");
     await expect(p.getByText("95.000 Kz").first()).toBeVisible();
-    await expect(p.getByRole("img", { name: "Smoking Luar, marfim" })).toBeVisible();
+    await expect(p.getByRole("img", { name: "Smoking Luar, bordeaux" })).toBeVisible();
     await c.close();
   });
 });
@@ -65,7 +65,7 @@ test("a mensagem do WhatsApp já vai certa no HTML, para quem toca antes de o Ja
 
 test("ao partilhar um fato, a ligação mostra esse fato e não a loja em geral", async ({ request, baseURL }) => {
   const vistas = new Set<string>();
-  for (const [rota, titulo, dentro] of [["peca/fato-baia/", "Fato Baía", "seis botões"], ["peca/sapato-oxford/", "Sapato Oxford", ""], ["noivos/", "Noivo e padrinhos", "padrinhos"], ["painel/", "Painel da loja", "preços"], ["", "Veste a tua elegância", "WhatsApp"]] as const) {
+  for (const [rota, titulo, dentro] of [["peca/fato-baia/", "Fato Baía", "risca de giz"], ["peca/sapato-oxford/", "Sapato Oxford", ""], ["noivos/", "Noivo e padrinhos", "padrinhos"], ["painel/", "Painel da loja", "preços"], ["", "Veste a tua elegância", "WhatsApp"]] as const) {
     const html = await (await request.get(rota)).text();
     const meta = (p: string) => new RegExp(`<meta property="og:${p}" content="([^"]*)"`).exec(html)?.[1] ?? "";
     expect(meta("title"), rota).toBe(titulo);

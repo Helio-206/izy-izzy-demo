@@ -8,19 +8,17 @@ import { LETRAS } from "@/dominio/tamanhos";
 import { mudarLinha, mudarQuantidade, retirar } from "@/estado/accoes";
 import { Preco } from "../catalogo/Preco";
 import { ligacaoPeca } from "../catalogo/ligacao";
-import { Cenario } from "../figura/Cenario";
-import { ImagemDaCor } from "../figura/ImagemDaCor";
+import { Miniatura } from "../figura/Miniatura";
 import { Icone } from "../Icone";
 import { Quantos } from "../Quantos";
 
 export function LinhaDoPedido({ linha, produto, preco, mudou }: { linha: Linha; produto: Produto; preco: PrecoFinal; /** A cor ou o tamanho escolhidos deixaram de existir. */ mudou: boolean }) {
   const cor = produto.cores.find((c) => c.id === linha.corId) ?? produto.cores[0]!;
   const id = `linha-${linha.chave.replace(/[^a-z0-9]/gi, "-")}`;
-  const solta = produto.categoria === "acessorios";
   return (
     <li className="flex gap-4 py-5" data-linha={linha.chave}>
       <Link href={ligacaoPeca(produto, cor.id)} tabIndex={-1} aria-hidden="true" className="shrink-0">
-        <Cenario cor={cor.cenario} className={`relative flex h-40 w-30 justify-center overflow-hidden ${solta ? "items-center p-3" : "items-start pt-3"}`}><ImagemDaCor produto={produto} cor={cor} alt="" className={solta ? "w-full" : "w-24"} /></Cenario>
+        <Miniatura produto={produto} cor={cor} className="h-44 w-30" />
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">

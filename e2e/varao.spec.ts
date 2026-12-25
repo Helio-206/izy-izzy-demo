@@ -1,0 +1,89 @@
+import { expect, test, type Page } from "@playwright/test";
+import { abrir } from "./apoio";
+
+const varao = (page: Page) => page.getByRole("region", { name: "Para onde vais?" });
+const nome = (page: Page) => varao(page).getByRole("heading", { level: 3 });
+/** Traz o varão ao ecrã e espera que ele sossegue. */
+async function chegar(page: Page) {
+  await abrir(page, "");
+  await page.locator(".varao__palco").evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }));
+  await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible();
+}
+
+test.describe("o varão da página inicial", () => {
+  test("passa-se a mão e o fato que chega ao meio diz quem é", async ({ page }) => {
+    await chegar(page);
+    await expect(nome(page)).toHaveText("Fato Ilha");
+    await page.locator(".varao__regua").evaluate((r) => r.scrollTo({ left: r.children[0]!.clientWidth * 2, behavior: "instant" }));
+    await expect(nome(page)).toHaveText("Smoking Luar");
+    await expect(varao(page).getByText("95.000 Kz")).toBeVisible();
+    await varao(page).getByRole("link", { name: "Ver este fato" }).click();
+    await expect(page).toHaveURL(/peca\/smoking-luar\//);
+  });
+
+  test("o primeiro toque num fato do lado trá-lo ao meio, o segundo abre-o", async ({ page }) => {
+    await chegar(page);
+    const q = (await page.locator(".varao__regua").boundingBox())!;
+    const passo = await page.locator(".varao__regua li").first().evaluate((l) => l.clientWidth);
+    await page.mouse.click(q.x + q.width / 2 + passo * 0.95, q.y + q.height / 2);
+    await expect(nome(page)).toHaveText("Fato Maianga");
+    await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible();
+    await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2);
+    await expect(page).toHaveURL(/peca\/fato-maianga\//);
+  });
+
+  test("dizer para onde se vai deixa no varão só os que servem", async ({ page }) => {
+    await chegar(page);
+    const fatos = varao(page).getByRole("list", { name: "Fatos no varão" }).getByRole("listitem");
+    await expect(fatos).toHaveCount(10);
+    await varao(page).getByRole("button", { name: "Vou casar" }).click();
+    await expect(fatos).toHaveCount(3);
+    await expect(nome(page)).toHaveText("Smoking Luar");
+    await varao(page).getByRole("button", { name: "Está calor" }).click();
+    await expect(fatos).toHaveCount(1);
+    await expect(nome(page)).toHaveText("Safari Quissama");
+    await varao(page).getByRole("button", { name: "Todos" }).click();
+    await expect(fatos).toHaveCount(10);
+    await expect(nome(page)).toHaveText("Fato Ilha");
+  });
+
+  test("com o teclado anda-se de fato em fato e o Enter abre", async ({ page }) => {
+    await chegar(page);
+    await varao(page).getByRole("link", { name: "Fato Ilha, azul-real" }).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(nome(page)).toHaveText("Smoking Luar");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/peca\/smoking-luar\//);
+  });
+
+  test("o que a loja esconde sai do varão", async ({ page }) => {
+    await abrir(page, "painel/");
+    await page.getByRole("switch", { name: "Mostrar Fato Ilha na loja" }).press("Space");
+    await chegar(page);
+    await expect(nome(page)).toHaveText("Fato Maianga");
+    await expect(varao(page).getByRole("link", { name: /Fato Ilha/ })).toHaveCount(0);
+  });
+
+  test("com a poupança de dados ligada, vêm só as poses essenciais; e nada antes de se chegar perto", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } }));
+    const pedidas = new Set<string>();
+    page.on("request", (r) => { if (/img\/varao\//.test(r.url())) pedidas.add(r.url()); });
+    await abrir(page, "");
+    await page.waitForTimeout(900);
+    expect(pedidas.size).toBe(0);
+    await page.locator(".varao__palco").evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }));
+    await expect.poll(() => pedidas.size).toBeGreaterThan(10);
+    await page.waitForTimeout(1500);
+    expect(pedidas.size).toBeLessThanOrEqual(70);
+  });
+
+  test("o varão desenha-se mesmo: há fatos de um lado ao outro", async ({ page }) => {
+    await chegar(page);
+    await expect.poll(() => page.locator(".varao__palco canvas").evaluate((c: HTMLCanvasElement) => {
+      const x = c.getContext("2d")!, meia = Math.round(c.height * 0.4);
+      const cheia = (de: number, ate: number) => { const d = x.getImageData(Math.round(c.width * de), meia, Math.max(1, Math.round(c.width * (ate - de))), 1).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]! > 200) n++; return n > 4; };
+      return [cheia(0.4, 0.6), cheia(0.62, 1)];
+    }), { timeout: 15_000 }).toEqual([true, true]);
+  });
+});
