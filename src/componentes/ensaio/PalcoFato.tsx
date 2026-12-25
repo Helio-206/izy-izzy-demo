@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ficheiro } from "@/caminho";
 import type { Cor } from "@/dominio/esquemas";
-import { ABRE, balanco, camadas, FECHA, naLinha, ordemDeCarga, percurso, quantosCarregar, SOSSEGO, type Fase, type Rede } from "@/dominio/percurso";
+import { ABRE, balanco, camadas, FECHA, naLinha, ordemDeCarga, percurso, quantosCarregar, SOSSEGO, vizinhos, type Fase, type Rede } from "@/dominio/percurso";
 import fato from "@/gerado/fato.json";
 import { Amostras } from "../figura/Amostras";
 import { CAIXA, GRAVATA, LETRAS } from "../marca/formas";
@@ -17,6 +17,8 @@ const MODOS: Modo[] = ["r", "l"];
 /** Acima disto usa-se o quadro largo. Tem de ser igual ao que está em fato.css. */
 const LARGO = "(min-aspect-ratio: 11/10)";
 const N = fato.quadros;
+/** Quantos quadros se têm já abertos para cada lado. Abrir um demora; guardá-los todos abertos enchia a memória do telemóvel. */
+const JANELA = 9;
 const quadro = (m: Modo, i: number) => ficheiro(`/img/fato/${m}/${String(i).padStart(3, "0")}.webp`);
 const parado = (m: Modo, nome: string, l: number) => ficheiro(`/img/fato/${m}-${nome}-${l}.webp`);
 const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,34 +67,63 @@ export function PalcoFato({ cores }: { cores: Pick<Cor, "id" | "nome" | "tecido"
     const ctx = c.getContext("2d")!;
     const largo = matchMedia(LARGO);
     let modo: Modo = largo.matches ? "l" : "r";
-    let quadros: (HTMLImageElement | null)[] = [];
-    let vez = 0, k = 0, relogio = 0, antes = 0, desenhado = "", mostra = 0, faseAgora: Fase = "chegada", forca: 0 | 1 = 0, pendurado = Infinity;
+    /** Os ficheiros, como vieram da rede, e os que já estão abertos e prontos a desenhar. */
+    let quadros: (Blob | null)[] = [];
+    const abertos = new Map<number, ImageBitmap>();
+    const aAbrir = new Set<number>();
+    let vez = 0, k = 0, relogio = 0, antes = 0, desenhado = "", mostra = 0, faseAgora: Fase = "chegada", forca: 0 | 1 = 0, pendurado = Infinity, deslizou = false, sentido: 1 | -1 = 1, libertar = () => {};
 
     const desenhar = () => {
       // Quieto e fechado, mostra-se a imagem parada, que tem mais pormenor.
       f.toggleAttribute("data-quieto", k < 0.0005);
       f.toggleAttribute("data-todo-aberto", k > 0.9995 && Boolean(quadros[N - 1]));
-      const partes = camadas(mostra, (n) => Boolean(quadros[n]), N);
+      const partes = camadas(mostra, (n) => abertos.has(n), N);
       const quais = partes.map(([i, peso]) => `${i}:${peso.toFixed(2)}`).join();
       if (!quais || quais === desenhado) return;
       desenhado = quais;
       partes.forEach(([i, peso], n) => {
         ctx.globalCompositeOperation = n ? "lighter" : "copy";
         ctx.globalAlpha = peso;
-        ctx.drawImage(quadros[i]!, 0, 0, c.width, c.height);
+        ctx.drawImage(abertos.get(i)!, 0, 0, c.width, c.height);
       });
     };
+    /** Abre à parte, sem empatar a página, os quadros à volta do que se está a ver, e larga os que ficaram longe. */
+    const preparar = () => {
+      const centro = Math.round(k * (N - 1));
+      for (const [i, b] of abertos) if (Math.abs(i - centro) > JANELA + 3) { b.close(); abertos.delete(i); }
+      for (const i of vizinhos(centro, sentido, JANELA, N)) {
+        if (aAbrir.size >= 4) return;
+        const ficheiro = quadros[i];
+        if (!ficheiro || abertos.has(i) || aAbrir.has(i)) continue;
+        const minha = vez;
+        aAbrir.add(i);
+        createImageBitmap(ficheiro).then((b) => {
+          aAbrir.delete(i);
+          if (minha !== vez) { b.close(); return; }
+          abertos.set(i, b);
+          acordar();
+          preparar();
+        }, () => { aAbrir.delete(i); quadros[i] = null; });
+      }
+    };
+    // As medidas só se tiram quando a página muda de tamanho: perguntá-las a cada quadro obrigava o navegador a refazer as contas todas.
+    const medida = { topo: 0, curso: 0 };
+    const medir = () => { medida.topo = p.getBoundingClientRect().top + scrollY; medida.curso = p.offsetHeight - f.clientHeight; acordar(); };
+    // E só se escreve nos elementos que mudam mesmo.
+    const um = <T extends Element>(q: string) => f.querySelector<T & ElementCSSInlineStyle>(q)!;
+    const peca = { escuro: um(".fato__escuro"), letras: um(".fato__letras g"), chao: um(".fato__chao"), imagem: um(".fato__imagem") };
+    const costuras = [...f.querySelectorAll<SVGElement>(".fato__toques")];
+    let cosido = -1, solto = -1;
     const ponto = () => {
       if (semMovimento()) return { abertura: forca, costura: 0, fase: (forca ? "aberto" : "chegada") as Fase, parte: 0 };
-      const caixa = p.getBoundingClientRect();
-      const curso = caixa.height - f.clientHeight;
-      const parte = curso > 40 ? -caixa.top / curso : 0;
+      const parte = medida.curso > 40 ? (scrollY - medida.topo) / medida.curso : 0;
       return { ...percurso(parte), parte };
     };
     const passo = (t: number) => {
       const a = ponto();
-      const havia = quadros[0] || quadros[N - 1];
-      const alvo = havia ? a.abertura : 0;
+      if (a.parte > 0.004 && !deslizou) { deslizou = true; libertar(); }
+      const alvo = abertos.size ? a.abertura : 0;
+      if (alvo !== k) sentido = alvo > k ? 1 : -1;
       const dt = Math.min(64, t - antes);
       antes = t;
       k = semMovimento() ? alvo : k + (alvo - k) * (1 - Math.exp(-dt / 70));
@@ -101,16 +132,24 @@ export function PalcoFato({ cores }: { cores: Pick<Cor, "id" | "nome" | "tecido"
       const inteiro = Math.round(k * (N - 1));
       mostra = k !== alvo ? k * (N - 1) : mostra + (inteiro - mostra) * (1 - Math.exp(-dt / 60));
       if (Math.abs(inteiro - mostra) < 0.02) mostra = inteiro;
-      f.style.setProperty("--k", k.toFixed(4));
-      f.style.setProperty("--costura", a.costura.toFixed(4));
       // Enquanto espera, o fato baloiça na linha; assim que se desliza, sossega.
       const segundos = semMovimento() ? SOSSEGO : (t - pendurado) / 1000;
-      f.style.setProperty("--prumo", (balanco(segundos) * Math.max(0, 1 - a.parte / 0.04)).toFixed(3));
-      const { x, y, angulo } = naLinha(fato.modos[modo].pespontos[0]!, fato.modos[modo].largura / fato.modos[modo].altura, a.costura);
-      agulha.current!.style.cssText = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%;rotate:${angulo}deg;opacity:${a.costura > 0.01 && a.costura < 0.995 && k < 0.05 ? 1 : 0}`;
+      const prumo = balanco(segundos) * Math.max(0, 1 - a.parte / 0.04);
+      peca.escuro.style.opacity = Math.min(1, k * 2).toFixed(3);
+      peca.letras.style.opacity = (1 - k * 0.93).toFixed(3);
+      peca.chao.style.opacity = Math.max(0, 1 - k * 3.5).toFixed(3);
+      peca.chao.style.translate = `${(-1.5 * prumo).toFixed(2)}cqh 0`;
+      peca.imagem.style.rotate = `${prumo.toFixed(3)}deg`;
+      const longe = Math.max(0, 1 - k * 12);
+      if (a.costura !== cosido || longe !== solto) {
+        cosido = a.costura; solto = longe;
+        for (const c of costuras) { c.style.setProperty("--costura", cosido.toFixed(4)); c.style.setProperty("--solto", solto.toFixed(3)); }
+        const { x, y, angulo } = naLinha(fato.modos[modo].pespontos[0]!, fato.modos[modo].largura / fato.modos[modo].altura, cosido);
+        agulha.current!.style.cssText = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%;rotate:${angulo}deg;opacity:${cosido > 0.01 && cosido < 0.995 && k < 0.05 ? 1 : 0}`;
+      }
       f.toggleAttribute("data-escuro", k > 0.22);
-      const caixa = p.getBoundingClientRect();
-      f.toggleAttribute("data-preso", caixa.bottom >= f.clientHeight - 1);
+      f.toggleAttribute("data-preso", a.parte <= 1.0005 || semMovimento());
+      preparar();
       desenhar();
       // As peças só se nomeiam quando já estão mesmo no sítio.
       const nova: Fase = a.fase === "aberto" && k < 0.93 ? "abrir" : a.fase === "cosido" && k > 0.02 ? "coser" : a.fase;
@@ -125,21 +164,32 @@ export function PalcoFato({ cores }: { cores: Pick<Cor, "id" | "nome" | "tecido"
       const minha = ++vez;
       const m = modo;
       quadros = Array(N).fill(null);
+      for (const b of abertos.values()) b.close();
+      abertos.clear();
+      aAbrir.clear();
       desenhado = "";
       c.width = fato.modos[m].largura; c.height = fato.modos[m].altura;
       const rede = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       const estado: Rede = { poupar: rede?.saveData, rede: rede?.effectiveType };
-      const fila = semMovimento() ? [0, N - 1] : ordemDeCarga(N).slice(0, quantosCarregar(N, estado));
-      const buscar = async (): Promise<void> => {
-        const i = fila.shift();
-        if (i === undefined || minha !== vez) return;
-        const im = new Image();
-        im.fetchPriority = "low";
-        im.src = quadro(m, i);
-        try { await im.decode(); if (minha === vez) { quadros[i] = im; acordar(); } } catch { /* Falhou um quadro: mostra-se o vizinho. */ }
-        return buscar();
+      const ordem = semMovimento() ? [0, N - 1] : ordemDeCarga(N).slice(0, quantosCarregar(N, estado));
+      // Os essenciais chegam já. O resto só quando se começa a deslizar: quem está só de passagem não gasta dados com eles.
+      const essenciais = quantosCarregar(N, { poupar: true });
+      const fila = ordem.slice(0, essenciais);
+      let resto = ordem.slice(essenciais), aCaminho = 0;
+      const buscar = async (i: number) => {
+        try {
+          const r = await fetch(quadro(m, i), { priority: "low" });
+          if (r.ok && minha === vez) { quadros[i] = await r.blob(); acordar(); }
+        } catch { /* Falhou um quadro: mostra-se o vizinho. */ }
       };
-      for (let n = 0; n < 5; n++) void buscar();
+      const seguir = () => {
+        while (minha === vez && aCaminho < 5 && fila.length) {
+          aCaminho++;
+          void buscar(fila.shift()!).finally(() => { aCaminho--; seguir(); });
+        }
+      };
+      libertar = () => { fila.push(...resto); resto = []; seguir(); };
+      if (deslizou) libertar(); else seguir();
     };
     // Primeiro a página; os quadros vêm depois.
     let espera: ReturnType<typeof setTimeout> | undefined;
@@ -148,11 +198,14 @@ export function PalcoFato({ cores }: { cores: Pick<Cor, "id" | "nome" | "tecido"
     const trocar = () => { modo = largo.matches ? "l" : "r"; carregar(); };
     largo.addEventListener("change", trocar);
     addEventListener("scroll", acordar, { passive: true });
-    addEventListener("resize", acordar);
-    acordar();
+    const olho = new ResizeObserver(medir);
+    olho.observe(p);
+    olho.observe(document.body);
+    addEventListener("resize", medir);
+    medir();
     const fechado = f.querySelector<HTMLImageElement>(".fato__fechado img")!;
     fechado.decode().then(() => { pendurado = performance.now(); acordar(); }, () => {});
-    return () => { vez++; clearTimeout(espera); cancelAnimationFrame(relogio); removeEventListener("load", quandoPronta); largo.removeEventListener("change", trocar); removeEventListener("scroll", acordar); removeEventListener("resize", acordar); };
+    return () => { vez++; for (const b of abertos.values()) b.close(); clearTimeout(espera); cancelAnimationFrame(relogio); removeEventListener("load", quandoPronta); largo.removeEventListener("change", trocar); removeEventListener("scroll", acordar); olho.disconnect(); removeEventListener("resize", medir); };
   }, []);
 
   /** Leva a página até ao ponto em que o fato está todo aberto. */
@@ -170,6 +223,7 @@ export function PalcoFato({ cores }: { cores: Pick<Cor, "id" | "nome" | "tecido"
   return (
     <section ref={pista} aria-label="O fato, peça a peça" data-por-baixo-do-topo="" data-letra="escura" data-abertura="" className="fato">
       <div ref={fixo} className="fato__fixo" data-fase={fase}>
+        <span className="fato__escuro" aria-hidden="true" />
         <div className="fato__caixa">
           <svg className="fato__letras" viewBox={CAIXA} aria-hidden="true" focusable="false">
             <g fill="currentColor">{LETRAS.map((d) => <path key={d} d={d} />)}</g>

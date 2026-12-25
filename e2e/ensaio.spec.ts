@@ -98,6 +98,17 @@ test.describe("ensaio: o fato que se abre", () => {
     expect(pedidos.size).toBe(13);
   });
 
+  test("quem não desliza só descarrega os 13 quadros essenciais; os outros vêm quando se começa", async ({ page }) => {
+    const pedidos = new Set<string>();
+    page.on("request", (r) => { if (/fato\/[rl]\/\d+\.webp/.test(r.url())) pedidos.add(r.url()); });
+    await abrir(page, "ensaio/");
+    await expect.poll(() => pedidos.size).toBe(13);
+    await page.waitForTimeout(900);
+    expect(pedidos.size).toBe(13);
+    await irPara(page, 0.2, "abrir");
+    await expect.poll(() => pedidos.size, { timeout: 15_000 }).toBeGreaterThan(90);
+  });
+
   test("por enquanto não há nenhuma ligação para aqui", async ({ page }) => {
     for (const rota of ["", "catalogo/", "sobre-a-demonstracao/"]) {
       await abrir(page, rota);

@@ -72,3 +72,10 @@ export function balanco(s: number): number {
   if (s <= 0 || s >= SOSSEGO) return 0;
   return 2.6 * Math.exp(-s / 1.5) * Math.sin(s * 2.9) * Math.min(1, (SOSSEGO - s) / 0.8);
 }
+
+/** Os quadros à volta de um, do mais preciso para o menos: ele, o que vem a seguir no sentido em que se vai, o anterior, e assim por diante. */
+export function vizinhos(centro: number, sentido: 1 | -1, raio: number, quantos: number): number[] {
+  const lista = [centro];
+  for (let d = 1; d <= raio; d++) lista.push(centro + d * sentido, centro - d * sentido);
+  return lista.filter((i) => i >= 0 && i < quantos);
+}

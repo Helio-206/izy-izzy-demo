@@ -2,14 +2,13 @@
 .fato { --lvh: 1vh; --fundo: #eef0f4; --faixa: 2.25rem; /* o aviso de demonstração, que no início ainda está à vista */ position: relative; height: calc(430 * var(--svh)); color: var(--color-noite); background: var(--fundo); }
 @supports (height: 1lvh) { .fato { --lvh: 1lvh; } }
 .fato__fixo {
-  --k: 0; --costura: 0;
   /* O palco cobre o ecrã todo mesmo quando o navegador recolhe as suas barras; o que interessa cabe na altura pequena. */
   position: sticky; top: 0; height: calc(100 * var(--lvh) - var(--barra)); overflow: hidden; overflow: clip;
   background: radial-gradient(75% 55% at 50% 42%, #fff 0%, #f6f7fa 45%, transparent 100%), linear-gradient(to bottom, #e9ecf2, var(--fundo) 70%, #e2e6ee);
 }
 /* Fechado, o estúdio está claro. Ao abrir, a luz da sala baixa e ficam as peças iluminadas. É uma camada por cima da outra, para não repintar o ecrã a cada quadro. */
-.fato__fixo::before {
-  content: ""; position: absolute; inset: 0; opacity: min(1, calc(var(--k) * 2));
+.fato__escuro {
+  position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(80% 60% at 50% 45%, #1d2f57 0%, #14213f 50%, transparent 100%), linear-gradient(to bottom, #0a1226, #0c1630 70%, #080f20);
 }
 /* O topo faz parte do palco enquanto ele está preso ao ecrã. */
@@ -22,15 +21,13 @@ body:has(.fato__fixo[data-preso]:is([data-fase="chegada"], [data-fase="cosido"])
 .fato__caixa { position: absolute; top: var(--topo); left: 50%; translate: -50% 0; aspect-ratio: 2 / 3; width: min(100%, calc((100 * var(--svh) - var(--barra) - var(--topo) - var(--faixa)) * 2 / 3)); container-type: size; }
 .fato__letras { position: absolute; left: 4%; top: 0.39%; width: 92%; overflow: visible; }
 .fato__letras { transition: color 0.35s; }
-.fato__letras g { opacity: calc(1 - var(--k) * 0.93); }
 .fato__fixo[data-escuro] .fato__letras { color: #fff; }
 
-.fato__chao { position: absolute; left: 13%; top: 95.4%; width: 48%; height: 3.4%; border-radius: 50%; background: radial-gradient(closest-side, rgb(19 31 55 / 0.42), rgb(19 31 55 / 0.14) 55%, transparent); opacity: calc(1 - var(--k) * 3.5); }
+.fato__chao { position: absolute; left: 13%; top: 95.4%; width: 48%; height: 3.4%; border-radius: 50%; background: radial-gradient(closest-side, rgb(19 31 55 / 0.42), rgb(19 31 55 / 0.14) 55%, transparent); }
 
 /* Pendurado: chega a baloiçar à volta da ponta da gravata, como um prumo, e em cinco segundos está quieto. */
-.fato__imagem { transform-origin: 30.9% 6.1%; rotate: calc(1deg * var(--prumo, 0)); }
+.fato__imagem { transform-origin: 30.9% 6.1%; }
 .fato__fixo[data-fase="chegada"] .fato__imagem { will-change: rotate; }
-.fato__chao { translate: calc(-1.5cqh * var(--prumo, 0)) 0; }
 
 .fato__imagem, .fato__imagem > *, .fato__imagem picture > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* A meio da abertura a linha chega a sair do quadro por baixo: esbate-se em vez de parecer cortada. */
@@ -50,8 +47,8 @@ body:has(.fato__fixo[data-preso]:is([data-fase="chegada"], [data-fase="cosido"])
 .fato__veu { fill: #0d1833; opacity: 0; transition: opacity 0.35s; }
 .fato__veu[data-ligado="true"] { opacity: 0.72; }
 .fato__pespontos path { fill: none; stroke: #d8323d; stroke-width: 1.6; stroke-dasharray: 5 3.5; stroke-linecap: round; }
-.fato__pespontos { opacity: min(1, calc((1 - var(--k) * 12))); }
-.fato__passa { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--costura)); }
+.fato__pespontos { opacity: var(--solto, 1); }
+.fato__passa { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--costura, 0)); }
 
 /* A agulha que cose a lapela: a ponta vai à frente, a linha vem atrás. */
 .fato__agulha { position: absolute; width: 11cqw; margin: -0.73cqw 0 0 -1.5cqw; transform-origin: 14% 50%; opacity: 0; transition: opacity 0.2s; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgb(8 16 38 / 0.35)); }

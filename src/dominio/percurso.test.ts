@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanco, camadas, maisPerto, naLinha, ordemDeCarga, percurso, quantosCarregar } from "./percurso";
+import { balanco, camadas, maisPerto, naLinha, ordemDeCarga, percurso, quantosCarregar, vizinhos } from "./percurso";
 
 describe("a cena do fato: o que se mostra a cada ponto do deslizar", () => {
   it("começa e acaba com o fato fechado, e no meio está todo aberto", () => {
@@ -136,5 +136,14 @@ describe("entre dois quadros mostra-se um pouco de cada", () => {
   it("não sai das pontas", () => {
     expect(camadas(94, todos, 95)).toEqual([[94, 1]]);
     expect(camadas(-1, todos, 95)).toEqual([[0, 1]]);
+  });
+});
+
+describe("que quadros ter já abertos na memória", () => {
+  it("primeiro o próprio, depois os da frente e os de trás, à vez", () => expect(vizinhos(10, 1, 2, 95)).toEqual([10, 11, 9, 12, 8]));
+  it("a fechar, os da frente são os de número mais baixo", () => expect(vizinhos(10, -1, 2, 95)).toEqual([10, 9, 11, 8, 12]));
+  it("não sai das pontas", () => {
+    expect(vizinhos(0, 1, 2, 95)).toEqual([0, 1, 2]);
+    expect(vizinhos(94, 1, 2, 95)).toEqual([94, 93, 92]);
   });
 });
