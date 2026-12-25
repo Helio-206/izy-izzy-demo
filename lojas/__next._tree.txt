@@ -1,0 +1,6 @@
+:HL["/izy-izzy-demo/_next/static/chunks/0txlg7c5o_65-.css","style"]
+:HL["/izy-izzy-demo/_next/static/media/instrument_sans-s.p.0_abmfxeywbgq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/izy-izzy-demo/_next/static/media/noto_serif_display-s.p.241a6h6-4n55z.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"lojas","h":64,"c":"$Q2"}]]
+0:{"b":"Tz1wrXSXtFmLk2jLWGW6Y","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

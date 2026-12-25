@@ -1,0 +1,7 @@
+:HL["/izy-izzy-demo/_next/static/chunks/0txlg7c5o_65-.css","style"]
+:HL["/izy-izzy-demo/_next/static/media/instrument_sans-s.p.0_abmfxeywbgq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/izy-izzy-demo/_next/static/media/noto_serif_display-s.p.241a6h6-4n55z.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"id","t":"d","k":"fato-baia","s":["rascunho"]},"h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"peca","h":262208,"c":"$Q2"}]]
+0:{"b":"Tz1wrXSXtFmLk2jLWGW6Y","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
