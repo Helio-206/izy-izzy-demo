@@ -337,7 +337,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "umbotao-perto": {
   "nome": "Fato de um botão, de perto",
@@ -358,7 +359,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "xaile-perto": {
   "nome": "Smoking de lapela redonda, de perto",
@@ -382,7 +384,8 @@
    "l",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "bicocetim-perto": {
   "nome": "Smoking de lapela em bico, de perto",
@@ -406,7 +409,8 @@
    "l",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "trespassado-perto": {
   "nome": "Fato trespassado, de riscas, de perto",
@@ -427,7 +431,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "gala-perto": {
   "nome": "Smoking trespassado, de perto",

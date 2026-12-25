@@ -225,6 +225,25 @@ test.describe("o varão da página inicial", () => {
     expect(pedidas.size).toBeLessThanOrEqual(70);
   });
 
+  test("numa rede lenta, a linha e a sombra de um fato só aparecem com ele", async ({ page, context }) => {
+    let soltar = () => {};
+    const presas = new Promise<void>((ok) => { soltar = ok; });
+    await context.route(/img\/varao\//, async (r) => { await presas; await r.continue().catch(() => {}); });
+    await abrir(page, "");
+    await page.locator(".varao__palco").evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }));
+    // Quantas linhas vermelhas descem do varão, contadas a meio caminho entre ele e os casacos.
+    const linhas = () => page.locator(".varao__palco canvas").evaluate((c: HTMLCanvasElement) => {
+      const y = Math.round(c.height * 0.06), d = c.getContext("2d")!.getImageData(0, y, c.width, 1).data;
+      let n = 0, dentro = false;
+      for (let i = 0; i < d.length; i += 4) { const v = d[i]! > 110 && d[i + 1]! < 80 && d[i + 3]! > 100; if (v && !dentro) n++; dentro = v; }
+      return n;
+    });
+    await page.waitForTimeout(1500);
+    expect(await linhas()).toBeLessThanOrEqual(1);
+    soltar();
+    await expect.poll(linhas, { timeout: 15_000 }).toBeGreaterThanOrEqual(3);
+  });
+
   test("o varão desenha-se mesmo: há fatos de um lado ao outro", async ({ page }) => {
     await chegar(page);
     await expect.poll(() => page.locator(".varao__palco canvas").evaluate((c: HTMLCanvasElement) => {

@@ -39,7 +39,7 @@ const GUARDADO = "izy-varao";
 type Sitio = { destino: Destino | null; id: string; todos: string };
 const lerSitio = (): Sitio | null => { try { return JSON.parse(sessionStorage.getItem(GUARDADO) ?? "null") as Sitio | null; } catch { return null; } };
 
-type Fato = { id: string; /** Só os que rodam. */ poseDe: string | null; /** Os outros: a imagem de frente, e se é uma fotografia da loja. */ frente: { imagem: CanvasImageSource; largura: number; altura: number; foto: boolean; fio: number } | null; /** O lugar que tem no varão; null se o puxaram para cima. */ alvo: number | null; sitio: number; sobe: number; prumo: Prumo; x: number | null; v: number; ficheiros: (Blob | null)[]; poses: Map<number, ImageBitmap>; aAbrir: Set<number> };
+type Fato = { id: string; /** Só os que rodam. */ poseDe: string | null; /** Os outros: a imagem de frente, e se é uma fotografia da loja. */ frente: { imagem: CanvasImageSource; largura: number; altura: number; foto: boolean; fio: number } | null; /** O lugar que tem no varão; null se o puxaram para cima. */ alvo: number | null; sitio: number; sobe: number; /** De 0 a 1: enquanto a imagem não chega, não se vê nem a linha nem a sombra. */ vista: number; prumo: Prumo; x: number | null; v: number; ficheiros: (Blob | null)[]; poses: Map<number, ImageBitmap>; aAbrir: Set<number> };
 
 /**
  * O varão da loja: os fatos pendem de lado, passa-se a mão, e o que chega ao meio vira-se para nós.
@@ -83,7 +83,7 @@ export function Varao() {
     const [c, r] = [tela.current, regua.current];
     if (!c || !r) return;
     const ctx = c.getContext("2d")!;
-    const fatos: Fato[] = pendurados.current.map((f, i) => ({ id: f.produto.id, poseDe: f.roda ? f.figura : null, frente: null, alvo: i, sitio: i, sobe: 0, prumo: { graus: 0, impeto: 0 }, x: null, v: 0, ficheiros: Array(VOLTA.quantos).fill(null), poses: new Map(), aAbrir: new Set() }));
+    const fatos: Fato[] = pendurados.current.map((f, i) => ({ id: f.produto.id, poseDe: f.roda ? f.figura : null, frente: null, alvo: i, sitio: i, sobe: 0, vista: 0, prumo: { graus: 0, impeto: 0 }, x: null, v: 0, ficheiros: Array(VOLTA.quantos).fill(null), poses: new Map(), aAbrir: new Set() }));
     // Num telemóvel com pouca memória abre-se só metade das poses.
     const salto = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) < 3 ? 2 : 1;
     let [largo, alto, W, H, linha, passo, pos, meio, relogio, antes, aCaminho, vivo] = [0, 0, 0, 0, 0, 1, comeco(fatos.length), comeco(fatos.length), 0, 0, 0, true];
@@ -171,14 +171,14 @@ export function Varao() {
 
     const desenhar = (f: Fato, p: number, x: number) => {
       const e = 1 - 0.09 * Math.min(1, Math.abs(p)) - 0.012 * Math.max(0, Math.abs(p) - 1);
-      if (Math.abs(x) > largo / 2 + W || f.sobe > 0.995) return;
+      if (Math.abs(x) > largo / 2 + W || f.sobe > 0.995 || f.vista < 0.01) return;
       const y = f.sobe * (H + linha);
       const q = quadroDe(p, VOLTA), a = Math.floor(q), peso = Math.min(1, Math.max(0, (q - a - 0.3) / 0.4));
       ctx.save();
       ctx.translate(largo / 2 + x, 0);
-      ctx.globalAlpha = 1 - f.sobe;
+      ctx.globalAlpha = (1 - f.sobe) * f.vista;
       ctx.drawImage(sombra, -W * 0.36 * e, (linha + H * 0.955) * e - W * 0.05, W * 0.72 * e, W * 0.1);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = f.vista;
       ctx.rotate((f.prumo.graus * Math.PI) / 180);
       ctx.scale(e, e);
       const g = W * 0.0093;
@@ -202,10 +202,13 @@ export function Varao() {
       }
       ctx.restore();
       // A volta que a linha dá ao varão.
-      ctx.globalAlpha = 1 - f.sobe; ctx.strokeStyle = "#b81c27"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.globalAlpha = (1 - f.sobe) * f.vista; ctx.strokeStyle = "#b81c27"; ctx.lineWidth = 5; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(largo / 2 + x, 0.5); ctx.lineTo(largo / 2 + x, 5.5); ctx.stroke();
       ctx.globalAlpha = 1;
     };
+
+    /** A imagem grande do fato do meio já chegou: precisa da linha, mesmo que as poses dele ainda venham a caminho. */
+    const grande = () => nitido.current!.querySelector(".figura[data-pronta]") !== null;
 
     const quadro = (t: number) => {
       const dt = Math.min(0.064, Math.max(0.001, (t - antes) / 1000));
@@ -223,6 +226,8 @@ export function Varao() {
         f.sobe = calmo ? cima : f.sobe + (cima - f.sobe) * (1 - Math.exp(-dt / 0.16));
         if (f.alvo !== null && Math.abs(f.alvo - f.sitio) < 0.002) f.sitio = f.alvo;
         if (Math.abs(cima - f.sobe) < 0.003) f.sobe = cima;
+        const chegou = f.frente || f.poses.size || (estavaQuieto && f.alvo === meio && grande()) ? 1 : 0;
+        if (f.vista !== chegou) { f.vista = calmo || Math.abs(chegou - f.vista) < 0.01 ? chegou : f.vista + (chegou - f.vista) * (1 - Math.exp(-dt / 0.1)); mexe = true; }
         const x = lugar(f.sitio - pos, m);
         const v = f.x === null ? 0 : (x - f.x) / dt;
         f.prumo = calmo ? { graus: 0, impeto: 0 } : baloicar(f.prumo, f.x === null ? 0 : (v - f.v) / dt, dt);
@@ -263,9 +268,11 @@ export function Varao() {
       if (aVista) acordar(); else for (const f of fatos) { for (const b of f.poses.values()) b.close(); f.poses.clear(); }
     }, { rootMargin: "10% 0px" });
     const tamanho = new ResizeObserver(medir);
+    const aChegar = new MutationObserver(acordar);
+    aChegar.observe(nitido.current!, { subtree: true, attributes: true, attributeFilter: ["data-pronta"] });
     espreitar.observe(c); olhar.observe(c); tamanho.observe(c);
     r.addEventListener("scroll", acordar, { passive: true });
-    return () => { vivo = false; cancelAnimationFrame(relogio); espreitar.disconnect(); olhar.disconnect(); tamanho.disconnect(); r.removeEventListener("scroll", acordar); for (const f of fatos) for (const b of f.poses.values()) b.close(); };
+    return () => { vivo = false; cancelAnimationFrame(relogio); espreitar.disconnect(); olhar.disconnect(); tamanho.disconnect(); aChegar.disconnect(); r.removeEventListener("scroll", acordar); for (const f of fatos) for (const b of f.poses.values()) b.close(); };
   }, [chaves]);
 
   const ordem = lista.map((f) => f.produto.id).join();
