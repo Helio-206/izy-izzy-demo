@@ -1,3 +1,43 @@
-{ "largura": 360, "altura": 794, "quantos": 21, "frente": 12, "fatos": [
- { "figura": "trespecas", "tecido": "#1f4aa6" }, { "figura": "claro", "tecido": "#e6c9ab" }, { "figura": "xaile", "tecido": "#6b1f30" }, { "figura": "doisbotoes", "tecido": "#a7a8b0" }, { "figura": "trespassado", "tecido": "#1f2024" },
- { "figura": "debrum", "tecido": "#f3efe4" }, { "figura": "bicocetim", "tecido": "#274640" }, { "figura": "umbotao", "tecido": "#d9b384" }, { "figura": "gala", "tecido": "#203560" }, { "figura": "safari", "tecido": "#8a7857" } ] }
+{
+ "largura": 360,
+ "altura": 794,
+ "quantos": 21,
+ "frente": 12,
+ "fio": [
+  0.4848,
+  0.4853,
+  0.4862,
+  0.4872,
+  0.4882,
+  0.4898,
+  0.4917,
+  0.4938,
+  0.4959,
+  0.4977,
+  0.4999,
+  0.5024,
+  0.5043,
+  0.5063,
+  0.5083,
+  0.51,
+  0.5116,
+  0.5129,
+  0.5141,
+  0.5148,
+  0.5153
+ ],
+ "fatos": [
+  {
+   "figura": "claro",
+   "tecido": "#e6c9ab"
+  },
+  {
+   "figura": "xaile",
+   "tecido": "#6b1f30"
+  },
+  {
+   "figura": "trespecas",
+   "tecido": "#1f4aa6"
+  }
+ ]
+}

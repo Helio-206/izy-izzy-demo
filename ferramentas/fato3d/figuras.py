@@ -282,7 +282,7 @@ def como_no_site(h):
     return "#" + "".join(f"{int(round(x * 255)):02x}" for x in np.clip(a, 0, 1))
 
 
-def rodar(nome, larg=360, am=12):
+def rodar(nome, larg=360, am=9):
     import bpy
 
     pasta = f"fin/varao/{nome}"
@@ -291,15 +291,15 @@ def rodar(nome, larg=360, am=12):
     prepara(nome, {k: como_no_site(v) for k, v in NO_VARAO[nome].items()})
     eixo = bpy.data.objects.new("eixo", None)
     bpy.context.scene.collection.objects.link(eixo)
-    for o in list(bpy.data.objects):
-        if o.type in ("MESH", "CURVE"):
+    for o in list(bpy.data.objects):  # em vez do fato, roda o estúdio à volta dele: a imagem é a mesma e a geometria não se refaz
+        if o.type in ("LIGHT", "CAMERA"):
             o.parent = eixo
     W, H = larg, round(larg * QUADRO["H"] / QUADRO["W"])
     for i, az in enumerate(POSES):
         sai = f"{pasta}/{i:02d}.png"
         if os.path.exists(sai):
             continue
-        eixo.rotation_euler = (0, 0, np.radians(QUADRO["az"] - az))
+        eixo.rotation_euler = (0, 0, np.radians(az - QUADRO["az"]))
         fotografa(sai, W, H, am)
     return len(POSES)
 

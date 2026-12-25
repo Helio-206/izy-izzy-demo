@@ -156,6 +156,11 @@
   [data-vista="perto"] .de-perto { cursor: zoom-out; }
   [data-vista="perto"] .de-perto .figura[data-pronta] { opacity: 1; transition: opacity 0.35s 0.45s; }
   [data-vista="perto"]:not(:has(.de-perto .figura[data-pronta])) .palco__peca { opacity: 1; }
+  /* As cores em coluna, encostadas à beira do palco: encolhem até caberem todas por cima dos botões. */
+  @media (max-width: 63.99rem) {
+    .cores-da-peca { --amostra: clamp(1.75rem, calc((max(28rem, 70 * var(--svh)) - var(--topo) - 5.75rem) / var(--n) - 0.375rem), 2.5rem); position: absolute; z-index: 6; right: 0.375rem; top: calc(var(--topo) + 0.5rem); }
+    .cores-da-peca .amostra { filter: drop-shadow(0 1px 2px rgb(19 31 55 / 0.3)); }
+  }
   .vidro { color: var(--color-noite); background: rgb(255 255 255 / 0.78); box-shadow: 0 0 0 1px rgb(19 31 55 / 0.1), 0 6px 18px -8px rgb(19 31 55 / 0.35); backdrop-filter: blur(10px); }
 
   /* ---------- amostra de tecido, cortada a tesoura de picotar ---------- */

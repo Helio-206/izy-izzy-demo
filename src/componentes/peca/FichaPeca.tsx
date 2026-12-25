@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import type { Produto } from "@/dominio/esquemas";
 import { pedidoVazio, chaveDe } from "@/dominio/pedido";
 import { textoPreco } from "@/dominio/preco";
@@ -66,7 +66,7 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
 
   return (
     <>
-      <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="relative lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <PalcoDaPeca key={produto.id} produto={produto} cor={cor} toque={toque} etiqueta={preco.promocao?.etiqueta ?? null} />
 
         <div className="margens pt-6 pb-10 lg:max-w-2xl lg:px-12 lg:pt-10 xl:px-16">
@@ -77,10 +77,12 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
             {preco.promocao ? `${preco.promocao.nome}, até ${dataPorExtenso(preco.promocao.fim, false)}.` : produto.precoFonte === "publicado" && produto.precoPublicadoEm ? `Preço publicado a ${dataPorExtenso(produto.precoPublicadoEm)}.` : produto.preco === null ? "Artigo de exemplo, sem preço publicado." : "Preço de exemplo."}
           </p>
           <p className="mt-4 max-w-[52ch]">{produto.resumo}</p>
+          {produto.cores.length > 1 && <p className="mt-2 text-noite-2 lg:hidden" aria-hidden="true">Na imagem: {cor.nome.toLowerCase()}</p>}
 
-          <section aria-label="Cor" className="mt-8">
-            <h2 className="mb-3 font-semibold">Cor: <span className="font-normal">{cor.nome}</span></h2>
-            <Amostras cores={produto.cores} valor={cor.id} aoEscolher={mudarCor} nome="cor" />
+          {/* No telemóvel as cores estão dentro do palco, ao lado do fato: por baixo, quem as tocava já não o via mudar. */}
+          <section aria-label="Cor" className={`cores-da-peca lg:mt-8 ${produto.cores.length > 1 ? "" : "max-lg:hidden"}`} style={{ "--n": produto.cores.length } as CSSProperties}>
+            <h2 className="mb-3 font-semibold max-lg:sr-only">Cor: <span className="font-normal">{cor.nome}</span></h2>
+            <Amostras cores={produto.cores} valor={cor.id} aoEscolher={mudarCor} nome="cor" coluna />
           </section>
 
           {temTamanho && (

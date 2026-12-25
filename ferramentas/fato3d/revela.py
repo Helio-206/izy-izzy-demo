@@ -66,15 +66,27 @@ def hexa(h):
     return np.array([int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)])
 
 
-def pinta(nome, cores, fundo=(0.955, 0.941, 0.933)[::-1]):
-    """a conta que o navegador faz: multiplicar cada parte pela tinta e somar o brilho por cima"""
+def lumina(c):
+    v = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return float(v @ [0.2126, 0.7152, 0.0722])
+
+
+def vestida(nome, cores):
+    """a conta que o navegador faz: multiplicar cada parte pela tinta, dar um pouco de luz aos panos claros e somar o brilho"""
     base, a, h, M = camadas(nome)
     c = base.copy()
     for k, cor in cores.items():
-        t = hexa(cor) * min(1 / 0.862, 1 / max(hexa(cor).max(), 1e-3))
-        c *= 1 - M[k][..., None] * (1 - t)
+        q = hexa(cor)
+        c *= 1 - M[k][..., None] * (1 - q * min(1 / 0.862, 1 / max(q.max(), 1e-3)))
+        claro = 0 if k in "gl" else min(0.24, max(0, (lumina(q) - 0.18) * 0.42))
+        c = 1 - (1 - c) * (1 - M[k][..., None] * q * claro)
     if h is not None:
         c = 1 - (1 - c) * (1 - h)
+    return c, a
+
+
+def pinta(nome, cores, fundo=(0.933, 0.941, 0.955)):
+    c, a = vestida(nome, cores)
     return c * a[..., None] + np.array(fundo) * (1 - a[..., None])
 
 

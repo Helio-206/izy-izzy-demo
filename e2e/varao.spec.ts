@@ -14,7 +14,7 @@ test.describe("o varão da página inicial", () => {
   test("passa-se a mão e o fato que chega ao meio diz quem é", async ({ page }) => {
     await chegar(page);
     await expect(nome(page)).toHaveText("Fato Ilha");
-    await page.locator(".varao__regua").evaluate((r) => r.scrollTo({ left: r.children[0]!.clientWidth * 2, behavior: "instant" }));
+    await page.locator(".varao__regua").evaluate((r) => r.scrollTo({ left: r.children[0]!.clientWidth, behavior: "instant" }));
     await expect(nome(page)).toHaveText("Smoking Luar");
     await expect(varao(page).getByText("95.000 Kz")).toBeVisible();
     await varao(page).getByRole("link", { name: "Ver este fato" }).click();
@@ -26,10 +26,10 @@ test.describe("o varão da página inicial", () => {
     const q = (await page.locator(".varao__regua").boundingBox())!;
     const passo = await page.locator(".varao__regua li").first().evaluate((l) => l.clientWidth);
     await page.mouse.click(q.x + q.width / 2 + passo * 0.95, q.y + q.height / 2);
-    await expect(nome(page)).toHaveText("Fato Maianga");
+    await expect(nome(page)).toHaveText("Fato Miramar");
     await expect(page.locator('.varao__nitido[data-quieto="true"]')).toBeVisible();
     await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2);
-    await expect(page).toHaveURL(/peca\/fato-maianga\//);
+    await expect(page).toHaveURL(/peca\/fato-miramar\//);
   });
 
   test("dizer para onde se vai deixa no varão só os que servem", async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe("o varão da página inicial", () => {
     await expect(fatos).toHaveCount(10);
     await varao(page).getByRole("button", { name: "Vou casar" }).click();
     await expect(fatos).toHaveCount(3);
-    await expect(nome(page)).toHaveText("Smoking Luar");
+    await expect(nome(page)).toHaveText("Smoking Alvalade");
     await varao(page).getByRole("button", { name: "Está calor" }).click();
     await expect(fatos).toHaveCount(1);
     await expect(nome(page)).toHaveText("Safari Quissama");
@@ -52,16 +52,16 @@ test.describe("o varão da página inicial", () => {
     await varao(page).getByRole("link", { name: "Fato Ilha, azul-real" }).focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
-    await expect(nome(page)).toHaveText("Smoking Luar");
+    await expect(nome(page)).toHaveText("Fato Baía");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/peca\/smoking-luar\//);
+    await expect(page).toHaveURL(/peca\/fato-baia\//);
   });
 
   test("o que a loja esconde sai do varão", async ({ page }) => {
     await abrir(page, "painel/");
     await page.getByRole("switch", { name: "Mostrar Fato Ilha na loja" }).press("Space");
     await chegar(page);
-    await expect(nome(page)).toHaveText("Fato Maianga");
+    await expect(nome(page)).toHaveText("Fato Miramar");
     await expect(varao(page).getByRole("link", { name: /Fato Ilha/ })).toHaveCount(0);
   });
 

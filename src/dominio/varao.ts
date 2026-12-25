@@ -28,6 +28,9 @@ export function qualEsta(x: number, meio: number, quantos: number, m: Medidas): 
   return melhor;
 }
 
+/** Em que fato se abre o varão: um que tenha outros dos dois lados, para se ver logo cheio. */
+export const comeco = (quantos: number): number => Math.min(2, Math.floor(quantos / 2));
+
 /** Os de longe por baixo, o do meio por cima de todos. */
 export const ordemDeDesenho = (meio: number, quantos: number): number[] => Array.from({ length: quantos }, (_, i) => i).sort((a, b) => Math.abs(b - meio) - Math.abs(a - meio) || a - b);
 

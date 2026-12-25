@@ -117,19 +117,28 @@
   "nome": "Noivo de lapela redonda"
  },
  "gala": {
-  "largura": 884,
-  "altura": 2589,
+  "nome": "Smoking trespassado",
+  "laco": "#1f2024",
+  "fio": [
+   0.5046,
+   0.0093
+  ],
+  "largura": 1080,
+  "altura": 2382,
   "larguras": [
-   520,
-   884
+   360,
+   560,
+   820,
+   1080
   ],
   "panos": [
-   "p",
+   "b",
+   "c",
+   "g",
    "l",
-   "b"
+   "p"
   ],
-  "laco": null,
-  "nome": "Noivo de smoking trespassado"
+  "brilho": true
  },
  "safari": {
   "largura": 640,
@@ -284,6 +293,27 @@
    "c",
    "g",
    "l",
+   "p"
+  ],
+  "brilho": true
+ },
+ "claro": {
+  "nome": "Três peças de quadrados",
+  "laco": "#6b4a2c",
+  "fio": [
+   0.5046,
+   0.0093
+  ],
+  "largura": 1080,
+  "altura": 2382,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [
+   "g",
    "p"
   ],
   "brilho": true

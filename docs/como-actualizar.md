@@ -30,7 +30,7 @@ O caminho mais curto é o quadro **Experimente com um fato seu**, no topo do pai
 
 Para trocar só uma cor de um artigo que já existe, **Pôr fotografia desta cor**. A imagem é reduzida no telemóvel. Quando existe, substitui a figura pintada.
 
-Para um modelo novo que se pinta de todas as cores, a figura precisa de um pano claro e de uma máscara, em `public/img/figuras/`, registada em `src/gerado/figuras.json`.
+Para um modelo novo que se pinta de todas as cores, a figura precisa de um pano claro, das máscaras e do brilho, em `public/img/figuras/`, registada em `src/gerado/figuras.json`. O caminho todo está em [ferramentas/fato3d](../ferramentas/fato3d/README.md).
 
 ## A imagem que aparece ao partilhar
 
@@ -73,7 +73,7 @@ Os motores de busca estão bloqueados enquanto for demonstração. Para abrir, t
 | Falta | Porquê |
 |---|---|
 | Base de dados e palavra-passe por pessoa | Hoje o painel guarda só no navegador de quem mexe |
-| Fotografias e logótipo da marca | As de agora são de banco de imagens |
+| Fotografias e logótipo da marca | As peças de agora são desenhos em 3D, para mostrar a ideia |
 | Preços, tamanhos e lojas confirmados | Ver [dados e fontes](dados-e-fontes.md#falta-confirmar-com-a-marca) |
 | Tirar o aviso de demonstração | Está em `FaixaDemonstracao.tsx` e em `AVISO`, em `src/dominio/mensagem.ts` |
 | Identificação da empresa no rodapé | Nome, morada, NIF e registo, como a lei pede |

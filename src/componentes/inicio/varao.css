@@ -1,6 +1,6 @@
 /* O varão da página inicial. O desenho está no canvas; por cima há uma régua transparente que desliza, e é nela que se toca. */
-.varao { padding-top: 3.5rem; }
-.varao__palco { position: relative; height: clamp(27rem, calc(64 * var(--svh)), 46rem); margin-top: 1.25rem; }
+.varao { padding-top: 2.25rem; }
+.varao__palco { position: relative; height: clamp(24rem, calc(56 * var(--svh)), 46rem); margin-top: 1rem; }
 .varao__palco canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
 .varao__palco .vara { z-index: 0; }
 /* Quieto, entra por cima a imagem grande do fato do meio, igual à que está desenhada. */
@@ -16,5 +16,5 @@
 .varao__seta:hover { background: #fff; }
 .varao__seta:disabled { opacity: 0; }
 @media (min-width: 48rem) { .varao { padding-top: 6rem; } .varao__seta { display: grid; } }
-/* Nas pontas a luz esbate os que já estão longe. */
-.varao__palco::after { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(243 245 249 / 0.9), transparent 11%, transparent 89%, rgb(243 245 249 / 0.9)); }
+/* No computador vêem-se muitos: nas pontas a luz esbate os que já estão longe. */
+@media (min-width: 64rem) { .varao__palco { height: clamp(27rem, calc(66 * var(--svh)), 46rem); } .varao__palco canvas { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } }

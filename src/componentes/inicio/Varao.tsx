@@ -6,20 +6,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ficheiro } from "@/caminho";
 import { maisPerto, type Rede } from "@/dominio/percurso";
 import { precoDe } from "@/dominio/promocoes";
-import { baloicar, cargaDoVarao, lugar, noVarao, ordemDeDesenho, quadroDe, qualEsta, serve, type Destino, type Medidas, type Prumo } from "@/dominio/varao";
+import { baloicar, cargaDoVarao, comeco, lugar, noVarao, ordemDeDesenho, quadroDe, qualEsta, serve, type Destino, type Medidas, type Prumo } from "@/dominio/varao";
 import { useAgora, useCatalogo } from "@/estado/loja";
 import ficha from "@/gerado/varao.json";
 import { ligacaoPeca } from "../catalogo/ligacao";
 import { Preco } from "../catalogo/Preco";
 import { Estudio } from "../figura/Estudio";
-import { Figura, registo } from "../figura/Figura";
+import { Figura } from "../figura/Figura";
 import { Icone } from "../Icone";
 import "./varao.css";
 
 const VOLTA = { quantos: ficha.quantos, frente: ficha.frente };
 const DESTINOS: { id: Destino | null; nome: string }[] = [{ id: null, nome: "Todos" }, { id: "casar", nome: "Vou casar" }, { id: "convidado", nome: "Fui convidado" }, { id: "trabalhar", nome: "É para trabalhar" }, { id: "calor", nome: "Está calor" }];
-/** Onde a linha vermelha entra na imagem de um fato, em fracção da largura. */
-const FIO = registo[ficha.fatos[0]!.figura]?.fio?.[0] ?? 0.5;
+/** Onde a linha vermelha entra na imagem, em fracção da largura. De lado foge um pouco do meio, e o fato tem de ficar sempre por baixo dela. */
+const fioEm = (q: number) => { const a = Math.floor(q), [x, y] = [ficha.fio[a]!, ficha.fio[Math.min(a + 1, ficha.fio.length - 1)]!]; return x + (y - x) * (q - a); };
 /** Até quantos lugares do meio se têm abertas as poses todas. Para lá disso só se vê o fato de lado. */
 const PERTO = 1.3;
 const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -37,7 +37,7 @@ export function Varao() {
   const [destino, setDestino] = useState<Destino | null>(null);
   const todos = useMemo(() => noVarao(produtos, ficha.fatos), [produtos]);
   const lista = useMemo(() => todos.filter(({ produto }) => serve(produto, destino)), [todos, destino]);
-  const [actual, setActual] = useState(0);
+  const [actual, setActual] = useState(() => comeco(lista.length));
   const [quieto, setQuieto] = useState(true);
   const tela = useRef<HTMLCanvasElement>(null);
   const regua = useRef<HTMLUListElement>(null);
@@ -51,7 +51,7 @@ export function Varao() {
     const fatos: Fato[] = figuras.split(",").filter(Boolean).map((figura, i) => ({ figura, alvo: i, sitio: i, sobe: 0, prumo: { graus: 0, impeto: 0 }, x: null, v: 0, ficheiros: Array(VOLTA.quantos).fill(null), poses: new Map(), aAbrir: new Set() }));
     // Num telemóvel com pouca memória abre-se só metade das poses.
     const salto = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) < 3 ? 2 : 1;
-    let [largo, alto, W, H, linha, passo, pos, meio, relogio, antes, aCaminho, vivo] = [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, true];
+    let [largo, alto, W, H, linha, passo, pos, meio, relogio, antes, aCaminho, vivo] = [0, 0, 0, 0, 0, 1, comeco(fatos.length), comeco(fatos.length), 0, 0, 0, true];
     let m: Medidas = { abre: 1, junto: 1 };
     let aVista = false, pedir = false, estavaQuieto = true;
     let fila: [number, number][] = [];
@@ -131,7 +131,7 @@ export function Varao() {
       ctx.fillStyle = "#db3743"; ctx.fillRect(-g / 2, 0, g * 0.55, fim);
       const pose = (n: number) => f.poses.get(n);
       const [b1, b2] = [pose(a), pose(a + 1)];
-      const destino = [-FIO * W, linha - y, W, H] as const;
+      const destino = [-fioEm(q) * W, linha - y, W, H] as const;
       if (peso > 0 && peso < 1 && b1 && b2) {
         mx.globalCompositeOperation = "copy"; mx.globalAlpha = 1 - peso; mx.drawImage(b1, 0, 0);
         mx.globalCompositeOperation = "lighter"; mx.globalAlpha = peso; mx.drawImage(b2, 0, 0);
@@ -182,9 +182,9 @@ export function Varao() {
     motor.current = {
       arrumar: (ordem) => {
         for (const f of fatos) { const i = ordem.indexOf(f.figura); if (f.alvo === null && i >= 0) f.sitio = i; f.alvo = i < 0 ? null : i; }
-        // A régua volta ao princípio, mas o que se vê anda até lá aos poucos.
-        r.scrollLeft = 0;
-        meio = 0; setActual(0);
+        // A régua vai logo para o sítio, mas o que se vê anda até lá aos poucos.
+        meio = comeco(ordem.filter(Boolean).length);
+        r.scrollLeft = meio * passo; setActual(meio);
         ordenar(); acordar();
       },
       medidas: () => m, em: () => pos,
@@ -216,7 +216,7 @@ export function Varao() {
       <div className="margens md:flex md:items-end md:justify-between md:gap-10">
         <h2 id="varao" className="titulo text-[2.75rem] md:text-[4.5rem]">Para onde vais?</h2>
         <div role="group" aria-label="Para onde vais" className="deslizar mt-4 flex gap-2 md:mx-0 md:mt-0 md:mb-2 md:px-0">
-          {DESTINOS.map((d) => <button key={d.nome} type="button" aria-pressed={destino === d.id} onClick={() => setDestino(d.id)} className="opcao shrink-0 bg-branco/70">{d.nome}</button>)}
+          {DESTINOS.map((d) => <button key={d.nome} type="button" aria-pressed={destino === d.id} onClick={() => setDestino(d.id)} className="opcao shrink-0 not-aria-pressed:bg-branco/70">{d.nome}</button>)}
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baloicar, cargaDoVarao, lugar, noVarao, ordemDeDesenho, qualEsta, quadroDe, serve, type Destino, type Prumo } from "./varao";
+import { baloicar, cargaDoVarao, comeco, lugar, noVarao, ordemDeDesenho, qualEsta, quadroDe, serve, type Destino, type Prumo } from "./varao";
 
 const Q = { quantos: 21, frente: 12 };
 
@@ -49,6 +49,10 @@ describe("o varão: onde fica cada fato", () => {
     // Fora do varão fica com o último que houver desse lado.
     expect(qualEsta(-9999, 3, 10, m)).toBe(0);
     expect(qualEsta(9999, 3, 10, m)).toBe(9);
+  });
+  it("abre num que tenha fatos dos dois lados, sempre que os haja", () => {
+    expect([1, 2, 3, 4, 10].map(comeco)).toEqual([0, 1, 1, 2, 2]);
+    expect(comeco(0)).toBe(0);
   });
   it("desenha primeiro os de longe e por fim o do meio", () => {
     expect(ordemDeDesenho(2, 5)).toEqual([0, 4, 1, 3, 2]);

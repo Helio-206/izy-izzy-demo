@@ -7,9 +7,9 @@ Uma loja de moda masculina para o telemóvel, com catálogo, tamanhos, sete loja
 **Ver a funcionar:** https://helio-206.github.io/izy-izzy-demo/
 
 <p>
-  <img src="docs/ecras/inicio.jpg" width="24%" alt="Página inicial no telemóvel, com um fato azul sobre fundo azul">
-  <img src="docs/ecras/peca.jpg" width="24%" alt="Página de um fato marfim, com as amostras de cor">
-  <img src="docs/ecras/noivos.jpg" width="24%" alt="Noivo de marfim com os padrinhos de bordeaux">
+  <img src="docs/ecras/inicio.jpg" width="24%" alt="Página inicial no telemóvel: um fato inteiro, sem ninguém dentro, pendurado por uma linha vermelha">
+  <img src="docs/ecras/varao.jpg" width="24%" alt="O varão: fatos pendurados de lado e o do meio virado para nós">
+  <img src="docs/ecras/noivos.jpg" width="24%" alt="O fato do noivo e os dos padrinhos, pendurados num palco escuro">
   <img src="docs/ecras/painel.jpg" width="24%" alt="Painel da loja, com os preços a editar">
 </p>
 
@@ -17,9 +17,9 @@ Uma loja de moda masculina para o telemóvel, com catálogo, tamanhos, sete loja
 
 | Para o cliente | Para a loja, em `/painel/` |
 |---|---|
-| Muda a cor do fato na própria fotografia | Muda um preço na lista, com um toque |
+| Vê um fato abrir-se peça a peça, passa a mão pelo varão e muda a cor de qualquer um | Muda um preço na lista, com um toque |
 | Procura sem acentos e com erros, filtra por categoria, cor, tamanho e preço | Cria artigos e junta cores sem nova fotografia |
-| Acerta o tamanho com a fita métrica, ou pelas medidas do corpo | Marca promoções com início e fim |
+| Acerta o tamanho com a fita métrica, em cima do fato | Marca promoções com início e fim |
 | Vê as sete lojas pela distância e escolhe a sua | Abre, fecha e corrige lojas, horários e dias encerrados |
 | Veste o noivo e os padrinhos, e pede o grupo inteiro | Desfaz, exporta e importa todas as alterações |
 | Envia pelo WhatsApp um pedido já escrito, com uma ligação que mostra o fato | Vê logo na loja como ficou |
@@ -50,13 +50,13 @@ O site abre em http://localhost:3000.
 ## Como está organizado
 
 ```
-dados/          catálogo, lojas e créditos das fotografias. É aqui que se muda o conteúdo
+dados/          catálogo e lojas. É aqui que se muda o conteúdo
 src/dominio/    as regras, sem ecrã: cada ficheiro tem os seus testes ao lado
 src/estado/     o que fica guardado no navegador
 src/componentes/  o que se vê, por assunto (catálogo, peça, lojas, noivos, painel…)
 src/app/        as páginas
 e2e/            testes de percursos completos
-ferramentas/    servidor local, ícones e imagens de partilha
+ferramentas/    servidor local, ícones, imagens de partilha e a oficina dos fatos em 3D
 docs/           direcção criativa, fontes dos dados, como actualizar e testes
 ```
 
@@ -75,4 +75,4 @@ Cada alteração em `main` é verificada, testada, compilada e publicada pelo Gi
 
 ## Direitos
 
-O nome e o logótipo Izy Izzy pertencem à marca. As fotografias são do Pexels e os créditos estão em [dados e fontes](docs/dados-e-fontes.md#fotografias). As letras têm licença OFL. O código não tem licença de reutilização: para o usar, pede autorização.
+O nome e o logótipo Izy Izzy pertencem à marca. As imagens foram desenhadas em 3D para esta demonstração. As letras têm licença OFL. O código não tem licença de reutilização: para o usar, pede autorização.

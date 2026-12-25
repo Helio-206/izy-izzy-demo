@@ -2,7 +2,9 @@
 
 ## Ideia
 
-**O fato manda na cor da página.** Cada fato aparece num estúdio pintado do seu próprio tom. Muda-se a cor do fato e muda a sala inteira. Num telemóvel barato e ao sol, é o que se vê primeiro.
+**Um fato inteiro, sem ninguém dentro. Só faltas tu.** Tudo o que se vende está pendurado de uma linha vermelha que sai da gravata do logótipo, como no varão de uma loja. À entrada, o fato abre-se peça a peça e volta a coser-se. A seguir passa-se a mão pelo varão, e o que chega ao meio vira-se para nós.
+
+De dia, o estúdio é claro. Quando se fala de noite e de casamentos, as luzes baixam e fica só a roupa iluminada.
 
 ## De onde vêm os sinais
 
@@ -10,9 +12,11 @@ Tudo sai do que a marca já usa ou do que existe numa alfaiataria.
 
 | Sinal | O que é | Onde aparece |
 |---|---|---|
-| Gravata vermelha | No logótipo, o "Y" é um colarinho com gravata | Marca sempre o que está escolhido: a página, o separador, a cor |
+| Linha vermelha | Sai da gravata do logótipo, onde o "Y" é um colarinho | Segura as peças, cose o fato, desenha a cabeça que falta e prende o botão da loja escolhida |
+| Gravata vermelha | A mesma do logótipo | Marca sempre o que está escolhido: a página, o separador, a cor |
+| Varão de latão | O das lojas | Página inicial, catálogo, noivo e padrinhos |
 | Amostras picotadas | Tecido cortado a tesoura de ziguezague | Escolha da cor |
-| Fita métrica | A do balcão | Escolha do tamanho, a rolar com o dedo |
+| Fita métrica | A do balcão | Escolha do tamanho, a rolar com o dedo, e em cima do fato |
 | Botões de camisa | Sete botões, sete lojas | A loja escolhida fica cosida com linha vermelha |
 | Cápsula azul com letras creme | A etiqueta de preço que a marca põe nas fotografias | Preços e avisos |
 
@@ -27,7 +31,7 @@ Tudo sai do que a marca já usa ou do que existe numa alfaiataria.
 | Ouro | `#d7bd7a` | Logótipo sobre azul |
 | Papel | `#f3f4f7` | Fundos calmos |
 
-O resto da cor vem dos tecidos. O contraste da letra sobre cada cenário é calculado e nunca fica abaixo de 4,5:1.
+O resto da cor vem dos tecidos. Numa parede clara fica só um nada da cor do fato que lá está.
 
 ## Letras
 
@@ -36,23 +40,22 @@ O resto da cor vem dos tecidos. O contraste da letra sobre cada cenário é calc
 
 As duas vão com o site, por isso nada se pede a outros servidores.
 
-## Uma fotografia, todas as cores
+## Uma imagem, todas as cores
 
-Cada modelo tem uma só fotografia, com o pano já sem cor e uma máscara que separa o tecido da pele, da camisa e dos sapatos. O navegador pinta o pano. Uma cor nova criada no painel funciona logo, sem nova imagem.
+Os dez fatos e os seis acessórios foram desenhados em 3D para esta demonstração, com o tecido simulado (ver [ferramentas/fato3d](../ferramentas/fato3d/README.md)). Cada um fotografa-se uma vez, em pano branco, com três coisas à parte: o recorte, as máscaras das partes que se pintam (casaco, lapela, calça, gravata) e o brilho do tecido. O navegador multiplica a cor e soma o brilho por cima. Uma cor nova criada no painel funciona logo, sem nova imagem.
 
-Há três medidas de cada figura (520, 760 e perto de 1080 píxeis de largura) e o navegador escolhe a mais leve que fica nítida. As máscaras só se pedem com a fotografia, na mesma medida: ver `vestir()` em `src/componentes/apontar.ts`.
+Há quatro medidas de cada figura (360, 560, 820 e 1080 píxeis de largura) e o navegador escolhe a mais leve que fica nítida. As máscaras só se pedem com a imagem, na mesma medida: ver `vestir()` em `src/componentes/apontar.ts`.
 
 Regras que o trabalho seguiu:
 
-- Só se muda a roupa e o fundo. Caras, corpos e mãos ficam como o fotógrafo os fez.
-- As sombras e os reflexos que guardavam a cor do tecido original foram limpos à mão, para não sobrar castanho num fato azul.
-- A luz fria de duas fotografias foi corrigida, para a pele e a camisa ficarem com o tom natural.
-- Ninguém aparece cortado no ar: o corpo chega ao fim do cenário ou desfaz-se nele.
+- O fato vazio tem as proporções de um corpo verdadeiro: ombros, mangas e pernas onde um homem os teria. Nenhuma peça solta que não pudesse estar assim.
+- As luzes estão quietas. Quando um fato se vira, é ele que roda.
+- Diz-se sempre que são desenhos, e não artigos da loja.
 - Nenhuma fotografia da Izy Izzy foi usada.
 
 ## Movimento
 
-Só responde a um gesto: a cor espalha-se a partir da amostra tocada, a fita desliza, a linha cose o botão. Se a página seguinte demora, uma linha vermelha vai-se cosendo ao alto do ecrã. Quem pede menos movimento no telemóvel não o tem.
+Quase tudo responde a um gesto: a cena abre-se com o deslizar, os fatos do varão viram-se e baloiçam com o dedo, cada cor nova dá um toque na linha, a fita passa onde se está a medir. A excepção é o fato da entrada, que chega a baloiçar e sossega em menos de cinco segundos. Se a página seguinte demora, uma linha vermelha vai-se cosendo ao alto do ecrã. Quem pede menos movimento no telemóvel não o tem.
 
 ## Voz
 
