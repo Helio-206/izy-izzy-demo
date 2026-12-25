@@ -39,6 +39,9 @@ test.describe("mudar de página", () => {
     const antes = await altura(page);
     await artigo.click();
     await page.waitForURL(/\/peca\//);
+    // Uma pessoa só volta atrás depois de ver a página onde entrou.
+    await expect(page.getByRole("link", { name: "Perguntar no WhatsApp" }).locator("visible=true").first()).toBeVisible();
+    await page.waitForTimeout(200);
     await page.goBack();
     await page.waitForURL(/\/catalogo\/$/);
     await expect.poll(() => altura(page)).toBeGreaterThan(antes - 200);
