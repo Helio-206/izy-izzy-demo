@@ -4,7 +4,7 @@ export type Peca = { id: string; nome: string; href: string; /** telemóvel */ r
 export const PECAS: Peca[] = [
   { id: "casaco", nome: "Casaco", href: "/catalogo/social/", r: [27, 37.5], l: [39.2, 62], letra: "clara" },
   { id: "lenco", nome: "Lenço", href: "/catalogo/acessorios/", r: [63.8, 22.6], l: [60.6, 21.5], letra: "clara" },
-  { id: "colete", nome: "Colete", href: "/catalogo/social/", r: [83, 40.5], l: [65.2, 57], letra: "clara" },
+  { id: "colete", nome: "Colete", href: "/catalogo/social/", r: [83, 40.5], l: [66.4, 57], letra: "clara" },
   { id: "gravata", nome: "Gravata", href: "/peca/gravata-de-padrao/", r: [56.5, 78.5], l: [28.3, 84.5], letra: "clara" },
   { id: "camisa", nome: "Camisa", href: "/tamanhos/", r: [24.8, 69.5], l: [14.8, 58], letra: "escura" },
   { id: "punhos", nome: "Botões de punho", href: "/peca/botoes-de-punho/", r: [10.5, 84.5], l: [8.6, 75.5], letra: "clara", so: "l" },

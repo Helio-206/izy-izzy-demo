@@ -99,8 +99,9 @@ def matriz(g, t, P):
         J = matriz("casaco", t, P)
         w = lisa((t - 0.44) / 0.38)
         p = (J @ c).lerp(alvo, w)
-        p.y -= 0.090 * lisa((t - 0.36) / 0.14) * (1 - w)
-        p.z += 0.045 * lisa((t - 0.36) / 0.14) * (1 - w)
+        o = 0.0 if t < 0.4065 else max(0.42, lisa((t - 0.36) / 0.14))  # sai do bolso de uma vez: devagar, via-se a atravessar o pano
+        p.y -= 0.090 * o * (1 - w)
+        p.z += 0.045 * o * (1 - w)
         Q = J.to_quaternion().slerp(R.to_quaternion(), w)
         return Matrix.Translation(p) @ Q.to_matrix().to_4x4() @ Matrix.Translation(-c)
     sobe = dict(camisa=P.get("sobe", 0.23), calcas=-0.10, cinto=-0.04).get(g, 0) * lisa((t - 0.13) / 0.23) * (1 - lisa((t - 0.46) / 0.30))
