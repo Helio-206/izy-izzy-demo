@@ -38,7 +38,7 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
   const [fotografia, setFotografia] = useState<"" | "a-preparar" | "falhou">("");
   /** As cores que a loja ainda não disse quais são: num artigo novo, a que lá está é só para não estar vazio. */
   const [porDizer, setPorDizer] = useState(() => new Set(novo ? inicial.cores.map((c) => c.id) : []));
-  const [daFotografia, setDaFotografia] = useState<string | null>(null);
+  const [daFotografia, setDaFotografia] = useState<string | null>(() => (novo && inicial.cores[0]!.imagem ? inicial.cores[0]!.id : null));
   const ficheiro = useRef<HTMLInputElement>(null);
   const campos = useRef<HTMLDivElement>(null);
 

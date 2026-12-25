@@ -136,6 +136,23 @@ test("exportar e importar devolve o mesmo catálogo; um ficheiro estragado não 
   await expect(page.getByText("1 alteração neste navegador, por publicar.")).toBeVisible();
 });
 
+test("um fato novo tirado de uma fotografia traz a cor dela, e chega à loja", async ({ page }) => {
+  await abrir(page, "painel/#artigos");
+  // Uma fotografia de brincar: parede bege, fato castanho, camisa branca ao meio.
+  const fotografia = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 600; c.height = 800; const d = c.getContext("2d")!; for (const [cor, x, y, l, a] of [["#d9cbb8", 0, 0, 600, 800], ["#6b452c", 120, 120, 360, 640], ["#ffffff", 270, 120, 60, 240]] as const) { d.fillStyle = cor; d.fillRect(x, y, l, a); } return c.toDataURL("image/png").split(",")[1]!; });
+  await page.getByTestId("fato-seu").setInputFiles({ name: "fato.png", mimeType: "image/png", buffer: Buffer.from(fotografia, "base64") });
+  await expect(page.getByLabel("Nome da cor")).toHaveValue("Castanho");
+  await expect(page.getByText("A cor tirou-se da fotografia.")).toBeVisible();
+  await page.getByLabel("Nome", { exact: true }).fill("Fato Benguela");
+  await page.getByLabel("Preço em kwanzas").fill("105.000");
+  await page.getByRole("button", { name: "Guardar artigo" }).click();
+  await abrir(page, "catalogo/");
+  await page.getByRole("list", { name: "Artigos" }).getByRole("link", { name: /Fato Benguela/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Fato Benguela" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("105.000 Kz");
+  await expect(page.getByRole("img", { name: "Fato Benguela, castanho" }).first()).toHaveAttribute("src", /^data:image\/webp/);
+});
+
 test("a loja pode pôr a sua própria fotografia numa cor", async ({ page }) => {
   await abrir(page, "painel/#artigos");
   await page.getByRole("button", { name: "Editar Fato Marginal" }).click();

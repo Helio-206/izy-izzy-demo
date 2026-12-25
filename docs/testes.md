@@ -5,9 +5,9 @@
 | Verificação | O que garante | Resultado | Comando |
 |---|---|---|---|
 | Regras | Preços, promoções, pedidos, mensagens escritas e lidas, horários, tamanhos, cores, distâncias e o andar do varão | 248 testes | `npm test` |
-| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 128 passam, 4 não se aplicam | `npm run test:e2e -- --project=telemovel` |
-| Percursos no tablet | Os mesmos, em 820 × 1100 | 122 passam, 10 não se aplicam | `npm run test:e2e -- --project=tablet` |
-| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 123 passam, 9 não se aplicam | `npm run test:e2e -- --project=computador` |
+| Percursos no telemóvel | Uma pessoa a comprar e a loja a gerir, do princípio ao fim, em 390 × 700 | 129 passam, 4 não se aplicam | `npm run test:e2e -- --project=telemovel` |
+| Percursos no tablet | Os mesmos, em 820 × 1100 | 123 passam, 10 não se aplicam | `npm run test:e2e -- --project=tablet` |
+| Percursos no computador | Os mesmos, em 1440 × 900, mais o rato | 124 passam, 9 não se aplicam | `npm run test:e2e -- --project=computador` |
 | Acessibilidade | Regras WCAG 2.2 AA em todas as páginas, com o axe | Sem falhas | incluída nos percursos |
 | Tipos e estilo | TypeScript estrito e ESLint sem avisos | Limpo | `npm run tipos` e `npm run lint` |
 

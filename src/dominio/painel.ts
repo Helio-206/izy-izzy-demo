@@ -47,7 +47,7 @@ export function produtoNovo(c: Catalogo): Produto {
   while (usadas.has(`NOVO-${String(n).padStart(2, "0")}`)) n++;
   return {
     id: "", referencia: `NOVO-${String(n).padStart(2, "0")}`, nome: "", categoria: c.categorias[0]!.id, ocasioes: [], resumo: "", descricao: "", tecido: "", inclui: [], sinonimos: [],
-    figura: null, partes: { lapela: null, calca: null, laco: null }, cores: [{ id: "azul-noite", nome: "Azul-noite", familia: "azul", tecido: "#203560", cenario: "#3f5176", imagem: null }],
+    figura: null, partes: { lapela: null, calca: null, laco: null }, cores: [{ id: "cor-nova", nome: "Azul-noite", familia: "azul", tecido: "#203560", cenario: "#3f5176", imagem: null }],
     grelha: "fato", tamanhos: GRELHAS.fato.tamanhos.filter((t) => Number(t) >= 46 && Number(t) <= 58), preco: null, precoFonte: "exemplo", precoPublicadoEm: null, combina: [], destaque: true, visivel: true,
   };
 }

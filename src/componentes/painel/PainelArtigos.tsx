@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { filtrar, filtrosVazios } from "@/dominio/catalogo";
+import { filtrar, filtrosVazios, NOMES_FAMILIA } from "@/dominio/catalogo";
 import type { Produto } from "@/dominio/esquemas";
 import { guardarEm, produtoNovo } from "@/dominio/painel";
 import { textoPreco } from "@/dominio/preco";
@@ -26,9 +26,9 @@ export function PainelArtigos() {
   async function comFotografia(f: File | undefined) {
     if (!f) return;
     try {
-      const { imagem, cenario } = await reduzirFotografia(f);
+      const { imagem, cenario, tecido, familia } = await reduzirFotografia(f);
       const novo = produtoNovo(catalogo);
-      setAEditar({ produto: { ...novo, cores: [{ ...novo.cores[0]!, imagem, cenario }] }, novo: true });
+      setAEditar({ produto: { ...novo, cores: [{ ...novo.cores[0]!, nome: NOMES_FAMILIA[familia], familia, tecido, imagem, cenario }] }, novo: true });
     } catch { mostrarAviso("Essa fotografia não abriu. Experimente JPG, PNG ou WebP."); }
   }
   const todos = catalogo.produtos.map((p) => ({ ...p, visivel: true }));
