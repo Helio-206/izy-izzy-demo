@@ -10,7 +10,7 @@ Uma loja de moda masculina para o telemóvel, com catálogo, tamanhos, sete loja
   <img src="docs/ecras/inicio.jpg" width="24%" alt="Página inicial no telemóvel: um fato inteiro, sem ninguém dentro, pendurado por uma linha vermelha">
   <img src="docs/ecras/varao.jpg" width="24%" alt="O varão: fatos pendurados de lado e o do meio virado para nós">
   <img src="docs/ecras/noivos.jpg" width="24%" alt="O fato do noivo e os dos padrinhos, pendurados num palco escuro">
-  <img src="docs/ecras/painel.jpg" width="24%" alt="Painel da loja, com os preços a editar">
+  <img src="docs/ecras/painel.jpg" width="24%" alt="Painel da loja, com os pedidos arrumados por loja e por estado">
 </p>
 
 ## O que faz
