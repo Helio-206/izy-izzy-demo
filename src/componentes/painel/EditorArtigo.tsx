@@ -36,11 +36,15 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
   const [mexido, setMexido] = useState(false);
   const [aDescartar, setADescartar] = useState(false);
   const [fotografia, setFotografia] = useState<"" | "a-preparar" | "falhou">("");
+  /** As cores que a loja ainda não disse quais são: num artigo novo, a que lá está é só para não estar vazio. */
+  const [porDizer, setPorDizer] = useState(() => new Set(novo ? inicial.cores.map((c) => c.id) : []));
+  const [daFotografia, setDaFotografia] = useState<string | null>(null);
   const ficheiro = useRef<HTMLInputElement>(null);
   const campos = useRef<HTMLDivElement>(null);
 
   const mudar = (parte: Partial<Produto>) => { setMexido(true); setADescartar(false); setArtigo((a) => ({ ...a, ...parte })); };
   const cor = artigo.cores.find((c) => c.id === corId) ?? artigo.cores[0]!;
+  const dita = (corDita: string) => { setPorDizer((s) => new Set([...s].filter((x) => x !== corDita))); setDaFotografia(null); };
   const mudarCor = (parte: Partial<Cor>) => mudar({ cores: artigo.cores.map((c) => (c.id === cor.id ? { ...c, ...parte } : c)) });
   const lido = lerKwanzas(preco);
 
@@ -48,6 +52,7 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
     const tecido = "#8c2438";
     const nova: Cor = { id: identificadorNovo("cor nova", artigo.cores.map((c) => c.id)), nome: "", familia: familiaDe(tecido), tecido, cenario: cenarioDe(tecido), imagem: null };
     mudar({ cores: [...artigo.cores, nova] });
+    setPorDizer((s) => new Set([...s, nova.id]));
     setCorId(nova.id);
     requestAnimationFrame(() => document.getElementById(`${id}-cor-nome`)?.focus());
   };
@@ -56,7 +61,14 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
   async function receberFotografia(f: File | undefined) {
     if (!f) return;
     setFotografia("a-preparar");
-    try { mudarCor(await reduzirFotografia(f)); setFotografia(""); } catch { setFotografia("falhou"); }
+    try {
+      const { imagem, cenario, tecido, familia } = await reduzirFotografia(f);
+      // Se a loja ainda não disse que cor é, diz-se a que está na fotografia. Fica à vista, para se emendar.
+      const adivinha = porDizer.has(cor.id);
+      mudarCor({ imagem, cenario, ...(adivinha && { tecido, familia, nome: NOMES_FAMILIA[familia] }) });
+      setDaFotografia(adivinha ? cor.id : null);
+      setFotografia("");
+    } catch { setFotografia("falhou"); }
   }
 
   function guardar() {
@@ -108,12 +120,13 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
             <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-end gap-2.5">
               <label className="relative block size-13 cursor-pointer overflow-hidden shadow-[inset_0_0_0_1px_#7d879d] has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-3 has-focus-visible:outline-noite" style={{ background: cor.tecido }}>
                 <span className="sr-only">Cor do tecido</span>
-                <input type="color" value={cor.tecido} onChange={(e) => { const t = e.target.value; mudarCor({ tecido: t, familia: familiaDe(t), ...(cor.imagem ? {} : { cenario: cenarioDe(t) }) }); }} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                <input type="color" value={cor.tecido} onChange={(e) => { const t = e.target.value; dita(cor.id); mudarCor({ tecido: t, familia: familiaDe(t), ...(cor.imagem ? {} : { cenario: cenarioDe(t) }) }); }} className="absolute inset-0 size-full cursor-pointer opacity-0" />
               </label>
-              <Campo id={`${id}-cor-nome`} etiqueta="Nome da cor"><input id={`${id}-cor-nome`} aria-invalid={Boolean(erroDaCor)} aria-describedby={erroDaCor ? `${id}-cor-erro` : undefined} className="campo py-2" maxLength={40} placeholder={NOMES_FAMILIA[cor.familia]} value={cor.nome} onChange={(e) => mudarCor({ nome: e.target.value })} /></Campo>
-              <Campo id={`${id}-familia`} etiqueta="Filtro"><select id={`${id}-familia`} className="campo py-2" value={cor.familia} onChange={(e) => mudarCor({ familia: e.target.value as Familia })}>{FAMILIAS.map((f) => <option key={f} value={f}>{NOMES_FAMILIA[f]}</option>)}</select></Campo>
+              <Campo id={`${id}-cor-nome`} etiqueta="Nome da cor"><input id={`${id}-cor-nome`} aria-invalid={Boolean(erroDaCor)} aria-describedby={erroDaCor ? `${id}-cor-erro` : undefined} className="campo py-2" maxLength={40} placeholder={NOMES_FAMILIA[cor.familia]} value={cor.nome} onChange={(e) => { dita(cor.id); mudarCor({ nome: e.target.value }); }} /></Campo>
+              <Campo id={`${id}-familia`} etiqueta="Filtro"><select id={`${id}-familia`} className="campo py-2" value={cor.familia} onChange={(e) => { dita(cor.id); mudarCor({ familia: e.target.value as Familia }); }}>{FAMILIAS.map((f) => <option key={f} value={f}>{NOMES_FAMILIA[f]}</option>)}</select></Campo>
             </div>
             {erroDaCor && <p id={`${id}-cor-erro`} role="alert" className="mt-1.5 text-[0.9375rem] font-semibold text-gravata-2 first-letter:uppercase">{erroDaCor}</p>}
+            {daFotografia === cor.id && <p role="status" className="mt-2.5 text-[0.9375rem] leading-snug font-semibold">A cor tirou-se da fotografia. Se não for bem esta, escreva o nome certo.</p>}
             <p className="mt-2.5 text-[0.9375rem] leading-snug text-noite-2">{cor.imagem ? "Uma fotografia sua fica com a cor que traz. Para vestir todas as cores tem de ser preparada: é um trabalho que se faz à parte, uma vez por modelo." : "Toque no quadrado e escolha a cor: o fato muda logo."}</p>
             <div className="mt-2 flex flex-wrap gap-x-5">
               <button type="button" onClick={() => ficheiro.current?.click()} disabled={fotografia === "a-preparar"} className="ligacao py-2 text-[0.9375rem]">{fotografia === "a-preparar" ? "A preparar…" : cor.imagem ? "Trocar a fotografia desta cor" : "Pôr fotografia desta cor"}</button>
@@ -157,7 +170,7 @@ export function EditorArtigo({ inicial, novo, aoFechar }: { inicial: Produto; no
           {artigo.figura && registo[artigo.figura]!.panos.includes("l") && <Interruptor mostrar ligado={deGala} etiqueta="Lapela, calça e laço pretos" aoMudar={(v) => mudar({ partes: v ? { lapela: PRETO, calca: PRETO, laco: PRETO } : { lapela: null, calca: null, laco: null } })} className="sm:col-span-2" />}
           <div className="flex flex-wrap gap-x-8 gap-y-1 border-t border-linha pt-4 sm:col-span-2">
             <Interruptor mostrar ligado={artigo.visivel} etiqueta="À vista na loja" aoMudar={(visivel) => mudar({ visivel })} />
-            <Interruptor mostrar ligado={artigo.destaque} etiqueta="Na página inicial" aoMudar={(destaque) => mudar({ destaque })} />
+            {(artigo.grelha === "fato" || artigo.grelha === "safari") && <Interruptor mostrar ligado={artigo.destaque} etiqueta="No varão da página inicial" aoMudar={(destaque) => mudar({ destaque })} />}
           </div>
         </div>
       </div>

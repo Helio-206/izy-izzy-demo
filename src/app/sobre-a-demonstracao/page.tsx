@@ -29,11 +29,12 @@ const REAL = [
   { titulo: "“Veste a tua elegância”", texto: "É a frase que a marca usa nas publicações de fim de 2026.", fonte: "Facebook", url: rede("Facebook") },
 ];
 const EXEMPLO = [
-  { titulo: "Os 16 artigos", texto: "Nomes, referências começadas por DEMO, descrições e cores são inventados para mostrar como funciona. Não significam que haja stock." },
+  { titulo: `Os ${catalogo.produtos.length} artigos`, texto: "Nomes, referências começadas por DEMO, descrições e cores são inventados para mostrar como funciona. Não significam que haja stock." },
   { titulo: "Os outros preços", texto: "Tudo o que não está na lista ao lado é exemplo, incluindo os acessórios: não vi a marca anunciá-los." },
   { titulo: "A promoção dos acessórios", texto: "Foi criada para se ver uma promoção a funcionar." },
   { titulo: "Os tamanhos em números", texto: "Seguem a tabela europeia habitual. Falta confirmar com a marca se o corte dela é igual." },
-  { titulo: "O mapa e as distâncias", texto: "Os sítios são aproximados. Falta confirmar onde fica exactamente a loja de Benfica Mar." },
+  { titulo: "O sítio das lojas no mapa", texto: "É aproximado, tirado das referências que a marca publica. Falta confirmar onde fica exactamente a loja de Benfica Mar." },
+  { titulo: "Os pedidos no painel", texto: "Os que se chamam “Exemplo” são inventados. Nenhum cliente os fez." },
   { titulo: "O logótipo", texto: "Foi redesenhado a partir da imagem de perfil. Pertence à marca, que o pode trocar pelo original." },
 ];
 
@@ -75,7 +76,7 @@ export default function SobreADemonstracao() {
         <ul className="mt-6 grid grid-cols-5 gap-px bg-linha md:grid-cols-10">
           {MOSTRA.map(([nome, tecido]) => <li key={nome} className="flex justify-center bg-branco px-1 pt-2 pb-3"><Figura nome={nome} tecido={tecido} partes={partesDe(nome)} alt={registo[nome]!.nome} medida="(min-width: 48rem) 9vw, 18vw" className="w-full" /></li>)}
         </ul>
-        <p className="mt-6 max-w-[64ch] text-[0.9375rem] text-noite-2">Letras: Noto Serif Display e Instrument Sans, ambas com licença livre OFL.</p>
+        <p className="mt-6 max-w-[64ch] text-[0.9375rem] text-noite-2">Letras: Noto Serif Display e Instrument Sans, ambas com licença livre OFL. Mapa: costa e estradas © contribuidores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="ligacao">OpenStreetMap</a> e Overture Maps Foundation, com licença ODbL.</p>
       </section>
     </div>
   );

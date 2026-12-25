@@ -147,9 +147,9 @@ def coser(nome):
         a = (f.p(0.163 + a[2][:, 0], a[2][:, 1] + 0.0245, 0.0032, 0.163),) + a[1:]
         M["chapa_peito"] = (leva(a[0]),) + a[1:]
     if tipo != "peito":
-        a = D_.fita(f, 0.163, 0.106, 0.0245, h=0.0028 if tipo != "chapa" else 0.0046, nu=48, nv=14, v0=0.0245)
+        a = D_.vivo_do_peito(f, 0.163, 0.106, 0.0245, h=0.0042 if tipo != "chapa" else 0.0060, v0=0.0245)
         M["bolso_peito"] = (leva(a[0]),) + a[1:]
-        orlas.append(leva(a[0]).reshape(14, 48, 3)[0])
+        orlas.append(leva(a[0]).reshape(24, 96, 3)[0])
     # botões
     B, C = [], []
     bv, bf = forrado() if m.get("forrados") else D_.botao()

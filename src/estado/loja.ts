@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import * as z from "zod/mini";
 import catalogoBase from "#dados/catalogo.json";
 import lojasBase from "#dados/lojas.json";
+import pedidosDeExemplo from "#dados/pedidos-de-exemplo.json";
 import { esquemaCatalogo, esquemaLojas, type Catalogo, type Estabelecimento, type Lojas, type Produto } from "@/dominio/esquemas";
 import { acertar, esquemaPedido, pedidoVazio } from "@/dominio/pedido";
+import { esquemaRecebidos, type Recebido } from "@/dominio/recebidos";
 import type { Medidas } from "@/dominio/tamanhos";
 import { criarArmazem, type Armazem } from "./armazem";
 
@@ -32,6 +34,8 @@ export const armazens = {
   cliente: criarArmazem({ chave: `${PREFIXO}cliente`, esquema: esquemaCliente, inicial: clienteVazio, memoria }),
   /** Alterações feitas no painel. Ficam só neste navegador. */
   rascunho: criarArmazem<Rascunho>({ chave: `${PREFIXO}rascunho`, esquema: esquemaRascunho, inicial: { catalogo: null, lojas: null }, memoria }),
+  /** Os pedidos que a loja arrumou no painel. Começa com exemplos, para se ver como fica. */
+  recebidos: criarArmazem<Recebido[]>({ chave: `${PREFIXO}recebidos`, esquema: esquemaRecebidos, inicial: pedidosDeExemplo as Recebido[], memoria }),
 };
 
 if (typeof window !== "undefined") {

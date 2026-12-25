@@ -19,12 +19,13 @@ A hora de abertura não aparece em lado nenhum, por isso o site não a diz.
 
 ## Só para demonstrar
 
-- Os 16 artigos, com nomes, referências `DEMO-…`, descrições e cores.
+- Os 19 artigos, com nomes, referências `DEMO-…`, descrições e cores.
 - Todos os outros preços, marcados no site como "Preço de exemplo".
 - Os acessórios: não vi a marca anunciá-los.
 - A promoção dos acessórios.
 - A tabela de medidas, que segue a numeração europeia habitual.
 - As coordenadas das lojas, que são aproximadas.
+- Os pedidos com que o painel abre, todos chamados "Exemplo".
 - O logótipo, redesenhado a partir da imagem de perfil.
 - Todas as imagens de roupa e de acessórios: são desenhos em 3D, não artigos da loja.
 
@@ -43,6 +44,10 @@ O site nunca diz que há stock.
 
 Nenhuma é da Izy Izzy e nenhuma é uma fotografia. Os fatos, os sapatos e os outros acessórios foram desenhados em 3D para esta demonstração, em código, sem modelos de terceiros: ver [ferramentas/fato3d](../ferramentas/fato3d/README.md). Numa loja a sério ficavam aqui as peças verdadeiras.
 
+## Mapa
+
+A costa e as estradas de Luanda vêm da [Overture Maps](https://overturemaps.org/) (edição de 16.12.2026), feita com dados dos contribuidores do [OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL. O site diz isso por baixo do mapa.
+
 ## Privacidade
 
-O pedido, as medidas e a loja escolhida ficam no navegador. Nada é enviado até a pessoa carregar em enviar no WhatsApp. Não há contas, estatísticas nem cookies de terceiros.
+O pedido, as medidas e a loja escolhida ficam no navegador. Nada é enviado até a pessoa carregar em enviar no WhatsApp. Os pedidos que a loja cola no painel também ficam só no navegador onde foram colados. Não há contas, estatísticas nem cookies de terceiros.

@@ -19,5 +19,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Pagina({ params }: Props) {
   const { categoria } = await params;
   if (!catalogo.categorias.some((c) => c.id === categoria)) notFound();
-  return <Suspense fallback={<div data-a-chegar="" className="contents"><VistaParada categoria={categoria} /></div>}><CatalogoInteractivo /></Suspense>;
+  return <Suspense fallback={<div data-a-chegar=""><VistaParada categoria={categoria} /></div>}><CatalogoInteractivo /></Suspense>;
 }

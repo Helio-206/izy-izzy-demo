@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { balanco, camadas, maisPerto, naLinha, ordemDeCarga, percurso, quantosCarregar, vizinhos } from "./percurso";
+import { balanco, camadas, ECRAS, maisPerto, naLinha, ordemDeCarga, percurso, quantosCarregar, vizinhos } from "./percurso";
 
 describe("a cena do fato: o que se mostra a cada ponto do deslizar", () => {
   it("começa e acaba com o fato fechado, e no meio está todo aberto", () => {
     expect(percurso(0).abertura).toBe(0);
     expect(percurso(1).abertura).toBe(0);
-    expect(percurso(0.55).abertura).toBe(1);
+    expect(percurso(0.45).abertura).toBe(1);
   });
   it("fica fechado um bocadinho antes de começar a abrir, para se ler o título", () => {
-    expect(percurso(0.04).abertura).toBe(0);
-    expect(percurso(0.04).fase).toBe("chegada");
+    expect(percurso(0.03).abertura).toBe(0);
+    expect(percurso(0.03).fase).toBe("chegada");
   });
   it("abre sempre para a frente e fecha sempre para trás, sem saltos", () => {
     const pontos = Array.from({ length: 401 }, (_, i) => percurso(i / 400).abertura);
@@ -20,13 +20,18 @@ describe("a cena do fato: o que se mostra a cada ponto do deslizar", () => {
   });
   it("as peças só se podem tocar com o fato todo aberto", () => {
     expect(percurso(0.3).fase).toBe("abrir");
-    expect(percurso(0.55).fase).toBe("aberto");
-    expect(percurso(0.8).fase).toBe("coser");
-    expect(percurso(0.99).fase).toBe("cosido");
+    expect(percurso(0.45).fase).toBe("aberto");
+    expect(percurso(0.7).fase).toBe("coser");
+    expect(percurso(0.9).fase).toBe("cosido");
+  });
+  it("um gesto não passa por cima do que vende: as peças e as cores ficam paradas mais de meio ecrã", () => {
+    const quanto = (fase: string) => (Array.from({ length: 1001 }, (_, i) => percurso(i / 1000).fase).filter((f) => f === fase).length / 1001) * ECRAS;
+    expect(quanto("aberto")).toBeGreaterThan(0.5);
+    expect(quanto("cosido")).toBeGreaterThan(0.6);
   });
   it("a costura vermelha avança enquanto o fato se fecha e acaba com ele", () => {
     expect(percurso(0.6).costura).toBe(0);
-    expect(percurso(0.93).costura).toBeGreaterThan(0.4);
+    expect(percurso(0.79).costura).toBeGreaterThan(0.4);
     expect(percurso(1).costura).toBe(1);
   });
   it("só se cose o que já está fechado", () => {

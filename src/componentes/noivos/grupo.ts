@@ -1,7 +1,6 @@
-import type { Catalogo } from "@/dominio/esquemas";
+import type { Catalogo, Cor } from "@/dominio/esquemas";
 import type { Escolha } from "@/dominio/pedido";
 import type { Traje } from "../figura/Comitiva";
-import { CORES_DO_GRUPO } from "./cores";
 import { PALETAS } from "./paletas";
 
 export type Grupo = { noivo: { cor: string; tamanho: string | null }; padrinhos: { cor: string; tamanhos: (string | null)[] } };
@@ -22,15 +21,33 @@ const DOS_PADRINHOS = ["smoking-alvalade", "smoking-fortaleza"];
 export function trajeDe(catalogo: Pick<Catalogo, "produtos">, cor: string, noivo: boolean): Traje {
   const m = modeloCom(catalogo, cor, noivo ? DO_NOIVO : DOS_PADRINHOS);
   const p = catalogo.produtos.find((x) => x.id === m?.produtoId);
-  const tecido = p?.cores.find((c) => c.id === cor)?.tecido ?? CORES_DO_GRUPO.find((c) => c.id === cor)?.tecido ?? CORES_DO_GRUPO[0]!.tecido;
+  const tecido = p?.cores.find((c) => c.id === cor)?.tecido ?? "#f3efe4";
   const recurso = noivo ? "xaile" : "bicocetim";
   // Um modelo que a loja tenha posto só com fotografia não se sabe pintar: mostra-se o de recurso.
   return p?.figura ? { figura: p.figura, tecido, partes: p.partes } : { figura: recurso, tecido };
 }
 
-/** Só se oferecem as cores que algum modelo à vista na loja tem. */
-export const coresDoGrupo = (catalogo: Pick<Catalogo, "produtos">) => CORES_DO_GRUPO.filter((c) => modeloCom(catalogo, c.id, []));
-export const paletasDoGrupo = (catalogo: Pick<Catalogo, "produtos">) => { const ha = new Set(coresDoGrupo(catalogo).map((c) => c.id)); return PALETAS.filter((p) => ha.has(p.noivo) && ha.has(p.padrinhos)); };
+export type CorDoGrupo = Pick<Cor, "id" | "nome" | "tecido">;
+/** As claras primeiro, que são as que mais se pedem para o noivo. As que a loja juntar vêm a seguir. */
+const ORDEM = ["marfim", "champanhe", "bordeaux", "azul-real", "garrafa", "preto", "azul-noite"];
+/** As cores que há mesmo nos fatos de noivo à vista na loja, com o nome e o tom que ela lhes deu no modelo que segue no pedido. */
+export function coresDoGrupo(catalogo: Pick<Catalogo, "produtos">, noivo: boolean): CorDoGrupo[] {
+  const ids = new Set(catalogo.produtos.filter((p) => p.visivel && p.categoria === "noivos").flatMap((p) => p.cores.map((c) => c.id)));
+  const lugar = (id: string) => (ORDEM.includes(id) ? ORDEM.indexOf(id) : ORDEM.length);
+  return [...ids].sort((a, b) => lugar(a) - lugar(b)).map((id) => {
+    const m = modeloCom(catalogo, id, noivo ? DO_NOIVO : DOS_PADRINHOS)!;
+    const { nome, tecido } = catalogo.produtos.find((p) => p.id === m.produtoId)!.cores.find((c) => c.id === id)!;
+    return { id, nome, tecido };
+  });
+}
+export type Paleta = { id: string; nome: string; noivo: CorDoGrupo; padrinhos: CorDoGrupo };
+export function paletasDoGrupo(catalogo: Pick<Catalogo, "produtos">): Paleta[] {
+  const [noivos, padrinhos] = [coresDoGrupo(catalogo, true), coresDoGrupo(catalogo, false)];
+  return PALETAS.flatMap((p) => {
+    const [n, a] = [noivos.find((c) => c.id === p.noivo), padrinhos.find((c) => c.id === p.padrinhos)];
+    return n && a ? [{ id: p.id, nome: `${n.nome} e ${a.nome.toLowerCase()}`, noivo: n, padrinhos: a }] : [];
+  });
+}
 
 export const TAMANHOS_DO_GRUPO = ["46", "48", "50", "52", "54", "56", "58"];
 /** O que a pessoa escolheu para o grupo. null: ainda não escolheu. */
@@ -47,7 +64,8 @@ export function grupoParaEndereco({ noivo, padrinhos, tamanhoDoNoivo, tamanhos }
   return q.toString();
 }
 export function grupoDoEndereco(q: { get: (nome: string) => string | null }): Escolhas {
-  const cor = (id: string | null) => (CORES_DO_GRUPO.some((c) => c.id === id) ? id : null);
+  // Se a cor já não existir, a página mostra a primeira que houver.
+  const cor = (id: string | null) => (id && /^[a-z0-9-]{1,60}$/.test(id) ? id : null);
   const tamanho = (t: string | null) => (t && TAMANHOS_DO_GRUPO.includes(t) ? t : null);
   const tn = q.get("tn");
   const tp = q.get("tp")?.split("-");

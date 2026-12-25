@@ -32,3 +32,4 @@ export function porExtenso(n: number, genero: "f" | "m"): string {
   return n === 0 ? (f ? "nenhuma" : "nenhum") : n === 1 ? (f ? "uma" : "um") : n === 2 ? (f ? "duas" : "dois") : (NUMEROS[n] ?? String(n));
 }
 export const maiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
+export const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);

@@ -1,4 +1,4 @@
-import type { Familia } from "./esquemas";
+import type { Cor, Familia } from "./esquemas";
 
 type RGB = [number, number, number];
 const lerHex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
@@ -10,6 +10,42 @@ const luminancia = (h: string) => { const [r, g, b] = lerHex(h).map(linear) as R
 export function contraste(a: string, b: string): number {
   const [x, y] = [luminancia(a), luminancia(b)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** Quão diferentes se vêem duas cores: 0 é a mesma, 0,02 mal se nota, 1 é do preto ao branco. (Distância em OKLab.) */
+export function distanciaDeCor(a: string, b: string): number {
+  const lab = (h: string) => {
+    const [r, g, z] = lerHex(h).map(linear) as RGB;
+    const [l, m, s] = [0.4122 * r + 0.5363 * g + 0.0515 * z, 0.2119 * r + 0.6807 * g + 0.1074 * z, 0.0883 * r + 0.2817 * g + 0.63 * z].map(Math.cbrt) as RGB;
+    return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s] as RGB;
+  };
+  const [x, y] = [lab(a), lab(b)];
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+}
+
+/** Das cores de um artigo, aquelas de que há fotografia: as do mesmo pano, chamem-se como se chamarem. */
+export function coresFotografadas<C extends Pick<Cor, "tecido" | "imagem">>(cores: C[], fotos: { id: string; tecido: string }[]): (C & { foto: string })[] {
+  const usadas = new Set<string>();
+  return cores.flatMap((c) => {
+    const f = c.imagem ? undefined : fotos.find((x) => !usadas.has(x.id) && distanciaDeCor(x.tecido, c.tecido) < 0.03);
+    if (!f) return [];
+    usadas.add(f.id);
+    return [{ ...c, foto: f.id }];
+  });
+}
+
+/** A cor que mais aparece nestes pontos (RGBA seguidos, como saem de um canvas). Junta os tons parecidos, para as dobras do pano contarem todas. */
+export function corDominante(pontos: Uint8ClampedArray): string {
+  const caixas = new Map<number, [number, number, number, number]>();
+  for (let i = 0; i + 3 < pontos.length; i += 4) {
+    const [r, g, b] = [pontos[i]!, pontos[i + 1]!, pontos[i + 2]!];
+    const k = ((r + 24) >> 6) * 64 + ((g + 24) >> 6) * 8 + ((b + 24) >> 6);
+    const c = caixas.get(k) ?? [0, 0, 0, 0];
+    c[0] += r; c[1] += g; c[2] += b; c[3]++;
+    caixas.set(k, c);
+  }
+  const m = [...caixas.values()].sort((a, b) => b[3] - a[3])[0];
+  return m ? paraHex([m[0], m[1], m[2]].map((v) => v / m[3] / 255) as RGB) : "#7d879d";
 }
 
 const TINTA = "#131f37";

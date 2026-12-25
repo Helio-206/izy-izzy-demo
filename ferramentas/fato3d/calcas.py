@@ -25,6 +25,7 @@ L = np.array(
     ]
 )
 CRU = 0.815
+BAINHA = 0.80  # quanto manda o molde, e não a queda, na bainha das calças
 
 
 def anel(z, u, joelho=0.0, vinco=0.46):
@@ -52,7 +53,7 @@ def anel(z, u, joelho=0.0, vinco=0.46):
 def perna(nv=300, nu=140, **k):
     z = np.r_[np.linspace(0.045, CRU, int(nv * 0.76))[:-1], np.linspace(CRU, 1.056, nv - int(nv * 0.76) + 1)]
     u = np.linspace(0, 1, nu)
-    sola = 0.052 + 0.024 * np.sin(2 * np.pi * u)
+    sola = 0.0720 + 0.0230 * np.sin(2 * np.pi * u)  # à frente roça o peito do pé, sem franzir; atrás desce até ao cimo do salto
     Zc = z[:, None] + (sola[None] - 0.045) * (1 - suave((z[:, None] - 0.045) / 0.24))
     P = anel(Zc, u[None], **k)
     U = np.cumsum(np.r_["1", np.zeros((nv, 1)), np.linalg.norm(np.diff(P, axis=1), axis=-1)], 1)
@@ -102,7 +103,10 @@ def viva(comp=1.0, dobra=0.22, sem=1):
         dobra=dobra,
         extra=(par, np.zeros(len(par)), 1e-6),
     )
-    return alisa(X, F, 2), F, uv.reshape(-1, 2), V
+    X = alisa(X, F, 2)
+    # a bainha é pano dobrado para dentro: tem peso, cai a direito e não franze
+    k = (BAINHA * (1 - suave((z - 0.115) / 0.10)))[:, None]
+    return X * (1 - k) + V * k, F, uv.reshape(-1, 2), V
 
 
 def tudo():

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { ficheiro } from "@/caminho";
+import { AbrirNoCimo } from "@/componentes/AbrirNoCimo";
+import { AoRodar } from "@/componentes/AoRodar";
 import { AntesDeCarregar } from "@/componentes/AntesDeCarregar";
 import { ANTES_DE_TUDO } from "@/componentes/apontar";
 import { Avisos } from "@/componentes/Avisos";
@@ -45,6 +47,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         <FaixaDemonstracao />
         <Topo />
         <main id="conteudo" tabIndex={-1} className="outline-none">{children}</main>
+        <AbrirNoCimo />
+        <AoRodar />
         <Rodape />
         <BarraInferior />
         <DialogoPesquisa />

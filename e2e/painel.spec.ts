@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { abrir, corDoPano, semFalhasDeAcessibilidade } from "./apoio";
 
 test("mudar um preço na lista muda-o na loja, e desfaz-se", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   const preco = page.getByRole("textbox", { name: "Preço de Fato Marginal, em kwanzas" });
   await preco.fill("87500");
   await preco.press("Enter");
@@ -13,14 +13,14 @@ test("mudar um preço na lista muda-o na loja, e desfaz-se", async ({ page }) =>
   await expect(page.getByText("1 alteração neste navegador, por publicar.")).toBeVisible();
   await page.getByRole("link", { name: "Ver como fica na loja" }).click();
   await expect(page.getByRole("article").filter({ hasText: "Fato Marginal" })).toContainText("87.500 Kz");
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByRole("button", { name: "Repor tudo" }).click();
   await expect(preco).toHaveValue("99.000");
   await expect(page.getByText("Está igual ao que está publicado.")).toBeVisible();
 });
 
 test("escrever um preço com o ponto não acusa erro a meio, só se ficar incompleto", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   const preco = page.getByRole("textbox", { name: "Preço de Fato Baía, em kwanzas" });
   await preco.fill("");
   for (const letra of "87.50") { await preco.press(letra); await expect(preco).toHaveAttribute("aria-invalid", "false"); }
@@ -34,7 +34,7 @@ test("escrever um preço com o ponto não acusa erro a meio, só se ficar incomp
 });
 
 test("um preço mal escrito não se guarda", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   const preco = page.getByRole("textbox", { name: "Preço de Fato Baía, em kwanzas" });
   await preco.fill("barato");
   await expect(preco).toHaveAttribute("aria-invalid", "true");
@@ -44,7 +44,7 @@ test("um preço mal escrito não se guarda", async ({ page }) => {
 
 test("uma cor nova veste logo a fotografia e chega à loja", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByRole("button", { name: "Editar Safari Quissama" }).click();
   await semFalhasDeAcessibilidade(page, "editor de artigo");
   await page.getByRole("button", { name: "Juntar cor" }).click();
@@ -60,7 +60,7 @@ test("uma cor nova veste logo a fotografia e chega à loja", async ({ page }) =>
 });
 
 test("um artigo novo aparece no catálogo e tem página", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByRole("button", { name: "Novo artigo" }).click();
   await page.getByRole("button", { name: "Guardar artigo" }).click();
   await expect(page.getByRole("dialog").getByRole("alert").first()).toContainText("escreva pelo menos 2 letras");
@@ -76,7 +76,7 @@ test("um artigo novo aparece no catálogo e tem página", async ({ page }) => {
 });
 
 test("fechar com trabalho por guardar pergunta primeiro", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByRole("button", { name: "Editar Fato Ilha" }).click();
   await page.getByLabel("Nome", { exact: true }).fill("Fato da Ilha");
   await page.keyboard.press("Escape");
@@ -121,7 +121,7 @@ test("uma loja em obras sai do site e uma nova entra", async ({ page }) => {
 });
 
 test("exportar e importar devolve o mesmo catálogo; um ficheiro estragado não muda nada", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByRole("switch", { name: "Mostrar Fato Mussulo na loja" }).press("Space");
   const [descarga] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exportar catálogo" }).click()]);
   const texto = await readFile(await descarga.path(), "utf8");
@@ -137,7 +137,7 @@ test("exportar e importar devolve o mesmo catálogo; um ficheiro estragado não 
 });
 
 test("a loja pode pôr a sua própria fotografia numa cor", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByRole("button", { name: "Editar Fato Marginal" }).click();
   await page.getByTestId("fotografia").setInputFiles("public/partilha.jpg");
   await expect(page.getByRole("button", { name: "Trocar a fotografia desta cor" })).toBeVisible();

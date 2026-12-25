@@ -1,4 +1,4 @@
-"""Os acessórios do catálogo: laço de veludo, gravata, dois pares de sapatos, três cintos enrolados e botões de punho na caixa.
+"""Os acessórios do catálogo: camisa, laço de veludo, duas gravatas, três pares de sapatos, três cintos enrolados e botões de punho na caixa.
 
 Cada função põe a peça em cena; a fotografia é a mesma dos fatos (figuras.py): base, brilho e máscaras.
 """
@@ -10,14 +10,17 @@ from corpo import faces, reparte, suave
 
 QUADRADINHOS = dict(tipo="quadradinhos", passo=0.0085, largura=0.0030)
 FOTOS = dict(
-    laco=dict(W=1080, H=832, alto=0.150, c=(0.004, -0.060, 1.480), az=13, el=7, lente=110, luz=0.16),
-    gravata=dict(W=1080, H=1500, alto=0.560, c=(0, -0.05, 1.285), az=18, el=4, lente=100, luz=0.70),
+    laco=dict(W=1080, H=832, alto=0.150, c=(0.004, -0.060, 1.480), az=13, el=7, lente=110, luz=0.16, fio=(0.0, 0.052, 1.522, 0.0007)),
+    gravata=dict(W=1080, H=1500, alto=0.560, c=(0, -0.05, 1.285), az=18, el=4, lente=100, luz=0.70, fio=(0.0, 0.052, 1.532, 0.0016)),
+    riscas=dict(W=1080, H=1500, alto=0.560, c=(0, -0.05, 1.285), az=18, el=4, lente=100, luz=0.70, fio=(0.0, 0.052, 1.532, 0.0016)),
+    camisa=dict(W=1080, H=1500, alto=1.020, c=(0, 0, 1.165), az=16, el=3, lente=95, luz=1.0, fio=(0.0, 0.030, 1.520, 0.0026)),
     oxford=dict(W=1080, H=1080, alto=0.375, c=(0.012, -0.060, 0.040), az=38, el=30, lente=110, luz=0.20),
+    castanho=dict(W=1080, H=1080, alto=0.375, c=(0.012, -0.060, 0.040), az=38, el=30, lente=110, luz=0.20),
     fivelas=dict(W=1080, H=1080, alto=0.375, c=(0.012, -0.060, 0.040), az=38, el=30, lente=110, luz=0.20),
     cinto=dict(W=1080, H=810, alto=0.260, c=(0, 0.004, 0.012), az=8, el=38, lente=110, luz=0.16),
     botoes=dict(W=1080, H=940, alto=0.182, c=(0.0, 0.010, 0.038), az=22, el=30, lente=110, luz=0.10),
 )
-NO_CHAO = ("oxford", "fivelas", "cinto", "botoes")  # pousam, e por isso têm sombra
+NO_CHAO = ("oxford", "castanho", "fivelas", "cinto", "botoes")  # pousam, e por isso têm sombra
 
 
 def roda(V, g, o=(0, 0, 0)):
@@ -38,13 +41,31 @@ def laco(cor=None):
             malha(k, V, F, uv, m)
 
 
-def gravata(cor=None):
+def gravata(cor=None, riscas=False):
     from cena import carrega, pano_ob
     from conjunto import seda
 
-    m = seda("pescoco", cor or "#d2d2d2", padrao=QUADRADINHOS)
+    if riscas:  # a que está na cena da entrada
+        m = seda("pescoco", cor or "#cfcfcf", **({} if cor else dict(fio=(0.92, 0.90, 0.88))))
+    else:
+        m = seda("pescoco", cor or "#d2d2d2", padrao=QUADRADINHOS)
     for k, (V, F, uv) in carrega("malhas/gravata.npz").items():
         pano_ob(k, V, F, uv, m, None, 0.0030 if k in ("pa", "tras") else 0.0016, 1, None, None, uv)
+
+
+def camisa(cor=None):
+    """a camisa da cena da entrada, pendurada sozinha"""
+    from cena import carrega, liso, malha, pano_ob
+    from conj_util import vira_fora
+    from conjunto import algodao
+
+    m = algodao("pescoco", cor or "#e6e6e4")
+    for k, (V, F, uv) in carrega("malhas/camisa.npz").items():
+        if k in ("botoes", "linha"):
+            malha(k, V, F, uv, liso("nacar", "#efece4", 0.16, 0.6, Coat_Weight=0.5) if k == "botoes" else liso("linha", "#c8242f", 0.55, 0.3, Sheen_Weight=0.4))
+        else:
+            F = vira_fora(V, F, "membro" if k.startswith(("manga", "punho")) else "tronco")[0]
+            pano_ob(k, V, F, uv, m, None, dict(pe=0.0016, folha=0.0018).get(k, 0.0010), 1)
 
 
 def sapatos(qual):
@@ -60,7 +81,7 @@ def sapatos(qual):
     M = dict(gaspea=pele, tiras=pele, vira=vira, sola=vira, salto=vira, palmilha=forro, atacador=at, debrum=vira, fenda=vira, pesponto=linha)
     M["fivela"] = metal("ouro", OURO, 0.18)
     M["furo"] = liso("furo", "#030202", 0.9, 0.1)
-    R = carrega(f"malhas/sapatos_{qual}.npz")
+    R = carrega("malhas/sapatos.npz" if qual == "castanho" else f"malhas/sapatos_{qual}.npz")
     for k, (V, F, uv) in R.items():
         q, l = k[:-2], k[-1]
         W = V - [0.115 if l == "e" else -0.115, 0, 0]
@@ -200,9 +221,11 @@ def botoes():
 
 
 def monta(nome, cor=None):
-    if nome in ("oxford", "fivelas"):
+    if nome in ("oxford", "castanho", "fivelas"):
         return sapatos(nome)
-    return {"laco": laco, "gravata": gravata}[nome](cor) if nome in ("laco", "gravata") else {"cinto": cinto, "botoes": botoes}[nome]()
+    if nome in ("cinto", "botoes"):
+        return {"cinto": cinto, "botoes": botoes}[nome]()
+    return {"laco": laco, "gravata": gravata, "camisa": camisa, "riscas": lambda c: gravata(c, True)}[nome](cor)
 
 
 def luzes(c, k):

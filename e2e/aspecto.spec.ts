@@ -65,7 +65,7 @@ test("chega-se perto do fato, volta-se atrás, e apagam-se as luzes", async ({ p
 });
 
 test("a fotografia do dono enche o quadro e dá o tom ao cenário", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByTestId("fato-seu").setInputFiles("public/partilha.jpg");
   await page.getByLabel("Nome", { exact: true }).fill("Fato da Casa");
   await page.getByRole("button", { name: "Guardar artigo" }).click();
@@ -79,7 +79,7 @@ test("a fotografia do dono enche o quadro e dá o tom ao cenário", async ({ pag
 });
 
 test("no painel só desliza o miolo da janela", async ({ page }) => {
-  await abrir(page, "painel/");
+  await abrir(page, "painel/#artigos");
   await page.getByRole("button", { name: "Editar Fato Marginal" }).click();
   const janela = page.getByRole("dialog");
   const rodape = page.getByRole("button", { name: "Guardar artigo" });
@@ -98,7 +98,7 @@ test("em qualquer ecrã há um caminho à vista para os fatos", async ({ page })
 
 test("uma fotografia que chega depois de a página acordar também aparece", async ({ page, context }) => {
   await context.route(/figuras\/[a-z]+-\d+\.(avif|webp)$/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue().catch(() => {}); });
-  for (const [rota, sitio] of [["painel/", "[data-artigo] .figura"], ["catalogo/", "article .figura"], ["noivos/", ".comitiva .figura"], ["", ".comitiva .figura"]] as const) {
+  for (const [rota, sitio] of [["painel/#artigos", "[data-artigo] .figura"], ["catalogo/", "article .figura"], ["noivos/", ".comitiva .figura"], ["", ".comitiva .figura"]] as const) {
     await abrir(page, rota);
     for (const figura of [page.locator(sitio).first(), page.locator(sitio).last()]) {
       await figura.scrollIntoViewIfNeeded();

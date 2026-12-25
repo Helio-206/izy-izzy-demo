@@ -81,7 +81,8 @@
    "g",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "claro": {
   "nome": "Três peças de quadrados",
@@ -146,7 +147,8 @@
    "l",
    "p"
   ],
-  "brilho": true
+  "brilho": true,
+  "noite": true
  },
  "gala": {
   "nome": "Smoking trespassado",
@@ -528,5 +530,53 @@
    "p"
   ],
   "brilho": true
+ },
+ "camisa": {
+  "nome": "Camisa",
+  "laco": null,
+  "fio": [
+   0.5111,
+   0.0074
+  ],
+  "largura": 540,
+  "altura": 750,
+  "larguras": [
+   360,
+   540
+  ],
+  "panos": [
+   "p"
+  ],
+  "brilho": true
+ },
+ "riscas": {
+  "nome": "Gravata às riscas",
+  "laco": null,
+  "fio": [
+   0.5759,
+   0.0074
+  ],
+  "largura": 540,
+  "altura": 750,
+  "larguras": [
+   360,
+   540
+  ],
+  "panos": [
+   "p"
+  ],
+  "brilho": true
+ },
+ "castanho": {
+  "nome": "Par de sapatos Oxford castanhos",
+  "laco": null,
+  "largura": 540,
+  "altura": 540,
+  "larguras": [
+   360,
+   540
+  ],
+  "panos": [],
+  "brilho": false
  }
 }

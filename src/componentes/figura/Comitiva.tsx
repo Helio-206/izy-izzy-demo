@@ -3,8 +3,8 @@ import type { Partes } from "@/dominio/esquemas";
 import { FiguraQueTroca } from "./FiguraQueTroca";
 import { Pendurado } from "./Pendurado";
 
-/** Onde fica cada padrinho, em larguras de fato a contar do noivo: primeiro os que estão ao lado dele. */
-const SITIOS = [-0.68, 0.68, -1.26, 1.26, 1.76, -1.76];
+/** Onde fica cada padrinho, em larguras de fato a contar do noivo: primeiro os que estão ao lado dele. As mangas ficam lado a lado e nunca se cruzam: cruzadas, parecia haver braços a mais. */
+const SITIOS = [-0.82, 0.82, -1.59, 1.59, 2.32, -2.32];
 export const PADRINHOS_A_VISTA = SITIOS.length - 1;
 
 const PRETO = "#1f2024";
@@ -23,7 +23,7 @@ export function Comitiva({ noivo, padrinhos, quantos, largura, noComputador, toq
   const pessoa = (chave: string, { figura, tecido, partes = DE_GALA }: Traje, x: number) => {
     const longe = Math.abs(x);
     return (
-      <div key={chave} className="comitiva__lugar" style={{ "--p": (x - (min + max) / 2).toFixed(3), "--e": (1 - longe * 0.075).toFixed(3), zIndex: 10 - Math.round(longe * 4) } as CSSProperties}>
+      <div key={chave} className="comitiva__lugar" style={{ "--p": (x - (min + max) / 2).toFixed(3), "--e": (1 - longe * 0.07).toFixed(3), zIndex: 10 - Math.round(longe * 4) } as CSSProperties}>
         <Pendurado figura={figura} toque={toque} style={{ "--larga": "100%", "--linha": "12.4%", animationDelay: `${(longe * 90).toFixed(0)}ms` } as CSSProperties}>
           <FiguraQueTroca nome={figura} tecido={tecido} partes={partes} prioridade={prioridade} medida="(min-width: 64rem) 20vw, 38vw" className="w-full" />
         </Pendurado>

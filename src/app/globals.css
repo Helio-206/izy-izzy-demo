@@ -89,6 +89,8 @@
 @utility titulo { font-family: var(--font-titulo); font-weight: 620; font-stretch: 62.5%; letter-spacing: -0.012em; line-height: 0.96; }
 @utility algarismos { font-variant-numeric: tabular-nums lining-nums; }
 @utility margens { padding-inline: var(--margem); }
+/* Um cartão que ocupa dois lugares da grelha, com a mesma altura dos outros. */
+@utility largo { grid-column: span 2; --vezes: 2; --larga-perto: 206%; }
 
 /* ---------- cenário ---------- */
 
@@ -137,6 +139,12 @@
   /* O que o tecido reflecte, igual em todas as cores. */
   .figura__brilho { position: absolute; inset: 0; mix-blend-mode: screen; }
   html:not([data-js]) .figura__brilho, .figura[data-pronta] .figura__brilho { background: var(--pano) 0 0 / 100% 100% no-repeat; }
+  /* À noite: apagam-se as luzes do estúdio, e fica a que vem de trás, quente de um lado e fria do outro, a desenhar o contorno do pano. */
+  .figura__penumbra, .figura__contraluz { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s; }
+  .figura__penumbra { background: #8f97bb; mix-blend-mode: multiply; }
+  .figura__contraluz { mix-blend-mode: screen; }
+  [data-luz="noite"] :is(.figura__penumbra, .figura__contraluz) { opacity: 1; }
+  [data-luz="noite"] .figura[data-pronta] .figura__contraluz { background: var(--pano) 0 0 / 100% 100% no-repeat; }
 
   .troca { display: grid; }
   .troca > * { grid-area: 1 / 1; }
@@ -145,8 +153,6 @@
   /* O fato cabe inteiro na altura que houver, com a linha a vir de cima, por trás do topo. */
   .palco { container-type: size; }
   .palco__peca { --linha-do-palco: calc(var(--topo) + 1.5rem); position: absolute; inset: 0; transform-origin: var(--fx, 50%) var(--fy, 23%); transition: transform 0.75s var(--ease-pano), opacity 0.3s 0.35s; }
-  /* Uma peça larga dá espaço às cores, que no telemóvel estão à direita dela. */
-  @media (max-width: 63.99rem) { .palco__largo { right: 3.5rem; } }
   .palco__peca > .pendurado { --linha: var(--linha-do-palco) !important; --larga: 78% !important; }
   @supports (width: 1cqh) {
     .palco__peca > .pendurado { --larga: min(80cqw, calc((97cqh - var(--linha-do-palco)) * var(--feitio, 0.4534))) !important; }
@@ -165,11 +171,6 @@
   /* A linha continua por cima da fotografia até sair do palco. */
   .de-perto__linha { position: absolute; bottom: calc(100% - 1px); height: 14rem; translate: -50% 0; opacity: 0; transition: opacity 0.3s; background: linear-gradient(90deg, #ea4f55, #d32636 38%, #921919 78%, #a33a3b); }
   [data-vista="perto"] .de-perto .figura[data-pronta] + .de-perto__linha { opacity: 1; transition: opacity 0.35s 0.45s; }
-  /* As cores em coluna, encostadas à beira do palco: encolhem até caberem todas por cima dos botões. */
-  @media (max-width: 63.99rem) {
-    .cores-da-peca { --amostra: clamp(1.75rem, calc((max(28rem, 70 * var(--svh)) - var(--topo) - 5.75rem) / var(--n) - 0.375rem), 2.5rem); position: absolute; z-index: 6; right: 0.375rem; top: calc(var(--topo) + 0.5rem); }
-    .cores-da-peca .amostra { filter: drop-shadow(0 1px 2px rgb(19 31 55 / 0.3)); }
-  }
   .vidro { color: var(--color-noite); background: rgb(255 255 255 / 0.78); box-shadow: 0 0 0 1px rgb(19 31 55 / 0.1), 0 6px 18px -8px rgb(19 31 55 / 0.35); backdrop-filter: blur(10px); }
 
   /* ---------- amostra de tecido, cortada a tesoura de picotar ---------- */
@@ -263,11 +264,14 @@
   .medida__valor { position: absolute; translate: 0 -50%; padding: 0.25rem 0.7rem 0.35rem; border-radius: 999px; background: var(--color-capsula); color: var(--color-creme); font-size: 1.25rem; line-height: 1; white-space: nowrap; }
   @media (min-width: 48rem) { .medida__valor { font-size: 1.625rem; } }
 
+  .mapa { background: linear-gradient(to bottom, #cfdaec, #dbe3f1); }
+
   /* ---------- pesponto ---------- */
   .pesponto { background: repeating-linear-gradient(90deg, currentColor 0 0.5rem, transparent 0.5rem 0.875rem) 0 50% / 100% 1.5px no-repeat; height: 1.5px; }
 
   /* Fila que desliza com o dedo, de margem a margem. */
-  .deslizar { margin-inline: calc(var(--margem) * -1); padding-inline: var(--margem); overflow-x: auto; scroll-padding-inline: var(--margem); overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 4px; }
+  /* Posicionada, para o texto que só os leitores de ecrã ouvem não sair dela e alargar a página. */
+  .deslizar { position: relative; margin-inline: calc(var(--margem) * -1); padding-inline: var(--margem); overflow-x: auto; scroll-padding-inline: var(--margem); overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 4px; }
   .deslizar::-webkit-scrollbar { display: none; }
 
   /* Painel que abre com a altura do que tem dentro. */
@@ -355,7 +359,11 @@ body:has([data-abertura]) .topo:not([data-opaco="true"]) [data-logo]:not(:focus-
 @media (min-width: 64rem) { .comitiva-grande { --limite: calc((100 * var(--svh) - var(--topo) - 9.5rem) / 2.76); } }
 
 /* Com o telemóvel deitado, uma fotografia presa ao topo tapava tudo o que há para escolher. */
-@media (max-height: 30rem) and (max-width: 63.99rem) { .deitado-solto { position: relative; } }
+/* Telemóvel deitado: o grupo fica com o ecrã todo, e as escolhas vêm por baixo. */
+@media (max-height: 30rem) and (max-width: 63.99rem) {
+  .deitado-solto { position: relative; height: calc(100 * var(--svh) - var(--barra)); min-height: 0; }
+  .comitiva-grande { --limite: calc((100 * var(--svh) - var(--barra) - var(--topo) - 2.75rem) / 2.76); }
+}
 
 /* No computador estas páginas dividem-se em duas: a fotografia fica por baixo do topo, e o topo fica branco. */
 @media (min-width: 64rem) {

@@ -5,11 +5,13 @@ export type Ponto = { abertura: number; costura: number; fase: Fase };
 
 const limitar = (n: number) => Math.min(1, Math.max(0, n));
 const suave = (n: number) => { const x = limitar(n); return x * x * (3 - 2 * x); };
-/** Abre entre estes dois pontos do percurso, fica aberto, fecha entre os dois seguintes e só depois se cose. */
-export const ABRE = [0.05, 0.44] as const;
-export const FECHA = [0.62, 0.85] as const;
-const COSE = [0.86, 0.97] as const;
-const COSIDO = 0.95;
+/** Quantos ecrãs se deslizam do princípio ao fim da cena. Tem de bater certo com a altura de .fato, menos o ecrã que ela ocupa. */
+export const ECRAS = 3.3;
+/** Abre entre estes dois pontos do percurso, fica aberto, fecha entre os dois seguintes e só depois se cose. No fim sobra tempo para escolher a cor. */
+export const ABRE = [0.04, 0.36] as const;
+export const FECHA = [0.53, 0.73] as const;
+const COSE = [0.735, 0.82] as const;
+const COSIDO = 0.8;
 
 export function percurso(p: number): Ponto {
   const q = limitar(p);

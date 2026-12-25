@@ -34,6 +34,8 @@ def passos(modo, N):
 def dados(C, sai):
     from scipy.spatial import ConvexHull
 
+    from corpo import curva, reparte
+
     C.poe(1.0)
     bpy.context.view_layer.update()
     D = dict(pecas=[], pespontos=[])
@@ -48,13 +50,13 @@ def dados(C, sai):
             D["pecas"].append(dict(id=g, centro=[round(float(x), 4) for x in Q[m].mean(0)], poligono=[]))
             continue
         h = Q[ConvexHull(Q).vertices]
-        h.mean(0)
         D["pecas"].append(
             dict(
                 id=g,
                 centro=[round(float(x), 4) for x in (Q.min(0) + Q.max(0)) / 2],
                 caixa=[round(float(x), 4) for x in (*Q.min(0), *Q.max(0))],
-                poligono=[[round(float(x), 4) for x in p] for p in h[:: max(1, len(h) // 18)]],
+                # repartido à volta, por igual: a saltar pontos perdiam-se os cantos, onde há poucos
+                poligono=[[round(float(x), 4) for x in p] for p in reparte(np.r_[h, h[:1]], 27)[:-1]],
             )
         )
     C.poe(0.0)
@@ -64,8 +66,6 @@ def dados(C, sai):
     T = K.T
     LE = R["casaco/lapela_e"][0].reshape(*K.lapela()[0].shape[:2], 3)
     LD = R["casaco/lapela_d"][0].reshape(*K.lapela()[0].shape[:2], 3)
-    from corpo import curva, reparte
-
     borda = np.r_[K.BAINHA[::-1][:-1], K.FRENTE_BAIXO]
     bb = curva(borda, 70)
     F = T.frente(bb[:, 0], bb[:, 1], 0.0042)
@@ -76,7 +76,7 @@ def dados(C, sai):
     linhas = [np.r_[F[:-6], fora[4:], dente[1:m]], np.r_[LD[0, 20:], LD[-1][::-1][1:m]]]
     for n in ("pala_e", "pala_d", "bolso_peito"):
         V = R["casaco/" + n][0]
-        m = len(V) // (26 if n.startswith("pala") else 14)
+        m = len(V) // (26 if n.startswith("pala") else 24)
         G = V.reshape(-1, m, 3)
         linhas.append(np.r_[G[:, 0], G[-1], G[::-1, -1]] if n.startswith("pala") else G[0])
     D["pespontos"] = [[[round(float(x), 4) for x in p] for p in proj(C, reparte(np.asarray(L), max(12, min(90, len(L)))))] for L in linhas]

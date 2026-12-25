@@ -1,0 +1,158 @@
+[
+ {
+  "id": "exemplo-1",
+  "estado": "responder",
+  "exemplo": true,
+  "codigo": "",
+  "nome": "Exemplo 1",
+  "modo": "experimentar",
+  "loja": "Kilamba",
+  "zona": "",
+  "quando": "Trabalho",
+  "medidas": "Peito 104 cm, cintura 92 cm, altura 1,78 m",
+  "notas": "",
+  "artigos": [
+   {
+    "nome": "Fato Miramar",
+    "referencia": "DEMO-S03",
+    "cor": "Cinza-claro",
+    "tamanho": "52",
+    "pormenor": "",
+    "quantidade": 1,
+    "preco": 99000
+   }
+  ]
+ },
+ {
+  "id": "exemplo-2",
+  "estado": "responder",
+  "exemplo": true,
+  "codigo": "",
+  "nome": "Exemplo 2",
+  "modo": "experimentar",
+  "loja": "Talatona",
+  "zona": "",
+  "quando": "Casamento, 14 de Fevereiro de 2027",
+  "medidas": "",
+  "notas": "Somos 5 no grupo. Fazem preço de grupo?",
+  "artigos": [
+   {
+    "nome": "Smoking Luar",
+    "referencia": "DEMO-N01",
+    "cor": "Marfim",
+    "tamanho": "50",
+    "pormenor": "",
+    "quantidade": 1,
+    "preco": 95000
+   },
+   {
+    "nome": "Smoking Alvalade",
+    "referencia": "DEMO-N03",
+    "cor": "Bordeaux",
+    "tamanho": "48",
+    "pormenor": "",
+    "quantidade": 2,
+    "preco": 95000
+   },
+   {
+    "nome": "Smoking Alvalade",
+    "referencia": "DEMO-N03",
+    "cor": "Bordeaux",
+    "tamanho": "52",
+    "pormenor": "",
+    "quantidade": 2,
+    "preco": 95000
+   }
+  ]
+ },
+ {
+  "id": "exemplo-3",
+  "estado": "espera",
+  "exemplo": true,
+  "codigo": "",
+  "nome": "Exemplo 3",
+  "modo": "levantar",
+  "loja": "Viana",
+  "zona": "",
+  "quando": "Cerimónia",
+  "medidas": "",
+  "notas": "",
+  "artigos": [
+   {
+    "nome": "Fato Ilha",
+    "referencia": "DEMO-S04",
+    "cor": "Azul-real",
+    "tamanho": "54",
+    "pormenor": "",
+    "quantidade": 1,
+    "preco": 119000
+   },
+   {
+    "nome": "Gravata às riscas",
+    "referencia": "DEMO-A08",
+    "cor": "Vermelho",
+    "tamanho": "",
+    "pormenor": "",
+    "quantidade": 1,
+    "preco": 10600
+   }
+  ]
+ },
+ {
+  "id": "exemplo-4",
+  "estado": "espera",
+  "exemplo": true,
+  "codigo": "",
+  "nome": "Exemplo 4",
+  "modo": "experimentar",
+  "loja": "Kilamba",
+  "zona": "",
+  "quando": "",
+  "medidas": "Peito 116 cm, cintura 108 cm, altura 1,70 m",
+  "notas": "",
+  "artigos": [
+   {
+    "nome": "Safari Quissama",
+    "referencia": "DEMO-F01",
+    "cor": "Caqui",
+    "tamanho": "",
+    "pormenor": "Bolso: fundo redondo",
+    "quantidade": 1,
+    "preco": 69000
+   }
+  ]
+ },
+ {
+  "id": "exemplo-5",
+  "estado": "entregar",
+  "exemplo": true,
+  "codigo": "",
+  "nome": "Exemplo 5",
+  "modo": "entrega",
+  "loja": "Cassenda",
+  "zona": "Maianga",
+  "quando": "Cerimónia, 31 de Dezembro de 2026",
+  "medidas": "",
+  "notas": "",
+  "artigos": [
+   {
+    "nome": "Smoking Fortaleza",
+    "referencia": "DEMO-N02",
+    "cor": "Azul-noite",
+    "tamanho": "50",
+    "pormenor": "",
+    "quantidade": 1,
+    "preco": 115000
+   },
+   {
+    "nome": "Camisa de punho duplo",
+    "referencia": "DEMO-A07",
+    "cor": "Branco",
+    "tamanho": "40",
+    "pormenor": "",
+    "quantidade": 1,
+    "preco": 18700
+   }
+  ]
+ }
+]

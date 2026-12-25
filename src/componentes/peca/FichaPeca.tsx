@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import type { Produto } from "@/dominio/esquemas";
 import { pedidoVazio, chaveDe } from "@/dominio/pedido";
 import { textoPreco } from "@/dominio/preco";
@@ -69,20 +69,18 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
       <div className="relative lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <PalcoDaPeca key={produto.id} produto={produto} cor={cor} toque={toque} etiqueta={preco.promocao?.etiqueta ?? null} />
 
-        <div className="margens pt-6 pb-10 lg:max-w-2xl lg:px-12 lg:pt-10 xl:px-16">
-          {categoria && <Link href={`/catalogo/${categoria.id}/`} className="ligacao text-[0.9375rem]">{categoria.nome}</Link>}
+        <div className="margens flex flex-col items-stretch pt-6 pb-10 max-lg:pt-3 lg:block lg:max-w-2xl lg:px-12 lg:pt-10 xl:px-16">
+          {categoria && <Link href={`/catalogo/${categoria.id}/`} className="ligacao self-start text-[0.9375rem]">{categoria.nome}</Link>}
           <h1 className="titulo mt-2 text-[2.75rem] lg:text-[3.75rem]">{produto.nome}</h1>
           <p className="mt-2 text-lg font-semibold"><Preco {...preco} /></p>
           <p className="mt-1 text-sm text-noite-2">
             {preco.promocao ? `${preco.promocao.nome}, até ${dataPorExtenso(preco.promocao.fim, false)}.` : produto.precoFonte === "publicado" && produto.precoPublicadoEm ? `Preço publicado a ${dataPorExtenso(produto.precoPublicadoEm)}.` : produto.preco === null ? "Artigo de exemplo, sem preço publicado." : "Preço de exemplo."}
           </p>
           <p className="mt-4 max-w-[52ch]">{produto.resumo}</p>
-          {produto.cores.length > 1 && <p className="mt-2 text-noite-2 lg:hidden" aria-hidden="true">Na imagem: {cor.nome.toLowerCase()}</p>}
-
-          {/* No telemóvel as cores estão dentro do palco, ao lado do fato: por baixo, quem as tocava já não o via mudar. */}
-          <section aria-label="Cor" className={`cores-da-peca lg:mt-8 ${produto.cores.length > 1 ? "" : "max-lg:hidden"}`} style={{ "--n": produto.cores.length } as CSSProperties}>
-            <h2 className="mb-3 font-semibold max-lg:sr-only">Cor: <span className="font-normal">{cor.nome}</span></h2>
-            <Amostras cores={produto.cores} valor={cor.id} aoEscolher={mudarCor} nome="cor" coluna />
+          {/* No telemóvel as cores vêm logo a seguir ao palco: quem lhes toca vê o fato mudar, e nada o tapa. */}
+          <section aria-label="Cor" className={`max-lg:order-first max-lg:mb-5 max-lg:border-b max-lg:border-linha max-lg:pb-4 lg:mt-8 ${produto.cores.length > 1 ? "" : "max-lg:hidden"}`}>
+            <h2 className="mb-3 font-semibold max-lg:mb-1.5 max-lg:text-[0.9375rem]">Cor: <span className="font-normal">{cor.nome}</span></h2>
+            <Amostras cores={produto.cores} valor={cor.id} aoEscolher={mudarCor} nome="cor" fila />
           </section>
 
           {temTamanho && (
@@ -110,6 +108,10 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
                 ))}
               </div>
             </section>
+          )}
+
+          {produto.categoria === "noivos" && (
+            <p className="mt-8 border-y border-linha py-3.5">Levas padrinhos? <Link href={`/noivos/?noivo=${cor.id}`} className="ligacao">Escolhe a cor deles e vê o grupo</Link></p>
           )}
 
           <section aria-label="Loja" className="mt-8">
@@ -152,7 +154,7 @@ export function FichaPeca({ produto, corPedida }: { produto: Produto; /** A cor 
       {combina.length > 0 && (
         <section aria-labelledby="combina" className="border-t border-linha pt-10">
           <h2 id="combina" className="titulo margens mb-6 text-[2.25rem] md:text-[3rem]">Fica bem com</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4">{combina.slice(0, 4).map((p) => <Cartao key={p.id} produto={p} nivel="h3" />)}</div>
+          <div className="grid grid-cols-2 lg:grid-cols-4">{combina.slice(0, 4).map((p) => <Cartao key={p.id} produto={p} nivel="h3" baixo={combina.slice(0, 4).every((x) => x.categoria === "acessorios")} />)}</div>
         </section>
       )}
 

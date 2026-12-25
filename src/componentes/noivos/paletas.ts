@@ -1,7 +1,7 @@
-/** Conjuntos que resultam bem lado a lado. A primeira cor é a do noivo, a segunda a dos padrinhos. */
+/** Conjuntos que resultam bem lado a lado. O nome faz-se com o que as cores se chamam no catálogo. */
 export const PALETAS = [
-  { id: "marfim-bordeaux", nome: "Marfim e bordeaux", noivo: "marfim", padrinhos: "bordeaux" },
-  { id: "bordeaux-preto", nome: "Bordeaux e preto", noivo: "bordeaux", padrinhos: "preto" },
-  { id: "marfim-azul", nome: "Marfim e azul-real", noivo: "marfim", padrinhos: "azul-real" },
-  { id: "garrafa-champanhe", nome: "Verde-garrafa e champanhe", noivo: "garrafa", padrinhos: "champanhe" },
+  { id: "marfim-bordeaux", noivo: "marfim", padrinhos: "bordeaux" },
+  { id: "bordeaux-preto", noivo: "bordeaux", padrinhos: "preto" },
+  { id: "marfim-azul", noivo: "marfim", padrinhos: "azul-real" },
+  { id: "garrafa-champanhe", noivo: "garrafa", padrinhos: "champanhe" },
 ] as const;

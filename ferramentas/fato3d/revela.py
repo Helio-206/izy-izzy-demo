@@ -62,6 +62,15 @@ def camadas(nome):
     return base, a, h, M
 
 
+def contraluz(nome):
+    """a luz de trás, para somar à fotografia escurecida quando se apagam as luzes"""
+    f = f"{AQUI}/fin/figuras/{nome}/noite.png"
+    if not os.path.exists(f):
+        return None
+    g, a = le(f)
+    return np.clip(((PRETO**2.2 + np.clip(g, 0, None)) ** (1 / 2.2) - PRETO) * 1.25, 0, 1) * (a > 0)[..., None]
+
+
 def hexa(h):
     return np.array([int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)])
 
@@ -92,6 +101,7 @@ def pinta(nome, cores, fundo=(0.933, 0.941, 0.955)):
 
 def guarda(nome, ficha):
     base, a, h, M = camadas(nome)
+    n = contraluz(nome)
     H, W = a.shape
     pousa = os.path.exists(f"{AQUI}/fin/figuras/{nome}/objecto.png")
     if not pousa:  # a sombra é preta de propósito: não se lhe toca
@@ -113,12 +123,14 @@ def guarda(nome, ficha):
             Image.fromarray(np.dstack([z * 0, z * 0, z * 0, z])).save(sai(f"-{k}.webp"), quality=60, alpha_quality=100 if pousa else 80, method=6)  # com menos, a sombra faz degraus
         if h is not None:
             Image.fromarray(oito(q(h))).save(sai("-h.webp"), quality=72, method=6)
+        if n is not None:
+            Image.fromarray(oito(q(n))).save(sai("-n.webp"), quality=72, method=6)
         peso += sum(os.path.getsize(pasta + f) for f in os.listdir(pasta) if f.startswith(f"{nome}-{w}"))
     cimo = a[2] > 0.5  # a linha vermelha, se a peça pende: a que altura do quadro entra e quanto tem de largura
     if cimo.any():
         x = np.flatnonzero(cimo)
         ficha.update(fio=[round(float(x.mean() + 0.5) / W, 4), round(len(x) / W, 4)])
-    ficha.update(largura=larguras[-1], altura=round(H * larguras[-1] / W), larguras=larguras, panos=[k for k in M], brilho=h is not None)
+    ficha.update(largura=larguras[-1], altura=round(H * larguras[-1] / W), larguras=larguras, panos=[k for k in M], brilho=h is not None, **({} if n is None else dict(noite=True)))
     return peso
 
 

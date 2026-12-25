@@ -7,6 +7,7 @@ import { escolherLoja } from "@/estado/accoes";
 import { useCliente, useLojasAbertas } from "@/estado/loja";
 import { BotaoDeLoja } from "../lojas/BotaoDeLoja";
 import { EstadoDaLoja } from "../lojas/EstadoDaLoja";
+import { CreditosDoMapa, MapaDasLojas } from "../lojas/MapaDasLojas";
 import { PertoDeMim } from "../lojas/PertoDeMim";
 import { ordenarLojas, useProximidade } from "../lojas/proximidade";
 
@@ -22,9 +23,10 @@ export function SeteLojas() {
       <div className="margens lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div className="lg:sticky lg:top-[calc(var(--topo)+3rem)] lg:self-start">
           <h2 id="sete-lojas" className="titulo text-[2.75rem] md:text-[4.75rem]">{maiuscula(porExtenso(n, "f"))} {n === 1 ? "loja" : "lojas"}, {porExtenso(n, "m")} {n === 1 ? "botão" : "botões"}</h2>
-          <p className="mt-3 max-w-[42ch] text-noite-2">Cose o botão da tua. A partir daí o pedido já leva o nome dela e o caminho para lá chegar.</p>
+          <p className="mt-3 max-w-[42ch] text-noite-2">Escolhe a tua. A partir daí o pedido já leva o nome dela e o caminho para lá chegar.</p>
           <PertoDeMim className="mt-5" />
-          <Link href="/lojas/" className="ligacao mt-4 inline-block py-2">Ver horários e mapas</Link>
+          <MapaDasLojas lojas={abertas} escolhida={lojaId} aqui={local} aoEscolher={escolherLoja} className="mt-7 max-lg:-mx-(--margem)" />
+          <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 text-sm text-noite-2"><CreditosDoMapa /><Link href="/lojas/" className="ligacao py-2 text-base text-noite">Ver horários e caminhos</Link></p>
         </div>
         <ul className="carcela relative mt-8 lg:mt-0">
           {lojas.map(({ loja, km }) => (

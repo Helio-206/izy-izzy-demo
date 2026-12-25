@@ -22,14 +22,14 @@ n.forEach(function(i){addEventListener(i,o,true)});c.parar=function(){n.forEach(
  * Uma figura é uma imagem mais as máscaras que separam o pano e o brilho dele. Escritas no CSS, as máscaras de todos os fatos da página descarregavam logo,
  * mesmo as que ninguém ia ver, e numa rede lenta o homem da abertura ficava à espera delas. Aqui só se pedem quando a fotografia chega, ou
  * ao mesmo tempo que ela nas figuras com prioridade, e sempre na medida que o navegador escolheu. A figura mostra-se quando está completa:
- * nunca um fato sem ninguém dentro, nem um fato por pintar.
+ * nunca um fato sem ninguém dentro, nem um fato por pintar. A luz da noite só se pede onde é de noite.
  * Escuta-se em document e não em window: o aviso de que uma imagem carregou nunca chega à janela.
  */
 const FIGURAS = `(function(){var d=document,j={},A='.figura img[fetchpriority="high"]',o;d.documentElement.setAttribute("data-js","");
 window.vestir=function(t){var f=t.closest(".figura"),c=t.currentSrc;if(!f||!c||f.aVestir)return;f.aVestir=1;
 var m=/-(\\d+)\\.\\w+$/.exec(c)[1],u=[],n=1,p=function(){--n||f.setAttribute("data-pronta","")};
-[f].concat([].slice.call(f.querySelectorAll(".figura__pano,.figura__luz,.figura__brilho"))).forEach(function(e){var v=e==f?"--silhueta":"--pano",s=e.style.getPropertyValue(v).replace(/-\\d+(-\\w\\.webp)/,"-"+m+"$1");
-e.style.setProperty(v,s);s=/url\\("?(.+?)"?\\)/.exec(s)[1];if(!j[s]&&u.indexOf(s)<0)u.push(s)});
+[f].concat([].slice.call(f.querySelectorAll(".figura__pano,.figura__luz,.figura__brilho,.figura__contraluz"))).forEach(function(e){var v=e==f?"--silhueta":"--pano",s=e.style.getPropertyValue(v).replace(/-\\d+(-\\w\\.webp)/,"-"+m+"$1");
+e.style.setProperty(v,s);if(/contraluz/.test(e.className)&&!f.closest('[data-luz="noite"]'))return;s=/url\\("?(.+?)"?\\)/.exec(s)[1];if(!j[s]&&u.indexOf(s)<0)u.push(s)});
 u.forEach(function(s){var i=new Image;n++;i.crossOrigin="anonymous";i.fetchPriority=t.fetchPriority;i.onload=i.onerror=function(){j[s]=1;p()};i.src=s});
 if(t.complete&&t.naturalWidth)p();else t.addEventListener("load",p,{once:true})};
 d.addEventListener("load",function(e){if(e.target.tagName=="IMG")vestir(e.target)},true);

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import { ficheiro } from "@/caminho";
 import type { Cor } from "@/dominio/esquemas";
 import { ABRE, balanco, camadas, FECHA, naLinha, ordemDeCarga, percurso, quantosCarregar, SOSSEGO, vizinhos, type Fase, type Rede } from "@/dominio/percurso";
 import fato from "@/gerado/fato.json";
 import { Amostras } from "../figura/Amostras";
 import { CAIXA, GRAVATA, LETRAS } from "../marca/formas";
+import { CartaoDaPeca, type ArtigoDaPeca } from "./CartaoDaPeca";
 import { PECAS } from "./pecasDoFato";
 import "./fato.css";
 
@@ -21,6 +21,8 @@ const N = fato.quadros;
 const JANELA = 9;
 const quadro = (m: Modo, i: number) => ficheiro(`/img/fato/${m}/${String(i).padStart(3, "0")}.webp`);
 const parado = (m: Modo, nome: string, l: number) => ficheiro(`/img/fato/${m}-${nome}-${l}.webp`);
+/** O véu tapa o ecrã todo, e não só a caixa do desenho. */
+const TUDO = { x: -150, y: -60, width: 400, height: 220 };
 const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const linhaDe = (pontos: number[][]) => `M${pontos.map(([x, y]) => `${(x! * 100).toFixed(2)} ${(y! * 100).toFixed(2)}`).join("L")}`;
 
@@ -36,40 +38,66 @@ function Parado({ nome, className, prioridade = false, pronta, aoChegar }: { nom
 }
 
 /** O ficheiro de cada cor; o azul da cena é a própria imagem do fato fechado. */
-const ficheiroDaCor = (cor: string) => (cor === fato.cor ? "fechado" : cor);
+const ficheiroDaCor = (foto: string) => (foto === fato.cor ? "fechado" : foto);
 
-/** A cor nova sobe por cima da anterior, e só quando a imagem já chegou. */
-function CorNova({ cor }: { cor: string }) {
+/** A cor nova sobe por cima da anterior, e só quando a imagem já chegou. Quando acaba de subir avisa, para se apagar o que ficou por baixo. */
+function CorNova({ cor, aoAssentar }: { cor: string; aoAssentar: () => void }) {
   const [pronta, setPronta] = useState(false);
+  const assentar = useEffectEvent(aoAssentar);
+  useEffect(() => {
+    if (!pronta) return;
+    const fim = setTimeout(assentar, 760);
+    return () => clearTimeout(fim);
+  }, [pronta]);
   return <Parado nome={ficheiroDaCor(cor)} className="fato__cor" pronta={pronta} aoChegar={() => setPronta(true)} />;
 }
+
+/** Uma cor do artigo e o nome da fotografia em que o fato está dessa cor. */
+export type CorEmCena = Pick<Cor, "id" | "nome" | "tecido" | "familia"> & { foto: string };
+type Props = {
+  cores: CorEmCena[];
+  /** O artigo do catálogo que está em cena, se a loja o tiver à vista, e o que ele traz. */
+  artigo?: { nome: string; preco: string; inclui: string[]; href: (cor: string) => string };
+  /** Os artigos das peças que se vendem à parte: a gravata, o cinto, os sapatos. */
+  pecas: Record<string, ArtigoDaPeca>;
+  /** O que a loja vende, dito logo à entrada, e a partir de quanto. */
+  convite: { texto: string; desde: string | null };
+};
 
 /**
  * Um fato inteiro, sem ninguém dentro, pendurado na gravata do logótipo por uma linha vermelha.
  * Ao deslizar abre-se peça a peça, e volta a coser-se. Os quadros são desenhados num canvas; os primeiros a chegar são os que mais contam.
  */
-export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | "tecido" | "familia">[]; /** O artigo do catálogo que está em cena, se a loja o tiver à vista. */ artigo?: { nome: string; preco: string; href: (cor: string) => string } }) {
-  const router = useRouter();
+export function PalcoFato({ cores, artigo, pecas, convite }: Props) {
   const pista = useRef<HTMLElement>(null);
   const fixo = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
   const agulha = useRef<SVGSVGElement>(null);
   const [fase, setFase] = useState<Fase>("chegada");
   const [foco, setFoco] = useState<string | null>(null);
-  const [[antes, cor], setCores] = useState<[string | null, string]>([null, fato.cor]);
+  /** A peça em que se tocou, e se foi com o teclado. */
+  const [tocada, setTocada] = useState<{ id: string; teclado: boolean } | null>(null);
+  const [assente, setAssente] = useState<string | null>(null);
+  /** As fotografias: a que ainda está por baixo e a que se escolheu. Sem escolha, a cor em que a cena se abre, ou a primeira que a loja tiver. */
+  const [[antes, escolha], setCores] = useState<[string | null, string | null]>([null, null]);
+  const escolhida = cores.find((c) => c.foto === escolha) ?? cores.find((c) => c.foto === fato.cor) ?? cores[0]!;
+  const cor = escolhida.foto;
   const [forcado, setForcado] = useState<0 | 1>(0);
   /** A imagem grande do fato aberto só se descarrega depois de ele começar a abrir. */
   const [mexeu, setMexeu] = useState(false);
   const comando = useRef<{ forcar: (v: 0 | 1) => void }>({ forcar: () => {} });
 
   useEffect(() => {
-    const [p, f, c] = [pista.current!, fixo.current!, tela.current!];
+    // Ao sair da página estes elementos desaparecem antes de o relógio parar: guardam-se já.
+    const [p, f, c, ag] = [pista.current!, fixo.current!, tela.current!, agulha.current!];
     const ctx = c.getContext("2d")!;
     const largo = matchMedia(LARGO);
     let modo: Modo = largo.matches ? "l" : "r";
     /** Os ficheiros, como vieram da rede, e os que já estão abertos e prontos a desenhar. */
     let quadros: (Blob | null)[] = [];
     const abertos = new Map<number, ImageBitmap>();
+    /** Já se pode desenhar alguma coisa. A partir daí a cena nunca volta para trás só porque um quadro ainda vem a caminho. */
+    let haQuadros = false;
     const aAbrir = new Set<number>();
     let vez = 0, k = 0, relogio = 0, antes = 0, desenhado = "", mostra = 0, faseAgora: Fase = "chegada", forca: 0 | 1 = 0, pendurado = Infinity, deslizou = false, sentido: 1 | -1 = 1, libertar = () => {};
 
@@ -90,7 +118,9 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
     /** Abre à parte, sem empatar a página, os quadros à volta do que se está a ver, e larga os que ficaram longe. */
     const preparar = () => {
       const centro = Math.round(k * (N - 1));
-      for (const [i, b] of abertos) if (Math.abs(i - centro) > JANELA + 3) { b.close(); abertos.delete(i); }
+      // Num salto grande, o último que se viu fica até chegar outro: sem nenhum, o ecrã piscava.
+      const perto = [...abertos.keys()].some((i) => Math.abs(i - centro) <= JANELA + 3);
+      if (perto) for (const [i, b] of abertos) if (Math.abs(i - centro) > JANELA + 3) { b.close(); abertos.delete(i); }
       for (const i of vizinhos(centro, sentido, JANELA, N)) {
         if (aAbrir.size >= 4) return;
         const ficheiro = quadros[i];
@@ -101,6 +131,7 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
           aAbrir.delete(i);
           if (minha !== vez) { b.close(); return; }
           abertos.set(i, b);
+          haQuadros = true;
           acordar();
           preparar();
         }, () => { aAbrir.delete(i); quadros[i] = null; });
@@ -122,7 +153,7 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
     const passo = (t: number) => {
       const a = ponto();
       if (a.parte > 0.004 && !deslizou) { deslizou = true; libertar(); }
-      const alvo = abertos.size ? a.abertura : 0;
+      const alvo = haQuadros ? a.abertura : 0;
       if (alvo !== k) sentido = alvo > k ? 1 : -1;
       const dt = Math.min(64, t - antes);
       antes = t;
@@ -145,7 +176,7 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
         cosido = a.costura; solto = longe;
         for (const c of costuras) { c.style.setProperty("--costura", cosido.toFixed(4)); c.style.setProperty("--solto", solto.toFixed(3)); }
         const { x, y, angulo } = naLinha(fato.modos[modo].pespontos[0]!, fato.modos[modo].largura / fato.modos[modo].altura, cosido);
-        agulha.current!.style.cssText = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%;rotate:${angulo}deg;opacity:${cosido > 0.01 && cosido < 0.995 && k < 0.05 ? 1 : 0}`;
+        ag.style.cssText = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%;rotate:${angulo}deg;opacity:${cosido > 0.01 && cosido < 0.995 && k < 0.05 ? 1 : 0}`;
       }
       f.toggleAttribute("data-escuro", k > 0.22);
       f.toggleAttribute("data-preso", a.parte <= 1.0005 || semMovimento());
@@ -153,7 +184,7 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
       desenhar();
       // As peças só se nomeiam quando já estão mesmo no sítio.
       const nova: Fase = a.fase === "aberto" && k < 0.93 ? "abrir" : a.fase === "cosido" && k > 0.02 ? "coser" : a.fase;
-      if (nova !== faseAgora) { faseAgora = nova; setFase(nova); if (nova !== "chegada") setMexeu(true); if (nova !== "aberto") setFoco(null); }
+      if (nova !== faseAgora) { faseAgora = nova; setFase(nova); if (nova !== "chegada") setMexeu(true); if (nova !== "aberto") { setFoco(null); setTocada(null); } }
       const aBaloicar = pendurado !== Infinity && segundos < SOSSEGO && a.parte < 0.04;
       relogio = k === alvo && mostra === inteiro && !aBaloicar ? 0 : requestAnimationFrame(passo);
     };
@@ -167,6 +198,7 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
       for (const b of abertos.values()) b.close();
       abertos.clear();
       aAbrir.clear();
+      haQuadros = false;
       desenhado = "";
       c.width = fato.modos[m].largura; c.height = fato.modos[m].altura;
       const rede = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -217,12 +249,19 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
     if (q < ABRE[1] || q > FECHA[0]) scrollTo({ top: p.offsetTop + (curso * (ABRE[1] + FECHA[0])) / 2, behavior: "smooth" });
   }, []);
   const alternar = () => { const v = forcado ? 0 : 1; setForcado(v); comando.current.forcar(v); };
+  const fechar = useCallback((voltarA: string | null) => {
+    if (voltarA) fixo.current?.querySelector<HTMLElement>(`[data-nome="${voltarA}"]`)?.focus({ preventScroll: true });
+    setTocada(null);
+  }, []);
 
   const aberto = fase === "aberto";
-  const escolhida = cores.find((c) => c.id === cor) ?? cores[0]!;
+  const peca = aberto ? PECAS.find((q) => q.id === tocada?.id) : undefined;
+  const emFoco = foco ?? peca?.id ?? null;
+  // As peças que não se vendem à parte levam ao fato. Se a loja o esconder, a todos.
+  const doFato: ArtigoDaPeca = artigo ? { nome: artigo.nome, preco: artigo.preco, href: artigo.href(escolhida.id) } : { nome: "Fatos", preco: "", href: "/catalogo/" };
   return (
     <section ref={pista} aria-label="O fato, peça a peça" data-por-baixo-do-topo="" data-letra="escura" data-abertura="" className="fato">
-      <div ref={fixo} className="fato__fixo" data-fase={fase}>
+      <div ref={fixo} className="fato__fixo" data-fase={fase} data-assente={fase === "cosido" && assente === cor ? "" : undefined}>
         <span className="fato__escuro" aria-hidden="true" />
         <div className="fato__caixa">
           <svg className="fato__letras" viewBox={CAIXA} aria-hidden="true" focusable="false">
@@ -234,19 +273,19 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
             <Parado nome="fechado" className="fato__fechado" prioridade />
             <canvas ref={tela} width={fato.modos.r.largura} height={fato.modos.r.altura} aria-hidden="true" />
             {mexeu && <Parado nome="aberto" className="fato__aberto" />}
-            {fase === "cosido" && antes && <><Parado nome={ficheiroDaCor(antes)} className="fato__antes" /><CorNova key={cor} cor={cor} /></>}
+            {fase === "cosido" && (antes || cor !== fato.cor) && <>{antes && <Parado nome={ficheiroDaCor(antes)} className="fato__antes" />}<CorNova key={cor} cor={cor} aoAssentar={() => setAssente(cor)} /></>}
           </div>
 
           {MODOS.map((m) => (
             <svg key={m} className="fato__toques" data-modo={m} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               <defs>
                 <filter id={`esbate-${m}`}><feGaussianBlur stdDeviation="1.1" /></filter>
-                <mask id={`foco-${m}`}><rect width="100" height="100" fill="#fff" /><g filter={`url(#esbate-${m})`}>{fato.modos[m].pecas.filter((q) => q.id === foco).map((q, i) => <polygon key={i} points={q.poligono.map(([x, y]) => `${x! * 100},${y! * 100}`).join(" ")} fill="#000" stroke="#000" strokeWidth="2" />)}</g></mask>
+                <mask id={`foco-${m}`} maskUnits="userSpaceOnUse" {...TUDO}><rect {...TUDO} fill="#fff" /><g filter={`url(#esbate-${m})`}>{fato.modos[m].pecas.filter((q) => q.id === emFoco).map((q, i) => <polygon key={i} points={q.poligono.map(([x, y]) => `${x! * 100},${y! * 100}`).join(" ")} fill="#000" stroke="#000" strokeWidth="2" />)}</g></mask>
                 {fato.modos[m].pespontos.map((l, i) => <mask key={i} id={`cose-${m}-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path d={linhaDe(l)} pathLength="1" className="fato__passa" /></mask>)}
               </defs>
-              <rect width="100" height="100" className="fato__veu" data-ligado={aberto && foco !== null} mask={`url(#foco-${m})`} />
-              {/* O nome já é uma ligação a sério; isto é para o dedo que toca na roupa. */}
-              <g className="fato__alvos">{fato.modos[m].pecas.map((q, i) => <polygon key={i} data-peca={q.id} points={q.poligono.map(([x, y]) => `${x! * 100},${y! * 100}`).join(" ")} onClick={() => router.push(PECAS.find((x) => x.id === q.id)!.href)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setFoco(q.id); }} onPointerLeave={() => setFoco(null)} />)}</g>
+              <rect {...TUDO} className="fato__veu" data-ligado={aberto && emFoco !== null} mask={`url(#foco-${m})`} />
+              {/* O nome já é um botão a sério; isto é para o dedo que toca na roupa. */}
+              <g className="fato__alvos">{fato.modos[m].pecas.map((q, i) => <polygon key={i} data-peca={q.id} points={q.poligono.map(([x, y]) => `${x! * 100},${y! * 100}`).join(" ")} onClick={() => setTocada({ id: q.id, teclado: false })} onPointerEnter={(e) => { if (e.pointerType === "mouse") setFoco(q.id); }} onPointerLeave={() => setFoco(null)} />)}</g>
               <g className="fato__pespontos">{fato.modos[m].pespontos.map((l, i) => <path key={i} d={linhaDe(l)} mask={`url(#cose-${m}-${i})`} vectorEffect="non-scaling-stroke" />)}</g>
             </svg>
           ))}
@@ -259,21 +298,26 @@ export function PalcoFato({ cores, artigo }: { cores: Pick<Cor, "id" | "nome" | 
           <ul className="fato__pecas" onPointerLeave={() => setFoco(null)}>
             {PECAS.map((q, i) => (
               <li key={q.id} data-so={q.so} style={{ "--r-x": `${q.r[0]}%`, "--r-y": `${q.r[1]}%`, "--l-x": `${q.l[0]}%`, "--l-y": `${q.l[1]}%`, "--i": i } as CSSProperties}>
-                <Link href={q.href} data-letra={q.letra} tabIndex={aberto || fase === "chegada" ? 0 : -1} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) { abrir(); setFoco(q.id); } }} onBlur={() => setFoco(null)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setFoco(q.id); }}>{q.nome}</Link>
+                <button type="button" data-nome={q.id} data-letra={q.letra} aria-expanded={peca?.id === q.id} tabIndex={aberto || fase === "chegada" ? 0 : -1} onClick={(e) => setTocada((v) => (v?.id === q.id ? null : { id: q.id, teclado: e.detail === 0 }))} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) { abrir(); setFoco(q.id); } }} onBlur={() => setFoco(null)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setFoco(q.id); }}>{q.nome}</button>
               </li>
             ))}
           </ul>
 
+          <p className="fato__dica" data-calada={peca ? "" : undefined}>Toca na peça que procuras</p>
+          {peca && <CartaoDaPeca peca={peca} artigo={pecas[peca.id] ?? doFato} comOFato={pecas[peca.id] ? null : artigo?.inclui.includes(peca.nome) ? "vem" : "aqui"} focar={tocada!.teclado} aoFechar={fechar} />}
+
           <div className="fato__texto" data-onde="chegada" inert={fase !== "chegada" && fase !== "abrir"}>
             <h1 className="titulo">Veste a{"\u00a0"}tua elegância</h1>
-            <p>Um fato inteiro, sem ninguém dentro. Desliza e vê do que é feito.</p>
+            <p className="text-balance">{convite.texto}</p>
+            <Link href="/catalogo/" className="botao botao-capsula botao-pequeno fato__artigo"><span>Ver os fatos</span>{convite.desde && <span className="algarismos">desde {convite.desde}</span>}</Link>
+            <p className="fato__desliza">Ou desliza e abre-o.</p>
           </div>
           {/* Só para quem prefere menos movimento: abre e fecha sem deslizar. */}
           <button type="button" onClick={alternar} className="botao botao-capsula botao-pequeno fato__abre">{forcado ? "Fechar o fato" : "Abrir o fato"}</button>
           <div className="fato__texto" data-onde="cosido" inert={fase !== "cosido"}>
             <h2 className="titulo">E a cor?</h2>
             <p aria-live="polite">{escolhida.nome}</p>
-            <Amostras cores={cores} valor={cor} aoEscolher={(id) => setCores(([, actual]) => [actual, id])} nome="cor-do-fato" etiqueta="Cor do fato" />
+            <Amostras cores={cores} valor={escolhida.id} aoEscolher={(id) => setCores([cor, cores.find((c) => c.id === id)!.foto])} nome="cor-do-fato" etiqueta="Cor do fato" />
             {artigo
               ? <Link href={artigo.href(escolhida.id)} className="botao botao-capsula botao-pequeno fato__artigo"><span>{artigo.nome}</span><span className="algarismos">{artigo.preco}</span></Link>
               : <Link href={`/catalogo/social/?cor=${escolhida.familia}`} className="botao botao-capsula botao-pequeno">Ver fatos nesta cor</Link>}

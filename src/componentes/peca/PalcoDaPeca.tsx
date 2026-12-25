@@ -42,11 +42,11 @@ export function PalcoDaPeca({ produto, cor, toque, etiqueta }: { produto: Produt
   };
 
   return (
-    <Estudio cor={cor.cenario} luz={luz} data-por-baixo-do-topo="" data-partido="" className="palco h-[calc(70*var(--svh))] min-h-[28rem] overflow-hidden lg:sticky lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
+    <Estudio cor={cor.cenario} luz={luz} data-por-baixo-do-topo="" data-partido="" className="palco h-[calc(62*var(--svh))] min-h-[26rem] overflow-hidden lg:sticky lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
       <div ref={palco} className="absolute inset-0" data-vista={aberto ? "perto" : "inteiro"} style={zoom}>
         <ViewTransition name={`peca-${produto.id}`} share="peca" default="none">
           {/* Um laço é baixo e largo: desce mais na linha, para ficar a meio do palco. */}
-          <div className={cor.imagem ? "absolute inset-0" : `palco__peca ${f?.fio ? "" : "palco__chao"} ${feitio > 0.7 && produto.cores.length > 1 ? "palco__largo" : ""}`} style={{ "--feitio": feitio, ...(feitio > 1 && { "--linha-do-palco": "30cqh" }) } as CSSProperties}>
+          <div className={cor.imagem ? "absolute inset-0" : `palco__peca ${f?.fio ? "" : "palco__chao"}`} style={{ "--feitio": feitio, ...(feitio > 1 && { "--linha-do-palco": "30cqh" }) } as CSSProperties}>
             <NoSitio produto={produto} cor={cor} medida="(min-width: 64rem) 24rem, 60vw" prioridade toque={toque} />
           </div>
         </ViewTransition>

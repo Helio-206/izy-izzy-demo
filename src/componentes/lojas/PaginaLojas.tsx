@@ -4,12 +4,13 @@ import { ligacaoTelefone, ligacaoWhatsApp } from "@/dominio/mensagem";
 import { resumoHorario } from "@/dominio/horario";
 import { ligacaoMapa, telefoneWhatsApp, textoDistancia } from "@/dominio/lojas";
 import { AVISO } from "@/dominio/mensagem";
+import { minuscula } from "@/dominio/texto";
 import { escolherLoja } from "@/estado/accoes";
 import { useCliente, useLojas, useLojasAbertas } from "@/estado/loja";
 import { Icone } from "../Icone";
 import { BotaoDeLoja } from "./BotaoDeLoja";
 import { EstadoDaLoja } from "./EstadoDaLoja";
-import { cabeNoMapa, MapaDasLojas } from "./MapaDasLojas";
+import { cabeNoMapa, CreditosDoMapa, MapaDasLojas } from "./MapaDasLojas";
 import { PertoDeMim } from "./PertoDeMim";
 import { ordenarLojas, useProximidade } from "./proximidade";
 
@@ -21,6 +22,8 @@ export function PaginaLojas() {
   const lojas = ordenarLojas(abertas, local);
   const nomes = (l: typeof abertas) => l.map((x) => x.nome).join(", ").replace(/, ([^,]+)$/, " e $1");
   const semSitio = abertas.filter((l) => !l.coordenadas);
+  /** Um número só para todas as lojas: quem liga tem de saber com quem vai falar. */
+  const eGeral = abertas.length > 1 && abertas.every((l) => telefoneWhatsApp(l, marca.whatsappGeral) === marca.whatsappGeral);
   const longe = abertas.filter((l) => l.coordenadas && !cabeNoMapa(l.coordenadas));
   const escolher = (id: string, nome: string, levar = false) => {
     escolherLoja({ id, nome });
@@ -33,10 +36,11 @@ export function PaginaLojas() {
         <div className="margens pt-8 pb-5 md:pt-12 lg:pr-0">
           <h1 className="titulo text-[3.25rem] md:text-[5rem]">As lojas</h1>
           <p className="mt-2 max-w-[44ch] text-noite-2">Toca na tua. Fica escolhida em todo o site, e o pedido segue já com o nome dela.</p>
+          {eGeral && <p className="mt-2 max-w-[44ch] text-noite-2">O número é um só para todas, <a href={ligacaoTelefone(marca.indicativo, marca.whatsappGeral)} className="ligacao algarismos whitespace-nowrap">{marca.whatsappGeral}</a>. A mensagem diz logo de que loja se trata.</p>}
           <PertoDeMim className="mt-4" />
         </div>
         <MapaDasLojas lojas={abertas} escolhida={lojaId} aqui={local} aoEscolher={(l) => escolher(l.id, l.nome, true)} />
-        <p className="margens mt-2.5 text-sm text-noite-2 lg:pr-0">Mapa desenhado para te situares, com sítios aproximados.{semSitio.length > 0 && ` Falta indicar no mapa: ${nomes(semSitio)}.`}{longe.length > 0 && ` Fora deste mapa: ${nomes(longe)}.`}</p>
+        <p className="margens mt-2.5 text-sm text-noite-2 lg:pr-0">Mapa para te situares, com os sítios das lojas aproximados.{semSitio.map((l) => ` ${l.nome} não está marcada: ${[l.morada, minuscula(l.referencia)].filter(Boolean).join(", ")}.`)}{longe.length > 0 && ` Fora deste mapa: ${nomes(longe)}.`} <CreditosDoMapa /></p>
       </div>
       <ul className="mt-6 divide-y divide-linha border-t border-linha lg:mt-12">
         {lojas.map(({ loja, km }) => {

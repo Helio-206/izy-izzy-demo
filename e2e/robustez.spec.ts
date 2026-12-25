@@ -46,8 +46,9 @@ test.describe("fitas métricas", () => {
     test.skip(info.project.name !== "telemovel");
     await abrir(page, "peca/fato-miramar/");
     await page.getByRole("radio", { name: "56", exact: true }).check();
+    await page.locator("main .fita__tiras").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
     const { x, y } = await meio(page, "main .fita__tiras");
-    await dedo(await context.newCDPSession(page), x, y, [{ dx: 210 }, { espera: 60 }]);
+    await dedo(await context.newCDPSession(page), x, y, [{ dx: 90 }, { espera: 260 }, { dx: 120 }, { espera: 60 }]);
     await page.waitForTimeout(900);
     const mostra = await page.locator("main .fita__tiras").evaluate((el) => { const c = el.getBoundingClientRect(); return document.elementsFromPoint(c.x + c.width / 2, c.y + c.height / 2).find((e) => e instanceof HTMLInputElement)?.getAttribute("value"); });
     expect(mostra).not.toBe("56");
@@ -128,7 +129,7 @@ test.describe("antes de o JavaScript chegar", () => {
 });
 
 test.describe("o que se muda no painel chega a todo o lado", () => {
-  const esconder = async (page: Page, nome: string) => { await abrir(page, "painel/"); await page.getByRole("switch", { name: `Mostrar ${nome} na loja` }).press("Space"); };
+  const esconder = async (page: Page, nome: string) => { await abrir(page, "painel/#artigos"); await page.getByRole("switch", { name: `Mostrar ${nome} na loja` }).press("Space"); };
 
   test("sem o modelo de uma cor, a página dos noivos não a promete", async ({ page }) => {
     await esconder(page, "Smoking Fortaleza");
@@ -178,7 +179,8 @@ test.describe("o que se muda no painel chega a todo o lado", () => {
     await page.getByRole("button", { name: "Guardar loja" }).click();
     await abrir(page, "lojas/");
     await expect(page.locator("#lobito")).toContainText("Morada por indicar");
-    await expect(page.getByText(/Falta indicar no mapa: Lobito e Benfica Mar\./)).toBeVisible();
+    await expect(page.getByText(/Benfica Mar não está marcada: Futungo, antiga Igreja Mundial/)).toBeVisible();
+    await expect(page.getByText(/Lobito não está marcada/)).toBeVisible();
   });
 
   test("outro número geral, vindo de um ficheiro, vê-se e repõe-se", async ({ page }) => {
@@ -197,7 +199,7 @@ test.describe("o que se muda no painel chega a todo o lado", () => {
 
 test.describe("painel", () => {
   test("Escape num preço deixa o que estava", async ({ page }) => {
-    await abrir(page, "painel/");
+    await abrir(page, "painel/#artigos");
     const preco = page.getByRole("textbox", { name: "Preço de Fato Marginal, em kwanzas" });
     await preco.fill("87500");
     await preco.press("Escape");
@@ -206,7 +208,7 @@ test.describe("painel", () => {
   });
 
   test("um campo que não se pode guardar diz porquê, seja qual for", async ({ page }) => {
-    await abrir(page, "painel/");
+    await abrir(page, "painel/#artigos");
     await page.getByRole("button", { name: "Editar Fato Marginal" }).click();
     await page.getByLabel("O que vem (opcional)").fill(Array.from({ length: 11 }, (_, i) => `Peça ${i + 1}`).join("\n"));
     await page.getByLabel("Outros nomes (opcional)").fill("um nome com muito mais do que as quarenta letras que cabem aqui");
@@ -233,7 +235,7 @@ test.describe("painel", () => {
   });
 
   test("tocar duas vezes fora não deita o trabalho fora", async ({ page }) => {
-    await abrir(page, "painel/");
+    await abrir(page, "painel/#artigos");
     await page.getByRole("button", { name: "Editar Fato Ilha" }).click();
     await page.getByLabel("Nome", { exact: true }).fill("Fato da Ilha");
     await page.getByRole("button", { name: "Fechar", exact: true }).dblclick();

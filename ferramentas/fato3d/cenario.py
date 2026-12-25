@@ -186,6 +186,9 @@ CAM = dict(
 TAM = dict(retrato=(800, 1200), largo=(1440, 828))
 
 
+CONTRA = 0.6
+
+
 class Cena:
     def __init__(s, modo="retrato", cor="#1f3768", sub=1, W=720, H=1280, am=24, sem=(), **kw):
         limpa()
@@ -200,6 +203,12 @@ class Cena:
         s.W, s.H, s.am = W, H, am
         s.cam = estudio(W, H)
         s.linha()
+        # ao abrir, o estúdio escurece: estas acendem-se por trás e desenham o contorno a cada peça, senão o azul perdia-se no azul
+        s.contra = [
+            (area((-3.0, 1.9, 2.6), (-0.3, -0.7, 1.0), (0.5, 3.2), 0.0, (1.0, 0.90, 0.78)), 620 * CONTRA),
+            (area((3.1, 1.7, 2.2), (0.3, -0.7, 0.9), (0.5, 3.2), 0.0, (0.80, 0.88, 1.0)), 620 * CONTRA),
+            (area((0.0, 0.9, 3.6), (0.0, -0.8, 1.1), (3.6, 0.5), 0.0, (0.92, 0.95, 1.0)), 420 * CONTRA),
+        ]
         r = bpy.context.scene.render
         r.use_persistent_data = True
 
@@ -222,13 +231,15 @@ class Cena:
         bpy.context.scene.collection.objects.link(o)
         n = N("fio")
         n.n("TexCoord").outputs["Generated"]
-        n.pr(Base_Color=(*lin("#c8202c"), 1), Roughness=0.78, Sheen_Weight=0.5, Specular_IOR_Level=0.2)
+        n.pr(Base_Color=(*lin("#c8202c"), 1), Roughness=0.80, Sheen_Weight=0.08, Specular_IOR_Level=0.12)
         c.materials.append(n.m)
         s.fio = o
         V, F = agulha()
         s.ag = malha("agulha", V, F, V[:, :2], metal("aco", "#e9e4d6", 0.16))
 
     def poe(s, t):
+        for o, f in s.contra:
+            o.data.energy = f * lisa((t - 0.10) / 0.55)
         for g, e in s.pais.items():
             e.matrix_world = matriz(g, t, s.P)
         for g, a, b in (("camisa", 0.40, 0.78), ("gravata", 0.34, 0.70), ("sapato_e", 0.34, 0.60), ("sapato_d", 0.36, 0.62)):

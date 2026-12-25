@@ -1,4 +1,5 @@
-import { cenarioDe } from "@/dominio/cor";
+import { cenarioDe, corDominante, familiaDe } from "@/dominio/cor";
+import type { Familia } from "@/dominio/esquemas";
 
 /** Entrega um ficheiro JSON pronto a pôr na pasta dados/ do projecto. */
 export function descarregarJson(nome: string, dados: unknown) {
@@ -24,8 +25,17 @@ function corDaOrla(desenho: CanvasRenderingContext2D, largura: number, altura: n
   return `#${soma.map((v) => Math.round(v / quantos).toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Reduz a fotografia no próprio telemóvel, para o catálogo continuar leve, e tira dela a cor do cenário. */
-export async function reduzirFotografia(ficheiro: File): Promise<{ imagem: string; cenario: string }> {
+/** A cor do pano: a que mais aparece dos dois lados do peito. Ao meio há camisa e gravata, e à volta há parede. */
+function corDoPano(desenho: CanvasRenderingContext2D, largura: number, altura: number): string {
+  const lado = (x: number) => desenho.getImageData(Math.round(largura * x), Math.round(altura * 0.3), Math.max(1, Math.round(largura * 0.14)), Math.max(1, Math.round(altura * 0.25))).data;
+  const [a, b] = [lado(0.3), lado(0.56)];
+  const pontos = new Uint8ClampedArray(a.length + b.length);
+  pontos.set(a); pontos.set(b, a.length);
+  return corDominante(pontos);
+}
+
+/** Reduz a fotografia no próprio telemóvel, para o catálogo continuar leve, e tira dela a cor do pano e a do cenário. */
+export async function reduzirFotografia(ficheiro: File): Promise<{ imagem: string; cenario: string; tecido: string; familia: Familia }> {
   const original = await createImageBitmap(ficheiro, { imageOrientation: "from-image" });
   const escala = Math.min(1, LADO_MAXIMO / Math.max(original.width, original.height));
   const tela = document.createElement("canvas");
@@ -37,7 +47,8 @@ export async function reduzirFotografia(ficheiro: File): Promise<{ imagem: strin
   desenho.fillRect(0, 0, tela.width, tela.height);
   desenho.drawImage(original, 0, 0, tela.width, tela.height);
   const cenario = cenarioDe(corDaOrla(desenho, tela.width, tela.height));
+  const tecido = corDoPano(desenho, tela.width, tela.height);
   const webp = tela.toDataURL("image/webp", 0.8);
   // Alguns navegadores não gravam WebP.
-  return { imagem: webp.startsWith("data:image/webp") ? webp : tela.toDataURL("image/jpeg", 0.82), cenario };
+  return { imagem: webp.startsWith("data:image/webp") ? webp : tela.toDataURL("image/jpeg", 0.82), cenario, tecido, familia: familiaDe(tecido) };
 }

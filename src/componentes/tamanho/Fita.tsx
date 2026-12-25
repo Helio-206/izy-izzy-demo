@@ -19,11 +19,14 @@ function useCentro(caixa: React.RefObject<HTMLDivElement | null>, aoParar: (indi
       const casas = [...el.children] as HTMLElement[];
       parou(casas.reduce((m, c, i) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - meio) < Math.abs(casas[m]!.offsetLeft + casas[m]!.offsetWidth / 2 - meio) ? i : m), 0));
     };
-    const aoDeslizar = () => { clearTimeout(espera); espera = setTimeout(assentou, 110); };
-    const gesto = () => { mandada.current = false; };
-    el.addEventListener("scroll", aoDeslizar, { passive: true });
-    for (const e of ["touchstart", "pointerdown", "wheel"]) el.addEventListener(e, gesto, { passive: true });
-    return () => { clearTimeout(espera); el.removeEventListener("scroll", aoDeslizar); for (const e of ["touchstart", "pointerdown", "wheel"]) el.removeEventListener(e, gesto); };
+    // Com o dedo em cima ainda não se escolheu nada, mesmo que ele pare um instante: vale onde a fita ficar depois de ele se levantar.
+    let comDedo = false;
+    const aoDeslizar = () => { clearTimeout(espera); if (!comDedo) espera = setTimeout(assentou, 110); };
+    const gesto = (e: Event) => { mandada.current = false; if (e.type === "touchstart") { comDedo = true; clearTimeout(espera); } };
+    const largar = () => { comDedo = false; aoDeslizar(); };
+    const eventos: [string, (e: Event) => void][] = [["scroll", aoDeslizar], ["touchstart", gesto], ["pointerdown", gesto], ["wheel", gesto], ["touchend", largar], ["touchcancel", largar]];
+    for (const [e, f] of eventos) el.addEventListener(e, f, { passive: true });
+    return () => { clearTimeout(espera); for (const [e, f] of eventos) el.removeEventListener(e, f); };
   }, [caixa]);
   return (indice: number, suave = true) => {
     const el = caixa.current;
@@ -74,6 +77,8 @@ type PropsRegua = {
   aoMudar: (v: number) => void; formatar?: (v: number) => string;
 };
 const PASSO = 11;
+/** A quantos centímetros do princípio está o primeiro traço comprido: nos múltiplos de cinco, por baixo dos números. */
+export const primeiroTraco = (minimo: number) => Math.ceil(minimo / 5) * 5 - minimo;
 
 /** Fita contínua, centímetro a centímetro. Por baixo está um controlo deslizante normal, para o teclado e os leitores de ecrã. */
 export function Regua({ id, etiqueta, minimo, maximo, valor, inicio, aoMudar, formatar = String, unidade }: PropsRegua) {
@@ -134,7 +139,7 @@ export function Regua({ id, etiqueta, minimo, maximo, valor, inicio, aoMudar, fo
           onClick={(e) => { if (!rato.current.mexeu) irPara(e.currentTarget, e.clientX); }}
         >
           <div className="relative h-full" style={{ width: `calc(100% + ${(maximo - minimo) * PASSO}px)` }}>
-            <div className="absolute inset-y-0" style={{ left: `calc((100% - ${(maximo - minimo) * PASSO}px) / 2)`, width: (maximo - minimo) * PASSO + 1.5, background: `repeating-linear-gradient(90deg, #131f37a0 0 1px, transparent 1px ${PASSO}px) 0 0 / 100% 0.75rem no-repeat, repeating-linear-gradient(90deg, #131f37 0 1.5px, transparent 1.5px ${PASSO * 5}px) 0 0 / 100% 1.25rem no-repeat` }}>
+            <div className="absolute inset-y-0" style={{ left: `calc((100% - ${(maximo - minimo) * PASSO}px) / 2)`, width: (maximo - minimo) * PASSO + 1.5, background: `repeating-linear-gradient(90deg, #131f37a0 0 1px, transparent 1px ${PASSO}px) 0 0 / 100% 0.75rem no-repeat, repeating-linear-gradient(90deg, #131f37 0 1.5px, transparent 1.5px ${PASSO * 5}px) ${primeiroTraco(minimo) * PASSO}px 0 / 100% 1.25rem no-repeat` }}>
               {Array.from({ length: Math.floor(maximo / 10) - Math.ceil(minimo / 10) + 1 }, (_, i) => (Math.ceil(minimo / 10) + i) * 10).map((d) => (
                 <span key={d} className={`algarismos absolute bottom-2 -translate-x-1/2 text-[0.9375rem] font-semibold ${d % 50 === 0 ? "text-gravata" : ""}`} style={{ left: (d - minimo) * PASSO }}>{d}</span>
               ))}

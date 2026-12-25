@@ -15,8 +15,9 @@ function usePassouDoCenario(caminho: string) {
   useEffect(() => {
     const ver = () => {
       const c = document.querySelector("[data-por-baixo-do-topo]");
-      // Nos noivos o cenário fica preso ao topo enquanto se escolhe: aí não há nada a passar por baixo.
-      setPassou(!c || c.getBoundingClientRect().bottom < 72 || (scrollY > 40 && getComputedStyle(c).position !== "sticky"));
+      const q = c?.getBoundingClientRect();
+      // Nos noivos o cenário fica preso ao topo enquanto se escolhe: só há coisas a passar por baixo quando ele se solta, no fim da página.
+      setPassou(!c || !q || q.bottom < 72 || (scrollY > 40 && (q.top < -4 || getComputedStyle(c).position !== "sticky")));
     };
     ver();
     const quadro = requestAnimationFrame(ver);
@@ -34,7 +35,8 @@ export function Topo() {
   const loja = useLojaPreferida();
   const pedido = usePedido();
   const quantos = useNoNavegador() ? contar(pedido) : 0;
-  const ligacoes = [...categorias.map((c) => ({ href: `/catalogo/${c.id}/`, nome: c.nome })), { href: "/tamanhos/", nome: "Tamanhos" }];
+  // Quem casa veste-se em grupo: o menu leva logo a escolher as duas cores, e dali aos modelos um a um.
+  const ligacoes = [...categorias.map((c) => (c.id === "noivos" ? { href: "/noivos/", nome: "Noivo e padrinhos" } : { href: `/catalogo/${c.id}/`, nome: c.nome })), { href: "/tamanhos/", nome: "Tamanhos" }];
   return (
     <header className="topo sticky top-0 z-40" data-opaco={passou} style={{ viewTransitionName: "topo" }}>
       <div className="margens flex h-(--topo) items-center gap-3">

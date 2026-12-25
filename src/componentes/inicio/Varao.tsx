@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { ficheiro } from "@/caminho";
 import { maisPerto, type Rede } from "@/dominio/percurso";
 import { precoDe } from "@/dominio/promocoes";
-import { baloicar, cargaDoVarao, comeco, lugar, noVarao, ordemDeDesenho, quadroDe, qualEsta, serve, type Destino, type Medidas, type Prumo } from "@/dominio/varao";
+import type { Produto } from "@/dominio/esquemas";
+import { baloicar, cargaDoVarao, comeco, larguraDeLado, lugar, noVarao, ordemDeDesenho, quadroDe, qualEsta, serve, type Destino, type Medidas, type Pendurado, type Prumo } from "@/dominio/varao";
 import { useAgora, useCatalogo } from "@/estado/loja";
 import ficha from "@/gerado/varao.json";
 import { ligacaoPeca } from "../catalogo/ligacao";
 import { Preco } from "../catalogo/Preco";
 import { Estudio } from "../figura/Estudio";
-import { Figura } from "../figura/Figura";
+import { Figura, registo } from "../figura/Figura";
+import { abrirImagem, pintarFigura } from "../figura/pintar";
 import { Icone } from "../Icone";
 import "./varao.css";
 
@@ -21,11 +23,23 @@ const DESTINOS: { id: Destino | null; nome: string }[] = [{ id: null, nome: "Tod
 /** Onde a linha vermelha entra na imagem, em fracção da largura. De lado foge um pouco do meio, e o fato tem de ficar sempre por baixo dela. */
 const FIOS = new Map(ficha.fatos.map((f) => [f.figura, f.fio]));
 const fioEm = (figura: string, q: number) => { const fio = FIOS.get(figura)!, a = Math.floor(q), [x, y] = [fio[a]!, fio[Math.min(a + 1, fio.length - 1)]!]; return x + (y - x) * (q - a); };
+/** Nos que não rodam, a linha entra sempre no mesmo sítio da imagem de frente. */
+const fioDeFrente = (figura: string) => registo[figura]?.fio?.[0] ?? 0.5;
+/** A fotografia da loja pendura-se como uma prova de estúdio, em pé, por estas medidas da altura de um fato. */
+const PROVA = { largura: 0.56, altura: 0.76, desce: 0.05, orla: 0.012 };
 /** Até quantos lugares do meio se têm abertas as poses todas. Para lá disso só se vê o fato de lado. */
 const PERTO = 1.3;
 const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-type Fato = { figura: string; /** O lugar que tem no varão; null se o puxaram para cima. */ alvo: number | null; sitio: number; sobe: number; prumo: Prumo; x: number | null; v: number; ficheiros: (Blob | null)[]; poses: Map<number, ImageBitmap>; aAbrir: Set<number> };
+/** O que está pendurado, dito num texto: se mudar, o varão arruma-se de novo. */
+const chaveDe = ({ produto, cor, figura, roda }: Pendurado<Produto>) => [produto.id, figura, roda ? "roda" : `${cor.tecido}${cor.imagem?.length ?? ""}${JSON.stringify(produto.partes)}`].join(":");
+
+/** Em que fato e em que destino se deixou o varão. Fica até se fechar o separador: ao voltar de uma peça, está tudo como estava. */
+const GUARDADO = "izy-varao";
+type Sitio = { destino: Destino | null; id: string; todos: string };
+const lerSitio = (): Sitio | null => { try { return JSON.parse(sessionStorage.getItem(GUARDADO) ?? "null") as Sitio | null; } catch { return null; } };
+
+type Fato = { id: string; /** Só os que rodam. */ poseDe: string | null; /** Os outros: a imagem de frente, e se é uma fotografia da loja. */ frente: { imagem: CanvasImageSource; largura: number; altura: number; foto: boolean; fio: number } | null; /** O lugar que tem no varão; null se o puxaram para cima. */ alvo: number | null; sitio: number; sobe: number; prumo: Prumo; x: number | null; v: number; ficheiros: (Blob | null)[]; poses: Map<number, ImageBitmap>; aAbrir: Set<number> };
 
 /**
  * O varão da loja: os fatos pendem de lado, passa-se a mão, e o que chega ao meio vira-se para nós.
@@ -46,15 +60,30 @@ export function Varao() {
   const nitido = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
   const regua = useRef<HTMLUListElement>(null);
-  const motor = useRef<{ arrumar: (figuras: string[]) => void; medidas: () => Medidas; em: () => number }>(null);
+  const motor = useRef<{ arrumar: (ids: string[], aoMeio: string | null) => void; medidas: () => Medidas; em: () => number }>(null);
   const arrasto = useRef<{ x: number; de: number; andou: boolean } | null>(null);
+  const ultimoToque = useRef(0);
+  /** Lido uma vez, à chegada. Fica à espera de o catálogo desta loja estar carregado. */
+  const guardado = useRef<Sitio | null | undefined>(undefined);
+  const voltarA = useRef<Sitio | null>(null);
 
-  const figuras = todos.map((f) => f.figura).join();
+  const chaves = todos.map(chaveDe).join("|");
+  const pendurados = useRef(todos);
+  useEffect(() => { pendurados.current = todos; }, [todos]);
+  useEffect(() => {
+    if (guardado.current === undefined) guardado.current = lerSitio();
+    const s = guardado.current;
+    // Se a loja mexeu no que está à vista, começa-se de novo, para se dar logo com o que mudou.
+    if (!s || s.todos !== chaves) return;
+    guardado.current = null;
+    voltarA.current = s;
+    setDestino(s.destino);
+  }, [chaves]);
   useEffect(() => {
     const [c, r] = [tela.current, regua.current];
     if (!c || !r) return;
     const ctx = c.getContext("2d")!;
-    const fatos: Fato[] = figuras.split(",").filter(Boolean).map((figura, i) => ({ figura, alvo: i, sitio: i, sobe: 0, prumo: { graus: 0, impeto: 0 }, x: null, v: 0, ficheiros: Array(VOLTA.quantos).fill(null), poses: new Map(), aAbrir: new Set() }));
+    const fatos: Fato[] = pendurados.current.map((f, i) => ({ id: f.produto.id, poseDe: f.roda ? f.figura : null, frente: null, alvo: i, sitio: i, sobe: 0, prumo: { graus: 0, impeto: 0 }, x: null, v: 0, ficheiros: Array(VOLTA.quantos).fill(null), poses: new Map(), aAbrir: new Set() }));
     // Num telemóvel com pouca memória abre-se só metade das poses.
     const salto = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) < 3 ? 2 : 1;
     let [largo, alto, W, H, linha, passo, pos, meio, relogio, antes, aCaminho, vivo] = [0, 0, 0, 0, 0, 1, comeco(fatos.length), comeco(fatos.length), 0, 0, 0, true];
@@ -85,9 +114,17 @@ export function Varao() {
       acordar();
     };
 
+    /** Os que não rodam só precisam de uma imagem: a fotografia da loja, ou o modelo de base pintado da cor que ela pôs. */
+    const pintar = async (f: Fato, { produto, cor, figura }: Pendurado<Produto>) => {
+      if (cor.imagem) { const i = await abrirImagem(cor.imagem); f.frente = { imagem: i, largura: i.naturalWidth, altura: i.naturalHeight, foto: true, fio: 0.5 }; }
+      else if (figura) { const i = await pintarFigura(figura, cor.tecido, produto.partes); f.frente = { imagem: i, largura: i.width, altura: i.height, foto: false, fio: fioDeFrente(figura) }; }
+      acordar();
+    };
+
     /** Abre à parte as poses que estão quase a fazer falta e larga as outras, para não encher a memória. */
     const abrir = () => {
       for (const f of fatos) {
+        if (!f.poseDe) continue;
         const longe = f.alvo === null || Math.abs(f.sitio - pos) > PERTO;
         const quero = (q: number) => q === 0 || q === VOLTA.quantos - 1 || (!longe && (q - VOLTA.frente) % salto === 0);
         for (const [q, b] of f.poses) if (longe && !quero(q)) { b.close(); f.poses.delete(q); }
@@ -105,7 +142,7 @@ export function Varao() {
         const [i, q] = fila.shift()!, f = fatos[i]!;
         if (f.ficheiros[q]) continue;
         aCaminho++;
-        fetch(ficheiro(`/img/varao/${f.figura}/${String(q).padStart(2, "0")}.webp`), { priority: "low" })
+        fetch(ficheiro(`/img/varao/${f.poseDe}/${String(q).padStart(2, "0")}.webp`), { priority: "low" })
           .then(async (x) => { if (x.ok) { f.ficheiros[q] = await x.blob(); acordar(); } }, () => {})
           .finally(() => { aCaminho--; buscar(); });
       }
@@ -115,8 +152,21 @@ export function Varao() {
       const rede = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       const estado: Rede = { poupar: rede?.saveData, rede: rede?.effectiveType };
       const aoMeio = Math.max(0, fatos.findIndex((f) => f.alvo === meio));
-      fila = cargaDoVarao(aoMeio, fatos.length, VOLTA, estado).filter(([i, q]) => !fatos[i]!.ficheiros[q]);
+      fila = cargaDoVarao(aoMeio, fatos.length, VOLTA, estado).filter(([i, q]) => fatos[i]!.poseDe && !fatos[i]!.ficheiros[q]);
       buscar();
+    };
+
+    /** Uma fotografia da loja: a prova em papel, com a orla branca e o furo por onde passa a linha. */
+    const prova = ({ imagem, largura, altura }: NonNullable<Fato["frente"]>, y: number) => {
+      const [w, h, o] = [H * PROVA.largura, H * PROVA.altura, H * PROVA.orla];
+      const cima = y + H * PROVA.desce;
+      ctx.shadowColor = "rgb(19 31 55 / 0.3)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2 - o, cima, w + 2 * o, h + 3 * o);
+      ctx.shadowColor = "transparent";
+      // Enche o papel sem deformar, com o corte a guardar a parte de cima, onde está o casaco.
+      const k = Math.max(w / largura, h / altura), [cw, ch] = [w / k, h / k];
+      ctx.drawImage(imagem, (largura - cw) / 2, (altura - ch) * 0.25, cw, ch, -w / 2, cima + 2 * o, w, h);
+      ctx.fillStyle = "#b9c1d2"; ctx.beginPath(); ctx.arc(0, cima + o, o * 0.42, 0, 7); ctx.fill();
     };
 
     const desenhar = (f: Fato, p: number, x: number) => {
@@ -132,13 +182,17 @@ export function Varao() {
       ctx.rotate((f.prumo.graus * Math.PI) / 180);
       ctx.scale(e, e);
       const g = W * 0.0093;
-      const fim = Math.max(0, linha - y) + 1;
+      const foto = f.frente?.foto;
+      const fim = Math.max(0, linha - y + (foto ? H * (PROVA.desce + PROVA.orla) : 0)) + 1;
       ctx.fillStyle = "#971a1f"; ctx.fillRect(-g / 2, 0, g, fim);
       ctx.fillStyle = "#db3743"; ctx.fillRect(-g / 2, 0, g * 0.55, fim);
       const pose = (n: number) => f.poses.get(n);
       const [b1, b2] = [pose(a), pose(a + 1)];
-      const destino = [-fioEm(f.figura, q) * W, linha - y, W, H] as const;
-      if (peso > 0 && peso < 1 && b1 && b2) {
+      const destino = [-(f.poseDe ? fioEm(f.poseDe, q) : (f.frente?.fio ?? 0.5)) * W, linha - y, W, H] as const;
+      if (f.frente) {
+        ctx.scale(larguraDeLado(q, VOLTA), 1);
+        if (foto) prova(f.frente, linha - y); else ctx.drawImage(f.frente.imagem, ...destino);
+      } else if (peso > 0 && peso < 1 && b1 && b2) {
         mx.globalCompositeOperation = "copy"; mx.globalAlpha = 1 - peso; mx.drawImage(b1, 0, 0);
         mx.globalCompositeOperation = "lighter"; mx.globalAlpha = peso; mx.drawImage(b2, 0, 0);
         ctx.drawImage(mistura, ...destino);
@@ -188,20 +242,22 @@ export function Varao() {
       if (assente !== estavaQuieto) { estavaQuieto = assente; setQuieto(assente); }
       relogio = mexe && aVista ? requestAnimationFrame(quadro) : 0;
     };
-    const acordar = () => { if (!relogio && aVista) { antes = performance.now(); relogio = requestAnimationFrame(quadro); } };
+    const acordar = () => { if (vivo && !relogio && aVista) { antes = performance.now(); relogio = requestAnimationFrame(quadro); } };
 
     motor.current = {
-      arrumar: (ordem) => {
-        for (const f of fatos) { const i = ordem.indexOf(f.figura); if (f.alvo === null && i >= 0) f.sitio = i; f.alvo = i < 0 ? null : i; }
+      arrumar: (ordem, aoMeio) => {
+        for (const f of fatos) { const i = ordem.indexOf(f.id); if (f.alvo === null && i >= 0) f.sitio = i; f.alvo = i < 0 ? null : i; }
         // A régua vai logo para o sítio, mas o que se vê anda até lá aos poucos.
-        meio = comeco(ordem.filter(Boolean).length);
+        const guardado = aoMeio === null ? -1 : ordem.indexOf(aoMeio);
+        meio = guardado < 0 ? comeco(ordem.filter(Boolean).length) : guardado;
+        if (guardado >= 0) pos = meio;
         r.scrollLeft = meio * passo; setActual(meio);
         ordenar(); acordar();
       },
       medidas: () => m, em: () => pos,
     };
 
-    const espreitar = new IntersectionObserver(([e]) => { if (e!.isIntersecting && !pedir) { pedir = true; ordenar(); } }, { rootMargin: "120% 0px" });
+    const espreitar = new IntersectionObserver(([e]) => { if (e!.isIntersecting && !pedir) { pedir = true; ordenar(); fatos.forEach((f, i) => { if (!f.poseDe) pintar(f, pendurados.current[i]!).catch(() => {}); }); } }, { rootMargin: "120% 0px" });
     const olhar = new IntersectionObserver(([e]) => {
       aVista = e!.isIntersecting;
       if (aVista) acordar(); else for (const f of fatos) { for (const b of f.poses.values()) b.close(); f.poses.clear(); }
@@ -210,17 +266,51 @@ export function Varao() {
     espreitar.observe(c); olhar.observe(c); tamanho.observe(c);
     r.addEventListener("scroll", acordar, { passive: true });
     return () => { vivo = false; cancelAnimationFrame(relogio); espreitar.disconnect(); olhar.disconnect(); tamanho.disconnect(); r.removeEventListener("scroll", acordar); for (const f of fatos) for (const b of f.poses.values()) b.close(); };
-  }, [figuras]);
+  }, [chaves]);
 
-  const ordem = lista.map((f) => f.figura).join();
-  useEffect(() => { motor.current?.arrumar(ordem.split(",")); }, [ordem, figuras]);
+  const ordem = lista.map((f) => f.produto.id).join();
+  useEffect(() => {
+    const v = voltarA.current;
+    motor.current?.arrumar(ordem.split(","), v?.id ?? null);
+    if (v?.destino === destino) voltarA.current = null;
+  }, [ordem, chaves, destino]);
 
   const irPara = (i: number) => { const r = regua.current!; r.scrollTo({ left: i * motor.current!.medidas().abre, behavior: semMovimento() ? "auto" : "smooth" }); };
-  if (!todos.length) return null;
   const i = Math.min(actual, lista.length - 1);
-  const f = lista[i] ?? todos[0]!;
+  const f = lista[i] ?? todos[0];
+  const id = f?.produto.id;
+  useEffect(() => { if (id) try { sessionStorage.setItem(GUARDADO, JSON.stringify({ destino, id, todos: chaves } satisfies Sitio)); } catch { /* Sem memória de sessão, volta-se ao princípio. */ } }, [destino, id, chaves]);
+  if (!f) return null;
   const preco = precoDe(f.produto, promocoes, agora);
   const href = ligacaoPeca(f.produto, f.cor.id);
+  const comprido = f.produto.nome.length > 17;
+
+  const tocar = (e: MouseEvent<HTMLUListElement>) => {
+    // Um Enter no teclado segue a ligação. Um toque vê primeiro em que fato foi.
+    if (e.type === "click" && e.detail === 0) return;
+    e.preventDefault(); e.stopPropagation();
+    if (arrasto.current?.andou) { arrasto.current = null; return; }
+    const q = e.currentTarget.getBoundingClientRect();
+    const n = qualEsta(e.clientX - q.left - q.width / 2, motor.current!.em(), lista.length, motor.current!.medidas());
+    if (n === null) return;
+    const { produto, cor } = lista[n]!;
+    if (e.button === 1 || e.ctrlKey || e.metaKey) { window.open(ficheiro(ligacaoPeca(produto, cor.id)), "_blank", "noopener"); return; }
+    // O segundo toque de um toque duplo já apanhava o fato seguinte.
+    const depressa = e.timeStamp - ultimoToque.current < 450;
+    ultimoToque.current = e.timeStamp;
+    if (depressa) return;
+    if (n === i) router.push(href); else irPara(n);
+  };
+  const comTeclado = (e: KeyboardEvent<HTMLUListElement>) => {
+    const ligacoes = [...e.currentTarget.querySelectorAll("a")];
+    const aqui = Math.max(0, ligacoes.indexOf(document.activeElement as HTMLAnchorElement));
+    const alvo = { ArrowRight: aqui + 1, ArrowLeft: aqui - 1, Home: 0, End: ligacoes.length - 1 }[e.key];
+    if (alvo === undefined) return;
+    e.preventDefault();
+    const n = Math.min(ligacoes.length - 1, Math.max(0, alvo));
+    ligacoes[n]!.focus({ preventScroll: true });
+    irPara(n);
+  };
 
   return (
     <Estudio cor={f.cor.cenario} como="section" aria-labelledby="varao" className="varao overflow-hidden">
@@ -234,18 +324,10 @@ export function Varao() {
       <div className="varao__palco">
         <canvas ref={tela} aria-hidden="true" />
         <span className="vara" aria-hidden="true" />
-        <div ref={nitido} className="varao__nitido" data-quieto={quieto} aria-hidden="true" style={{ "--x": fioEm(f.figura, VOLTA.frente) } as CSSProperties}><Figura key={f.figura} nome={f.figura} tecido={f.cor.tecido} partes={f.produto.partes} medida="(min-width: 64rem) 20rem, 15rem" className="w-full" /></div>
+        <div ref={nitido} className="varao__nitido" data-quieto={quieto} aria-hidden="true" style={{ "--x": f.figura && f.roda ? fioEm(f.figura, VOLTA.frente) : f.figura ? fioDeFrente(f.figura) : 0.5 } as CSSProperties}>{f.figura && <Figura key={f.produto.id} nome={f.figura} tecido={f.cor.tecido} partes={f.produto.partes} medida="(min-width: 64rem) 20rem, 15rem" className="w-full" />}</div>
         <ul
           ref={regua} className="varao__regua" aria-label="Fatos no varão"
-          onClickCapture={(e) => {
-            // Um Enter no teclado segue a ligação. Um toque vê primeiro em que fato foi.
-            if (e.detail === 0) return;
-            e.preventDefault(); e.stopPropagation();
-            if (arrasto.current?.andou) { arrasto.current = null; return; }
-            const q = e.currentTarget.getBoundingClientRect();
-            const n = qualEsta(e.clientX - q.left - q.width / 2, motor.current!.em(), lista.length, motor.current!.medidas());
-            if (n === i) router.push(href); else irPara(n);
-          }}
+          onClickCapture={tocar} onAuxClickCapture={(e) => { if (e.button === 1) tocar(e); }} onKeyDown={comTeclado}
           onPointerDown={(e) => { if (e.pointerType === "mouse" && e.button === 0) { arrasto.current = { x: e.clientX, de: e.currentTarget.scrollLeft, andou: false }; } }}
           onPointerMove={(e) => {
             const a = arrasto.current;
@@ -256,20 +338,20 @@ export function Varao() {
           onPointerUp={(e) => { const r = e.currentTarget; if (arrasto.current?.andou) { delete r.dataset.arrasta; irPara(Math.min(lista.length - 1, Math.max(0, Math.round(r.scrollLeft / motor.current!.medidas().abre)))); } }}
         >
           {lista.map(({ produto, cor }, n) => (
-            <li key={produto.id}><Link href={ligacaoPeca(produto, cor.id)} draggable={false} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) irPara(n); }}><span className="sr-only">{produto.nome}, {cor.nome.toLowerCase()}</span></Link></li>
+            <li key={produto.id}><Link href={ligacaoPeca(produto, cor.id)} tabIndex={n === i ? 0 : -1} draggable={false} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) irPara(n); }}><span className="sr-only">{produto.nome}, {cor.nome.toLowerCase()}</span></Link></li>
           ))}
         </ul>
       </div>
 
-      {/* O nome cabe sempre numa linha. No computador tem largura certa, e as setas não fogem do rato quando ele muda. */}
+      {/* O nome tem sempre o mesmo espaço, curto ou comprido, para nada saltar de fato para fato. No computador as setas não fogem do rato. */}
       <div className="margens relative z-2 flex items-end justify-between gap-4 pb-12 md:items-center md:justify-center md:gap-8 md:pb-16">
-        <button type="button" onClick={() => irPara(Math.max(0, i - 1))} disabled={i === 0} aria-label="Fato anterior" className="varao__seta"><Icone nome="esquerda" /></button>
-        <div aria-live="polite" className="min-w-0 md:w-[21rem]">
-          <h3 key={f.produto.id} className="titulo conta text-[2rem] whitespace-nowrap md:text-[2.75rem]">{f.produto.nome}</h3>
-          <p className="mt-3.5 leading-snug text-noite-2 md:mt-1"><Preco {...preco} className="font-semibold text-noite" /><span className="block text-[0.9375rem]">{f.produto.cores.length > 1 ? `Em ${f.produto.cores.length} cores` : f.cor.nome}</span></p>
+        <button type="button" onClick={() => irPara(Math.max(0, i - 1))} aria-disabled={i === 0} aria-label="Fato anterior" className="varao__seta"><Icone nome="esquerda" /></button>
+        <div aria-live="polite" className="min-w-0 flex-1 md:w-[21rem] md:flex-none">
+          <h3 key={f.produto.id} className={`titulo conta flex min-h-[2.75rem] items-end md:min-h-[3.5rem] ${comprido ? "text-[1.375rem] leading-none md:text-[1.75rem]" : "text-[2rem] md:text-[2.75rem]"}`}><span className="line-clamp-2 text-balance">{f.produto.nome}</span></h3>
+          <p className="mt-2 min-h-[4.1rem] leading-snug text-noite-2 md:mt-1 md:min-h-0"><Preco {...preco} className="font-semibold text-noite" /><span className="block text-[0.9375rem]">{f.produto.cores.length > 1 ? `Em ${f.produto.cores.length} cores` : f.cor.nome}</span></p>
         </div>
         <Link href={href} className="botao botao-capsula shrink-0">Ver este fato</Link>
-        <button type="button" onClick={() => irPara(Math.min(lista.length - 1, i + 1))} disabled={i >= lista.length - 1} aria-label="Fato seguinte" className="varao__seta"><Icone nome="direita" /></button>
+        <button type="button" onClick={() => irPara(Math.min(lista.length - 1, i + 1))} aria-disabled={i >= lista.length - 1} aria-label="Fato seguinte" className="varao__seta"><Icone nome="direita" /></button>
       </div>
     </Estudio>
   );

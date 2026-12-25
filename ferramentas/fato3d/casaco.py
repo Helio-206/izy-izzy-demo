@@ -411,7 +411,7 @@ def tudo(viva=True):
         a = D_.fita(f, 0.158, 0.156, 0.0052, h=0.0022, v0=0.0050)
         M["vivo_" + n] = (leva(a[0]),) + a[1:]
     f = D_.Folha(T, 1.292, 1, 0.115)
-    a = D_.fita(f, 0.163, 0.106, 0.0245, h=0.0028, nu=48, nv=14, v0=0.0245)
+    a = D_.vivo_do_peito(f, 0.163, 0.106, 0.0245, v0=0.0245)
     M["bolso_peito"] = (leva(a[0]),) + a[1:]
     # botões da frente e das mangas, com linha vermelha
     B = []
@@ -485,14 +485,17 @@ def costuras(M, arq="tex/corpo.png"):
     U = uv[:, 0].reshape(ns, nu)
     Z = uv[:, 1].reshape(ns, nu)
     px = lambda u, z: ((u + 0.56) / 1.12 * W, (1 - (z - 0.77) / 0.78) * H)
+    fila = np.argsort(Z[:, nu // 2])
+    alt = Z[fila, nu // 2]
 
     def linha(f, z0, z1, larg=5, tom=52):
         pts = []
-        for z in np.linspace(z0, z1, 90):
-            i = int(np.argmin(np.abs(Z[:, nu // 2] - z)))
-            u = f(i, z)
-            if u is not None:
-                pts.append(px(u, z))
+        for z in np.linspace(z0, z1, 240):  # entre duas filas do pano a linha vai a direito, senão fica aos degraus
+            i = float(np.interp(z, alt, fila))
+            i0 = min(int(i), ns - 2)
+            u0, u1 = f(i0, z), f(i0 + 1, z)
+            if u0 is not None and u1 is not None:
+                pts.append(px(u0 + (u1 - u0) * (i - i0), z))
         if len(pts) > 1:
             d.line(pts, fill=tom, width=larg, joint="curve")
 

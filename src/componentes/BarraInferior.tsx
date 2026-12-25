@@ -29,7 +29,8 @@ export function BarraInferior() {
       <ul className="grid grid-cols-5">
         {DESTINOS.map(({ href, nome, icone }, i) => (
           <li key={href}>
-            <Link href={href} aria-current={i === actual ? "page" : undefined} className="relative flex h-16 flex-col items-center justify-end gap-1 pb-2.5 text-xs leading-none font-medium text-noite-2 aria-[current=page]:font-semibold aria-[current=page]:text-noite">
+            {/* Tocar no sítio onde já se está sobe ao princípio, como nas aplicações. */}
+            <Link href={href} onClick={(e) => { if (caminho === href) { e.preventDefault(); scrollTo({ top: 0 }); } }} aria-current={i === actual ? "page" : undefined} className="relative flex h-16 flex-col items-center justify-end gap-1 pb-2.5 text-xs leading-none font-medium text-noite-2 aria-[current=page]:font-semibold aria-[current=page]:text-noite">
               <Icone nome={icone} className="size-6" />
               {nome}
               {icone === "saco" && quantos > 0 && <span className="sr-only">, {quantos} {quantos === 1 ? "artigo" : "artigos"}</span>}

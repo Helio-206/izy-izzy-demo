@@ -16,11 +16,10 @@ import { Estudio } from "../figura/Estudio";
 import { Icone } from "../Icone";
 import { Quantos } from "../Quantos";
 import { escrever, useContextoDoPedido } from "../pedido/enviar";
-import { corDe } from "./cores";
-import { coresDoGrupo, DESCONTO_ACIMA_DE, escolhasVazias, grupoDoEndereco, grupoParaEndereco, linhasDoGrupo, PADRINHOS_NO_MAXIMO, paletasDoGrupo, TAMANHOS_DO_GRUPO, trajeDe, type Escolhas } from "./grupo";
+import { coresDoGrupo, type CorDoGrupo, DESCONTO_ACIMA_DE, escolhasVazias, grupoDoEndereco, grupoParaEndereco, linhasDoGrupo, PADRINHOS_NO_MAXIMO, paletasDoGrupo, TAMANHOS_DO_GRUPO, trajeDe, type Escolhas } from "./grupo";
 
 /** As cores podem vir no endereço, a partir da página inicial. Enquanto não se sabe, mostra-se o primeiro conjunto. */
-export const GrupoDoEndereco = () => <Suspense fallback={<div data-a-chegar="" className="contents"><MontarGrupo inicial={escolhasVazias} /></div>}><ComEndereco /></Suspense>;
+export const GrupoDoEndereco = () => <Suspense fallback={<div data-a-chegar=""><MontarGrupo inicial={escolhasVazias} /></div>}><ComEndereco /></Suspense>;
 const ComEndereco = () => <MontarGrupo inicial={grupoDoEndereco(useSearchParams())} />;
 
 function MontarGrupo({ inicial }: { inicial: Escolhas }) {
@@ -40,11 +39,12 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
     window.history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
   }, [escolhas, primeiras]);
 
-  const cores = coresDoGrupo(catalogo);
+  const [doNoivo, dosPadrinhos] = [coresDoGrupo(catalogo, true), coresDoGrupo(catalogo, false)];
   const paletas = paletasDoGrupo(catalogo);
-  const queHa = (id: string | null, recurso: string | undefined) => (cores.some((c) => c.id === id) ? id! : (recurso ?? cores[0]?.id ?? "marfim"));
-  const noivo = queHa(escolhas.noivo, paletas[0]?.noivo);
-  const padrinhos = queHa(escolhas.padrinhos, paletas[0]?.padrinhos);
+  const queHa = (lista: CorDoGrupo[], id: string | null, recurso: CorDoGrupo | undefined): CorDoGrupo => lista.find((c) => c.id === id) ?? recurso ?? lista[0] ?? { id: "", nome: "", tecido: "#f3efe4" };
+  const corNoivo = queHa(doNoivo, escolhas.noivo, paletas[0]?.noivo);
+  const corPadrinhos = queHa(dosPadrinhos, escolhas.padrinhos, paletas[0]?.padrinhos);
+  const [noivo, padrinhos] = [corNoivo.id, corPadrinhos.id];
   const tamanhoNoivo = escolhas.tamanhoDoNoivo === undefined ? (noNavegador && meu && TAMANHOS_DO_GRUPO.includes(meu) ? meu : null) : escolhas.tamanhoDoNoivo;
   const quantos = tamanhos.length;
   const linhas = linhasDoGrupo(catalogo, { noivo: { cor: noivo, tamanho: tamanhoNoivo }, padrinhos: { cor: padrinhos, tamanhos } });
@@ -58,7 +58,7 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
     return p ? `${p.nome}, ${textoPreco(precoDe(p, catalogo.promocoes, contexto.agora).preco)}` : "";
   };
 
-  if (!cores.length) {
+  if (!doNoivo.length) {
     return (
       <div className="margens py-20">
         <h1 className="titulo text-[3rem]">Hoje não há fatos de noivo à vista.</h1>
@@ -80,9 +80,9 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <Estudio cor={corDe(padrinhos).tecido} luz="noite" data-por-baixo-do-topo="" data-partido="" className="deitado-solto sticky top-0 z-10 flex h-[calc(52*var(--svh))] min-h-[21rem] flex-col justify-end overflow-hidden lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
+      <Estudio cor={corPadrinhos.tecido} luz="noite" data-por-baixo-do-topo="" data-partido="" className="deitado-solto sticky top-0 z-10 flex h-[calc(52*var(--svh))] min-h-[21rem] flex-col justify-end overflow-hidden lg:top-(--topo) lg:h-[calc(100*var(--svh)-var(--topo))] lg:self-start">
         <h1 className="titulo margens relative z-30 mb-auto pt-1 text-[2.25rem] lg:pt-6 lg:text-[4.75rem]">Noivo e padrinhos</h1>
-        <Comitiva noivo={trajeDe(catalogo, noivo, true)} padrinhos={trajeDe(catalogo, padrinhos, false)} quantos={quantos} largura={quantos >= 3 ? 2.75 : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 4.2 : 3.6) : undefined} toque={toque} prioridade className="comitiva-grande" />
+        <Comitiva noivo={trajeDe(catalogo, noivo, true)} padrinhos={trajeDe(catalogo, padrinhos, false)} quantos={quantos} largura={quantos >= 3 ? 2.72 : undefined} noComputador={quantos >= 3 ? (quantos > 4 ? 4.9 : 4.1) : undefined} toque={toque} prioridade className="comitiva-grande" />
         {quantos > PADRINHOS_A_VISTA && <p className="absolute right-(--margem) bottom-3 z-30 rounded-full bg-branco px-3 py-1 text-sm font-semibold text-noite">e mais {quantos - PADRINHOS_A_VISTA}</p>}
       </Estudio>
 
@@ -91,8 +91,8 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
           <h2 id="prontas" className="mb-3 font-semibold">Conjuntos prontos</h2>
           <div className="deslizar flex gap-2 lg:mx-0 lg:flex-wrap lg:px-0">
             {paletas.map((p) => (
-              <button key={p.id} type="button" aria-pressed={p.noivo === noivo && p.padrinhos === padrinhos} onClick={() => mudar({ noivo: p.noivo, padrinhos: p.padrinhos })} className="opcao shrink-0 pl-2">
-                <span aria-hidden="true" className="flex">{[p.noivo, p.padrinhos].map((c, i) => <span key={c} className={`size-7 rounded-full shadow-[0_0_0_1.5px_#fff,0_0_0_2.5px_rgb(19_31_55/0.2)] ${i ? "-ml-2" : "z-1"}`} style={{ background: corDe(c).tecido }} />)}</span>
+              <button key={p.id} type="button" aria-pressed={p.noivo.id === noivo && p.padrinhos.id === padrinhos} onClick={() => mudar({ noivo: p.noivo.id, padrinhos: p.padrinhos.id })} className="opcao shrink-0 pl-2">
+                <span aria-hidden="true" className="flex">{[p.noivo, p.padrinhos].map((c, i) => <span key={c.id} className={`size-7 rounded-full shadow-[0_0_0_1.5px_#fff,0_0_0_2.5px_rgb(19_31_55/0.2)] ${i ? "-ml-2" : "z-1"}`} style={{ background: c.tecido }} />)}</span>
                 {p.nome}
               </button>
             ))}
@@ -101,8 +101,8 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
 
         <section aria-labelledby="o-noivo">
           <h2 id="o-noivo" className="titulo text-[2rem]">O noivo</h2>
-          <p className="algarismos mt-1 mb-3 text-noite-2">{corDe(noivo).nome}, com lapela, calça e laço pretos. <span className="font-medium text-noite">{modelo(noivo, true)}</span></p>
-          <Amostras cores={cores} valor={noivo} aoEscolher={(id) => mudar({ noivo: id })} nome="cor-do-noivo" etiqueta="Cor do noivo" />
+          <p className="algarismos mt-1 mb-3 text-noite-2">{corNoivo.nome}, com lapela, calça e laço pretos. <span className="font-medium text-noite">{modelo(noivo, true)}</span></p>
+          <Amostras cores={doNoivo} valor={noivo} aoEscolher={(id) => mudar({ noivo: id })} nome="cor-do-noivo" etiqueta="Cor do noivo" />
           <div className="mt-3">{tamanhoDe("noivo", tamanhoNoivo, (tamanhoDoNoivo) => mudar({ tamanhoDoNoivo }), "Tamanho do noivo")}</div>
         </section>
 
@@ -111,8 +111,8 @@ function MontarGrupo({ inicial }: { inicial: Escolhas }) {
             <h2 id="os-padrinhos" className="titulo text-[2rem]">Os padrinhos</h2>
             <Quantos valor={quantos} maximo={PADRINHOS_NO_MAXIMO} de="padrinhos" aoMudar={(n) => mudar({ tamanhos: Array.from({ length: n }, (_, i) => tamanhos[i] ?? null) })} />
           </div>
-          <p className="algarismos mt-1 mb-3 text-noite-2">{corDe(padrinhos).nome}. <span className="font-medium text-noite">{modelo(padrinhos, false)} cada</span></p>
-          <Amostras cores={cores} valor={padrinhos} aoEscolher={(id) => mudar({ padrinhos: id })} nome="cor-dos-padrinhos" etiqueta="Cor dos padrinhos" />
+          <p className="algarismos mt-1 mb-3 text-noite-2">{corPadrinhos.nome}. <span className="font-medium text-noite">{modelo(padrinhos, false)} cada</span></p>
+          <Amostras cores={dosPadrinhos} valor={padrinhos} aoEscolher={(id) => mudar({ padrinhos: id })} nome="cor-dos-padrinhos" etiqueta="Cor dos padrinhos" />
           <details className="group mt-4 border-y border-linha">
             <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
               <span>Tamanhos dos padrinhos <span className="font-normal text-noite-2">({tamanhos.filter(Boolean).length} de {quantos} escolhidos)</span></span>

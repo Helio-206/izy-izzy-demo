@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baloicar, cargaDoVarao, comeco, lugar, noVarao, ordemDeDesenho, qualEsta, quadroDe, serve, type Destino, type Prumo } from "./varao";
+import { baloicar, cargaDoVarao, comeco, larguraDeLado, lugar, noVarao, ordemDeDesenho, qualEsta, quadroDe, serve, type Destino, type Prumo } from "./varao";
 
 const Q = { quantos: 21, frente: 12 };
 
@@ -46,9 +46,9 @@ describe("o varão: onde fica cada fato", () => {
     expect(qualEsta(150, 3, 10, m)).toBe(4);
     expect(qualEsta(245, 3, 10, m)).toBe(5);
     expect(qualEsta(-170, 3, 10, m)).toBe(2);
-    // Fora do varão fica com o último que houver desse lado.
-    expect(qualEsta(-9999, 3, 10, m)).toBe(0);
-    expect(qualEsta(9999, 3, 10, m)).toBe(9);
+    // Longe de todos não se tocou em nenhum.
+    expect(qualEsta(-9999, 3, 10, m)).toBeNull();
+    expect(qualEsta(9999, 3, 10, m)).toBeNull();
   });
   it("abre num que tenha fatos dos dois lados, sempre que os haja", () => {
     expect([1, 2, 3, 4, 10].map(comeco)).toEqual([0, 1, 1, 2, 2]);
@@ -104,18 +104,43 @@ describe("o varão: o que se descarrega primeiro", () => {
 });
 
 describe("o varão: que fatos lá estão", () => {
-  const cor = (id: string, tecido: string) => ({ id, nome: id, familia: "azul" as const, tecido, cenario: tecido, imagem: null });
-  const p = (id: string, figura: string | null, categoria: string, ocasioes: ("casamento" | "trabalho")[], cores = [cor("azul", "#111111")], visivel = true) => ({ id, figura, categoria, ocasioes, cores, visivel });
-  const fatos = [{ figura: "a", tecido: "#111111" }, { figura: "b", tecido: "#111111" }, { figura: "c", tecido: "#222222" }, { figura: "d", tecido: "#111111" }];
-  const produtos = [p("um", "b", "social", ["trabalho"]), p("dois", "a", "noivos", ["casamento"]), p("tres", "c", "social", ["casamento"], [cor("x", "#999999"), cor("azul", "#222222")]), p("quatro", "d", "safari", [])];
-  it("pela ordem do varão, cada um com a cor em que foi fotografado", () => {
-    expect(noVarao(produtos, fatos).map(({ produto, cor: c }) => [produto.id, c.id])).toEqual([["dois", "azul"], ["um", "azul"], ["tres", "azul"], ["quatro", "azul"]]);
+  const cor = (id: string, tecido: string, imagem: string | null = null) => ({ id, nome: id, familia: "azul" as const, tecido, cenario: tecido, imagem });
+  const p = (id: string, figura: string | null, categoria: string, ocasioes: ("casamento" | "trabalho")[], cores = [cor("azul", "#1f4aa6")], resto: object = {}) => ({ id, figura, categoria, ocasioes, cores, visivel: true, destaque: true, grelha: "fato" as const, ...resto });
+  const fatos = [{ figura: "a", tecido: "#1f4aa6" }, { figura: "b", tecido: "#1f4aa6" }, { figura: "c", tecido: "#6b1f30" }, { figura: "d", tecido: "#1f4aa6" }];
+  const produtos = [p("um", "b", "social", ["trabalho"]), p("dois", "a", "noivos", ["casamento"]), p("tres", "c", "social", ["casamento"], [cor("x", "#999999"), cor("vinho", "#6b1f30")]), p("quatro", "d", "safari", [], undefined, { grelha: "safari" })];
+  const quais = (l: typeof produtos) => noVarao(l, fatos).map((x) => [x.produto.id, x.cor.id, x.roda]);
+
+  it("pela ordem do varão, cada um a rodar na cor em que foi fotografado", () => {
+    expect(quais(produtos)).toEqual([["dois", "azul", true], ["um", "azul", true], ["tres", "vinho", true], ["quatro", "azul", true]]);
   });
-  it("não mostra o que a loja escondeu, nem uma cor que ela já não tem", () => {
-    expect(noVarao([{ ...produtos[1]!, visivel: false }, produtos[0]!], fatos).map((x) => x.produto.id)).toEqual(["um"]);
-    expect(noVarao([{ ...produtos[1]!, cores: [cor("verde", "#00ff00")] }], fatos)).toEqual([]);
-    // Uma fotografia da loja para essa cor já não é o fato que está no varão.
-    expect(noVarao([{ ...produtos[1]!, cores: [{ ...cor("azul", "#111111"), imagem: "data:x" }] }], fatos)).toEqual([]);
+  it("o interruptor «No varão da página inicial» manda: desligado, sai; ligado, entra", () => {
+    expect(quais([{ ...produtos[1]!, destaque: false }, produtos[0]!]).map(([id]) => id)).toEqual(["um"]);
+    expect(quais([{ ...produtos[1]!, visivel: false }, produtos[0]!]).map(([id]) => id)).toEqual(["um"]);
+    // Uma gravata não se pendura entre os fatos.
+    expect(quais([p("gravata", "a", "acessorios", [], undefined, { grelha: "unico" })])).toEqual([]);
+  });
+  it("um fato novo da loja, só com fotografia, fica logo ao meio, à frente dos outros", () => {
+    const novo = p("novo", null, "social", [], [cor("foto", "#8c2438", "data:x")]);
+    const l = noVarao([novo, ...produtos], fatos);
+    expect(l.map((x) => x.produto.id)).toEqual(["dois", "um", "novo", "tres", "quatro"]);
+    expect(l[comeco(l.length)]!.produto.id).toBe("novo");
+    expect(l[2]).toMatchObject({ roda: false, figura: null });
+  });
+  it("um artigo novo com um modelo que já lá está não tira o outro", () => {
+    const novo = p("novo", "a", "social", [], [cor("verde", "#274640")]);
+    expect(quais([novo, ...produtos])).toEqual([["dois", "azul", true], ["um", "azul", true], ["novo", "verde", false], ["tres", "vinho", true], ["quatro", "azul", true]]);
+    // Nem mesmo que tenha a mesma cor: o que já lá estava continua a rodar.
+    expect(quais([p("novo", "a", "social", []), ...produtos]).filter(([, , roda]) => roda).map(([id]) => id)).toEqual(["dois", "um", "tres", "quatro"]);
+  });
+  it("acertar o tom de uma cor não tira o fato do varão; trocá-la por outra deixa-o parado, na cor nova", () => {
+    expect(quais([{ ...produtos[1]!, cores: [cor("azul", "#2450ae")] }])).toEqual([["dois", "azul", true]]);
+    expect(quais([{ ...produtos[1]!, cores: [cor("azul", "#a5141f")] }])).toEqual([["dois", "azul", false]]);
+  });
+  it("com a fotografia da loja nessa cor, mostra-se a fotografia", () => {
+    expect(quais([{ ...produtos[1]!, cores: [cor("azul", "#1f4aa6", "data:x")] }])).toEqual([["dois", "azul", false]]);
+  });
+  it("sem fotografia nem modelo não há o que pendurar", () => {
+    expect(quais([p("vazio", null, "social", [])])).toEqual([]);
   });
   it("para onde vais escolhe os que servem", () => {
     const ids = (d: Destino) => noVarao(produtos, fatos).filter(({ produto }) => serve(produto, d)).map((x) => x.produto.id);
@@ -123,5 +148,21 @@ describe("o varão: que fatos lá estão", () => {
     expect(ids("convidado")).toEqual(["tres"]);
     expect(ids("trabalhar")).toEqual(["um"]);
     expect(ids("calor")).toEqual(["quatro"]);
+  });
+});
+
+describe("o varão: em que fato se tocou", () => {
+  const m = { abre: 200, junto: 100 };
+  it("no do meio, nos do lado, e em nenhum quando se toca no vazio", () => {
+    expect(qualEsta(10, 2, 5, m)).toBe(2);
+    expect(qualEsta(205, 2, 5, m)).toBe(3);
+    expect(qualEsta(-310, 2, 5, m)).toBe(0);
+    expect(qualEsta(570, 2, 5, m)).toBeNull();
+    expect(qualEsta(-150, 0, 3, m)).toBeNull();
+  });
+  it("um fato sem poses estreita ao virar-se, mas nunca desaparece", () => {
+    expect(larguraDeLado(Q.frente, Q)).toBe(1);
+    expect(larguraDeLado(0, Q)).toBeGreaterThan(0.2);
+    expect(larguraDeLado(20, Q)).toBeLessThan(0.65);
   });
 });

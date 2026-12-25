@@ -80,9 +80,10 @@
       "precoFonte": "publicado",
       "precoPublicadoEm": "2026-11-19",
       "combina": [
-        "laco-de-veludo",
-        "sapato-oxford",
-        "gravata-de-padrao"
+        "camisa-de-punho-duplo",
+        "gravata-as-riscas",
+        "sapato-oxford-castanho",
+        "cinto-de-pele"
       ],
       "destaque": true,
       "visivel": true,
@@ -187,11 +188,12 @@
       "precoFonte": "exemplo",
       "precoPublicadoEm": null,
       "combina": [
+        "camisa-de-punho-duplo",
         "cinto-de-pele",
         "botoes-de-punho",
         "sapato-de-fivelas"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "fato-baia",
       "referencia": "DEMO-S02",
@@ -288,6 +290,7 @@
       "precoPublicadoEm": "2026-11-19",
       "combina": [
         "gravata-de-padrao",
+        "camisa-de-punho-duplo",
         "cinto-de-pele",
         "sapato-oxford"
       ],
@@ -379,11 +382,12 @@
       "precoFonte": "exemplo",
       "precoPublicadoEm": null,
       "combina": [
-        "botoes-de-punho",
-        "sapato-de-fivelas",
-        "gravata-de-padrao"
+        "gravata-as-riscas",
+        "camisa-de-punho-duplo",
+        "sapato-oxford-castanho",
+        "botoes-de-punho"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "fato-ilha",
       "referencia": "DEMO-S04",
@@ -488,7 +492,8 @@
       "precoPublicadoEm": null,
       "combina": [
         "gravata-de-padrao",
-        "sapato-oxford",
+        "camisa-de-punho-duplo",
+        "sapato-oxford-castanho",
         "cinto-de-pele"
       ],
       "destaque": true,
@@ -584,8 +589,10 @@
       "precoFonte": "exemplo",
       "precoPublicadoEm": null,
       "combina": [
+        "camisa-de-punho-duplo",
         "sapato-oxford",
-        "cinto-de-pele"
+        "cinto-de-pele",
+        "botoes-de-punho"
       ],
       "destaque": true,
       "visivel": true,
@@ -675,10 +682,11 @@
       "precoPublicadoEm": "2026-11-19",
       "combina": [
         "sapato-oxford",
+        "camisa-de-punho-duplo",
         "botoes-de-punho",
         "laco-de-veludo"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "smoking-luar",
       "referencia": "DEMO-N01",
@@ -767,7 +775,9 @@
       "precoPublicadoEm": null,
       "combina": [
         "sapato-oxford",
-        "botoes-de-punho"
+        "camisa-de-punho-duplo",
+        "botoes-de-punho",
+        "laco-de-veludo"
       ],
       "destaque": true,
       "visivel": true,
@@ -857,9 +867,11 @@
       "precoPublicadoEm": "2026-11-19",
       "combina": [
         "sapato-oxford",
-        "laco-de-veludo"
+        "camisa-de-punho-duplo",
+        "laco-de-veludo",
+        "botoes-de-punho"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "smoking-alvalade",
       "referencia": "DEMO-N03",
@@ -947,9 +959,11 @@
       "precoPublicadoEm": null,
       "combina": [
         "cinto-de-pele",
-        "sapato-de-fivelas"
+        "sapato-oxford-castanho",
+        "sapato-de-fivelas",
+        "fato-marginal"
       ],
-      "destaque": false,
+      "destaque": true,
       "visivel": true,
       "id": "safari-quissama",
       "referencia": "DEMO-F01",
@@ -1019,6 +1033,81 @@
     },
     {
       "ocasioes": [
+        "trabalho",
+        "cerimonia",
+        "casamento"
+      ],
+      "descricao": "Camisa lisa de punho duplo, que se fecha com botões de punho em vez de botão cosido. Escolhe-se pelo colarinho: passa a fita à volta do pescoço, com um dedo de folga.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "camisa",
+        "camisa social",
+        "camisa branca",
+        "colarinho"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "grelha": "camisa",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "fato-ilha",
+        "fato-marginal",
+        "gravata-as-riscas",
+        "botoes-de-punho"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "camisa-de-punho-duplo",
+      "referencia": "DEMO-A07",
+      "nome": "Camisa de punho duplo",
+      "categoria": "acessorios",
+      "figura": "camisa",
+      "resumo": "Lisa, para usar com botões de punho.",
+      "cores": [
+        {
+          "id": "branco",
+          "imagem": null,
+          "nome": "Branco",
+          "familia": "branco",
+          "tecido": "#ffffff",
+          "cenario": "#8b9fc6"
+        },
+        {
+          "id": "azul-celeste",
+          "nome": "Azul-celeste",
+          "familia": "azul",
+          "tecido": "#6fb3e6",
+          "cenario": "#86bfea",
+          "imagem": null
+        },
+        {
+          "id": "rosa",
+          "nome": "Rosa seco",
+          "familia": "rosa",
+          "tecido": "#cf9b96",
+          "cenario": "#d7aba7",
+          "imagem": null
+        }
+      ],
+      "preco": 22000
+    },
+    {
+      "ocasioes": [
         "casamento",
         "cerimonia"
       ],
@@ -1044,9 +1133,10 @@
       "combina": [
         "smoking-luar",
         "smoking-alvalade",
-        "fato-marginal"
+        "camisa-de-punho-duplo",
+        "sapato-oxford"
       ],
-      "destaque": true,
+      "destaque": false,
       "visivel": true,
       "id": "laco-de-veludo",
       "referencia": "DEMO-A01",
@@ -1123,8 +1213,9 @@
       "precoPublicadoEm": null,
       "combina": [
         "fato-miramar",
-        "fato-ilha",
-        "fato-maianga"
+        "fato-maianga",
+        "camisa-de-punho-duplo",
+        "cinto-de-pele"
       ],
       "destaque": false,
       "visivel": true,
@@ -1172,6 +1263,81 @@
     },
     {
       "ocasioes": [
+        "trabalho",
+        "cerimonia",
+        "casamento"
+      ],
+      "descricao": "Riscas largas em diagonal, do mesmo tom, com uma risca fina mais clara a separá-las.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "gravata",
+        "riscas",
+        "gravata vermelha"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "Único"
+      ],
+      "grelha": "unico",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "fato-ilha",
+        "fato-marginal",
+        "fato-miramar",
+        "camisa-de-punho-duplo"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "gravata-as-riscas",
+      "referencia": "DEMO-A08",
+      "nome": "Gravata às riscas",
+      "categoria": "acessorios",
+      "figura": "riscas",
+      "resumo": "A que o Fato Ilha traz à entrada do site.",
+      "cores": [
+        {
+          "id": "vermelho",
+          "imagem": null,
+          "nome": "Vermelho",
+          "familia": "vermelho",
+          "tecido": "#a5141f",
+          "cenario": "#b85a5f"
+        },
+        {
+          "id": "azul-noite",
+          "nome": "Azul-noite",
+          "familia": "azul",
+          "tecido": "#203560",
+          "cenario": "#3f5176",
+          "imagem": null
+        },
+        {
+          "id": "garrafa",
+          "nome": "Verde-garrafa",
+          "familia": "verde",
+          "tecido": "#274640",
+          "cenario": "#45605b",
+          "imagem": null
+        },
+        {
+          "id": "preto",
+          "nome": "Preto",
+          "familia": "preto",
+          "tecido": "#1f2024",
+          "cenario": "#3e3f43",
+          "imagem": null
+        }
+      ],
+      "preco": 12500
+    },
+    {
+      "ocasioes": [
         "casamento",
         "cerimonia",
         "trabalho"
@@ -1204,7 +1370,8 @@
       "combina": [
         "smoking-luar",
         "smoking-fortaleza",
-        "fato-marginal"
+        "fato-marginal",
+        "cinto-de-pele"
       ],
       "destaque": false,
       "visivel": true,
@@ -1221,6 +1388,64 @@
           "familia": "preto",
           "tecido": "#1f2024",
           "cenario": "#3e3f43",
+          "imagem": null
+        }
+      ],
+      "preco": 48000
+    },
+    {
+      "ocasioes": [
+        "casamento",
+        "cerimonia",
+        "trabalho"
+      ],
+      "descricao": "O mesmo feitio do Oxford preto, em castanho. Vai com azul, com areia e com bordeaux; com fato preto, leva o preto.",
+      "tecido": "",
+      "inclui": [],
+      "sinonimos": [
+        "sapato",
+        "calçado",
+        "atacadores",
+        "sapato castanho"
+      ],
+      "partes": {
+        "lapela": null,
+        "calca": null,
+        "laco": null
+      },
+      "tamanhos": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "grelha": "sapato",
+      "precoFonte": "exemplo",
+      "precoPublicadoEm": null,
+      "combina": [
+        "fato-ilha",
+        "fato-marginal",
+        "cinto-de-pele",
+        "safari-quissama"
+      ],
+      "destaque": false,
+      "visivel": true,
+      "id": "sapato-oxford-castanho",
+      "referencia": "DEMO-A09",
+      "nome": "Sapato Oxford castanho",
+      "categoria": "acessorios",
+      "figura": "castanho",
+      "resumo": "Castanho, de atacadores, com biqueira direita.",
+      "cores": [
+        {
+          "id": "castanho",
+          "nome": "Castanho",
+          "familia": "castanho",
+          "tecido": "#5a2a22",
+          "cenario": "#714841",
           "imagem": null
         }
       ],
@@ -1260,7 +1485,8 @@
       "combina": [
         "fato-baia",
         "fato-ilha",
-        "safari-quissama"
+        "safari-quissama",
+        "cinto-de-pele"
       ],
       "destaque": false,
       "visivel": true,
@@ -1305,6 +1531,7 @@
       "precoFonte": "exemplo",
       "precoPublicadoEm": null,
       "combina": [
+        "sapato-oxford-castanho",
         "fato-miramar",
         "fato-baia",
         "safari-quissama"
@@ -1355,6 +1582,7 @@
       "precoFonte": "exemplo",
       "precoPublicadoEm": null,
       "combina": [
+        "camisa-de-punho-duplo",
         "smoking-luar",
         "fato-ilha",
         "fato-baia"

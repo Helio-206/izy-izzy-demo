@@ -21,9 +21,9 @@ QUADRADOS = dict(tipo="quadrados", passo=0.044, largura=0.0019)
 PINTA = dict(tipo="pinta", passo=0.0052)
 DESENHO = dict(tipo="imagem", passo=0.034, arq=AQUI + "/tex/gravatinhas.png")
 FIGURAS = dict(
-    umbotao=dict(casaco="entalhe1", pescoco="gravata", decote=1.10),
-    doisbotoes=dict(casaco="entalhe2", pescoco="gravata", lenco=True, decote=1.145),
-    trespassado=dict(casaco="trespassado6", pescoco="gravata", lenco=True, decote=1.330, padrao=RISCA, giz=0.085),
+    umbotao=dict(casaco="entalhe1", pescoco="gravata"),
+    doisbotoes=dict(casaco="entalhe2", pescoco="gravata", lenco=True),
+    trespassado=dict(casaco="trespassado6", pescoco="gravata", lenco=True, padrao=RISCA, giz=0.085),
     trespecas=dict(casaco="bico2", colete=True, pescoco="gravata", lenco=True),
     claro=dict(casaco="chapa1", colete=True, pescoco="gravata", padrao=QUADRADOS, forca=-0.30),
     debrum=dict(casaco="debrum1", pescoco=None),
@@ -33,6 +33,8 @@ FIGURAS = dict(
     # sem camisa por dentro, a linha prende na costura da gola, atrás, onde está a presilha
     safari=dict(casaco="safari", pescoco=None, camisa=False, fio=(0.0, 0.070, 1.518)),
 )
+# o fato em que se tiram as medidas: o mesmo de um botão, sem a linha, porque ali é ela que desenha a cabeça que falta
+FIGURAS["medir"] = dict(FIGURAS["umbotao"], malha="umbotao", fio=None)
 
 
 def vestir(nome):
@@ -43,7 +45,7 @@ def vestir(nome):
     if f["casaco"] == "bico2" and not os.path.exists(f"malhas/{casaco}.npz"):
         casaco = "casaco"
     sapatos = f.get("sapatos", "sapatos_oxford" if f.get("preto") else "sapatos")
-    R = E.veste(casaco, f.get("colete", False), f.get("pescoco"), f.get("lenco", False), f.get("camisa", True), sapatos, f.get("decote", 1.262))
+    R = E.veste(casaco, f.get("colete", False), f.get("pescoco"), f.get("lenco", False), f.get("camisa", True), sapatos, f.get("decote", 1.430))
     E.guarda_conjunto(f"malhas/fig_{nome}.npz", R)
     return len(R)
 
@@ -66,6 +68,29 @@ def arco(T):
     return f
 
 
+RECOLHE = 0.014  # quanto o punho sobe: com o braço caído, vê-se-lhe um dedo
+
+
+def so_o_que_se_ve(R):
+    """tira o que o casaco tapa: lá por dentro os panos cruzam-se e, visto de lado, o punho da camisa furava a manga e a braguilha espreitava por baixo do botão"""
+    for l in "ed":
+        punho = f"camisa/punho_{l}"
+        if punho not in R:
+            continue
+        A = R[f"casaco/manga_{l}"][0].reshape(-1, 88, 3).mean(1)
+        c, d = A[-1], A[-1] - A[-8]
+        d = d / np.linalg.norm(d)
+        V, F, uv = R[punho]
+        s = (V - c) @ d - RECOLHE
+        eixo = c + s[:, None] * d
+        folga = 0.975 - 0.15 * np.clip((0.002 - s) / 0.008, 0, 1)  # por dentro da manga aperta, para não a furar
+        V = eixo + (V - c - (s + RECOLHE)[:, None] * d) * folga[:, None]
+        R[punho] = [V, F[((V - c) @ d)[F].max(1) > -0.018], uv]
+        for n in ("ouro", "esmalte"):  # o botão fica dentro da manga
+            del R[f"punhos/{n}_{l}"]
+    return {k: v for k, v in R.items() if k not in ("camisa/manga_e", "camisa/manga_d", "calcas/braguilha", "calcas/pesponto")}
+
+
 def monta_figura(nome, cores=None):
     """põe a figura em cena. cores: as verdadeiras (casaco, calca, colete, lapela, pescoco); sem elas, tudo branco"""
     import bpy
@@ -82,7 +107,7 @@ def monta_figura(nome, cores=None):
     c.update(cores or {})
     c.setdefault("calca", c["casaco"])
     c.setdefault("colete", c["casaco"])
-    R = carrega(f"{AQUI}/malhas/fig_{nome}.npz")
+    R = so_o_que_se_ve(carrega(f"{AQUI}/malhas/fig_{f.get('malha', nome)}.npz"))
     T = AQUI + "/tex/"
     s_arco = arco(CASACO)
     feitos = {}
@@ -206,8 +231,6 @@ def monta_figura(nome, cores=None):
         elif g == "cinto":
             o = malha(k, V, F, uv, OU() if p == "fivela" else CO())
         elif g == "calcas":
-            if p == "pesponto":
-                continue
             o = pano_ob(k, V, F, uv, LA("calca"), None, 0.0022, 1, None, None, pad)
             if p.startswith("perna") and f.get("galao"):  # a fita de cetim ao longo da costura de fora
                 j = F.min(1) % 140
@@ -250,9 +273,13 @@ NOMES = dict(
     gala=dict(nome="Smoking trespassado", laco="#1f2024"),
     bicocetim=dict(nome="Smoking de lapela em bico", laco="#1f2024"),
     safari=dict(nome="Safari de manga curta", laco=None),
+    medir=dict(nome="Fato de um botão, para as medidas", laco="#7d1522"),
     laco=dict(nome="Laço de veludo", laco=None),
     gravata=dict(nome="Gravata de quadrados", laco=None),
+    riscas=dict(nome="Gravata às riscas", laco=None),
+    camisa=dict(nome="Camisa", laco=None),
     oxford=dict(nome="Par de sapatos Oxford", laco=None),
+    castanho=dict(nome="Par de sapatos Oxford castanhos", laco=None),
     fivelas=dict(nome="Par de sapatos de fivelas", laco=None),
     cinto=dict(nome="Três cintos enrolados", laco=None),
     botoes=dict(nome="Botões de punho na caixa", laco=None),
@@ -375,6 +402,23 @@ def so_pano(brilho, padrao=None, giz=0.0, preto=False):
                 m.node_tree.links.new(n.n("CombineColor", i_0=d, i_1=d, i_2=conta(n, "MULTIPLY", d, 1.06)).outputs[0], p["Base Color"])
 
 
+def de_noite():
+    """apaga o estúdio e acende só atrás: um candeeiro quente de um lado, a rua do outro. O site escurece a fotografia e soma isto por cima"""
+    import bpy
+    from cena import area, fundo
+
+    for o in list(bpy.data.objects):
+        if o.type == "LIGHT":
+            bpy.data.objects.remove(o)
+    fundo((0.5, 0.6, 1.0), 0.0)
+    area((-1.75, 1.30, 1.95), (0, 0, 1.08), (0.40, 2.6), 340, (1.0, 0.78, 0.54))
+    area((1.85, 1.20, 1.65), (0, 0, 0.95), (0.40, 2.6), 270, (0.62, 0.75, 1.0))
+    area((0.0, 0.85, 2.90), (0, 0, 1.45), (1.2, 0.35), 75, (1.0, 0.86, 0.68))
+    for m in bpy.data.materials:  # os panos já estão pretos, só com o que reflectem: um nada de cor, para a luz lhes pegar
+        if m.name.startswith(PANOS) and not m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].links:
+            m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.050, 0.054, 0.066, 1)
+
+
 def mascara(sai, quais, W, H):
     """branco onde o material é um destes, preto no resto"""
     import bpy
@@ -415,13 +459,12 @@ def prepara(nome, cores=None):
         camara(q["c"], q["az"], q["el"], q["alto"], q["lente"], q["W"], q["H"])
         if nome in A.NO_CHAO:
             A.chao()
-        elif nome == "gravata":
-            linha_do_tecto(0.0, 0.052, 1.532, 0.0016)
         else:
-            linha_do_tecto(0.0, 0.052, 1.522, 0.0007)
+            linha_do_tecto(*A.FOTOS[nome]["fio"])
         return
     monta_figura(nome, cores)
-    linha_do_tecto(*FIGURAS.get(nome.split("-")[0], {}).get("fio", ()))
+    if (fio := FIGURAS[nome].get("fio", ())) is not None:
+        linha_do_tecto(*fio)
     if vista:
         QUADRO.update(VISTAS[vista])
     q = QUADRO
@@ -429,6 +472,8 @@ def prepara(nome, cores=None):
 
 
 def revelar(nome, esc=1.0, am=20):
+    import acessorios as A
+
     pasta = f"fin/figuras/{nome}"
     os.makedirs(pasta, exist_ok=True)
     QUADRO.update(VISTAS["inteiro"])
@@ -439,7 +484,7 @@ def revelar(nome, esc=1.0, am=20):
     W, H = int(QUADRO["W"] * esc), int(QUADRO["H"] * esc)
     so_pano(False)
     fotografa(f"{pasta}/base.png", W, H, am)
-    if f is None and nome not in ("laco", "gravata"):  # o recorte sem a sombra, para a sombra se poder desfazer antes das orlas
+    if nome in A.NO_CHAO:  # o recorte sem a sombra, para a sombra se poder desfazer antes das orlas
         import bpy
 
         bpy.data.objects["chao"].hide_render = True
@@ -455,6 +500,9 @@ def revelar(nome, esc=1.0, am=20):
         partes.update(b=("la_casaco", "la_corpo", "la_colete"), l=("cetim_lapela",), c=("la_calca",))
     for k, quais in partes.items():
         mascara(f"{pasta}/{k}.png", quais, W, H)
+    if f and nome != "medir":
+        de_noite()
+        fotografa(f"{pasta}/noite.png", W, H, max(8, am * 2 // 3))
     return list(partes)
 
 
@@ -479,7 +527,7 @@ if __name__ == "__main__":
         esc, am = float(v) if k == "esc" else esc, int(v) if k == "am" else am
         if k in TRAMA:
             TRAMA[k] = float(v)
-    for nome in nomes or (FIGURAS if accao in ("vestir", "varao") else NOMES):
+    for nome in nomes or ([n for n in FIGURAS if n != "medir"] if accao in ("vestir", "varao") else NOMES):
         t0 = time.time()
         r = vestir(nome) if accao == "vestir" else rodar(nome) if accao == "varao" else revelar(nome, esc, am)
         print(accao, nome, r, round(time.time() - t0, 1), "s", flush=True)

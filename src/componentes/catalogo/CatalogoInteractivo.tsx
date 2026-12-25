@@ -5,6 +5,7 @@ import { startTransition, useCallback, useMemo, useOptimistic } from "react";
 import { enderecoDosFiltros, filtrosDoEndereco, type Filtros } from "@/dominio/catalogo";
 import { useNoNavegador } from "@/estado/loja";
 import { ficheiro } from "@/caminho";
+import { ficarOndeEsta } from "../AbrirNoCimo";
 import { VistaCatalogo } from "./VistaCatalogo";
 
 const enderecoDe = ({ categoria, ...f }: Filtros) => { const q = enderecoDosFiltros({ ...f, categoria: null }); return `/catalogo/${categoria ? `${categoria}/` : ""}${q ? `?${q}` : ""}`; };
@@ -22,14 +23,14 @@ export function CatalogoInteractivo() {
   }, [caminho, params, pronto]);
   const [filtros, setFiltros] = useOptimistic(doEndereco);
 
-  const aoMudar = useCallback((f: Filtros, modo: "escolha" | "escrita") => {
+  const aoMudar = useCallback((f: Filtros) => {
     startTransition(() => {
       setFiltros(f);
       const destino = ficheiro(enderecoDe(f));
-      if (modo === "escrita") window.history.replaceState(null, "", destino);
-      else window.history.pushState(null, "", destino);
+      if (f.categoria !== doEndereco.categoria) ficarOndeEsta();
+      window.history.pushState(null, "", destino);
     });
-  }, [setFiltros]);
+  }, [setFiltros, doEndereco.categoria]);
 
   return <VistaCatalogo filtros={filtros} aoMudar={aoMudar} />;
 }

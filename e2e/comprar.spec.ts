@@ -73,7 +73,11 @@ test("catálogo: filtros somam-se, ficam no endereço e o botão de voltar desfa
   await abrir(page, "catalogo/");
   const artigos = page.getByRole("list", { name: "Artigos" }).getByRole("article");
   const outros = page.getByRole("region", { name: "Já agora, vê também" }).getByRole("article");
-  await expect(artigos).toHaveCount(16);
+  const todos = page.getByRole("main").getByRole("article");
+  await expect(todos).toHaveCount(19);
+  // Um sapato perdia-se num cartão com a altura de um fato: os acessórios têm a sua grelha.
+  await expect(artigos).toHaveCount(10);
+  await expect(page.getByRole("list", { name: "Acessórios" }).getByRole("article")).toHaveCount(9);
   await expect(outros).toHaveCount(0);
   await page.getByRole("button", { name: "Fatos de noivo" }).click();
   await expect(page).toHaveURL(/catalogo\/noivos\/$/);
@@ -88,7 +92,33 @@ test("catálogo: filtros somam-se, ficam no endereço e o botão de voltar desfa
   await page.goBack();
   await expect(artigos).toHaveCount(3);
   await page.goBack();
-  await expect(artigos).toHaveCount(16);
+  await expect(todos).toHaveCount(19);
+});
+
+test("catálogo: quem escreve o que procura vê primeiro o que mais se parece, e na cor que pediu", async ({ page }) => {
+  await abrir(page, "catalogo/?q=gravata");
+  await expect(page.getByRole("main").getByRole("article").first().getByRole("heading")).toHaveText(/^Gravata/);
+  await abrir(page, "catalogo/?q=fato+azul+50");
+  const imagens = page.getByRole("list", { name: "Artigos" }).getByRole("article").getByRole("img");
+  await expect.poll(() => imagens.count()).toBeGreaterThan(4);
+  for (const alt of await imagens.evaluateAll((l) => l.map((i) => i.getAttribute("alt")!))) expect(alt).toMatch(/azul/);
+});
+
+test("catálogo: com mais cores do que cabem, diz-se quantas faltam", async ({ page }) => {
+  await abrir(page, "catalogo/social/");
+  const ilha = page.getByRole("article").filter({ hasText: "Fato Ilha" });
+  await expect(ilha.getByRole("radio")).toHaveCount(4);
+  await expect(ilha.getByText("+3")).toBeVisible();
+});
+
+test("noivos: do menu, da lista e de um smoking chega-se a montar o grupo", async ({ page, viewport }) => {
+  await abrir(page, "catalogo/noivos/");
+  await page.getByRole("link", { name: "Montar o grupo" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Noivo e padrinhos" })).toBeVisible();
+  await abrir(page, "peca/smoking-luar/?cor=marfim");
+  await page.getByRole("link", { name: "Escolhe a cor deles e vê o grupo" }).click();
+  await expect(page).toHaveURL(/noivos\/\?noivo=marfim$/);
+  if (viewport!.width >= 1024) await expect(page.locator("header").getByRole("link", { name: "Noivo e padrinhos" })).toHaveAttribute("href", /\/noivos\/$/);
 });
 
 test("catálogo: sem resultados, diz o que fazer", async ({ page }) => {
@@ -96,7 +126,7 @@ test("catálogo: sem resultados, diz o que fazer", async ({ page }) => {
   await page.goto("catalogo/safari/?q=xadrez");
   await expect(page.getByText("Nada com essa combinação.")).toBeVisible();
   await page.getByRole("button", { name: "Ver tudo" }).click();
-  await expect(page.getByRole("article")).toHaveCount(16);
+  await expect(page.getByRole("article")).toHaveCount(19);
 });
 
 test("pedido: mudar, desfazer, entregar e copiar a mensagem", async ({ page, context }, info) => {

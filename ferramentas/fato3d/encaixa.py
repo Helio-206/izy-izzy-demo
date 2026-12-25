@@ -159,7 +159,7 @@ def botao_punho():
 ABERTA = {}
 
 
-def veste(casaco="casaco", colete=True, pescoco="gravata", lenco=True, camisa=True, sapatos="sapatos", decote=1.262):
+def veste(casaco="casaco", colete=True, pescoco="gravata", lenco=True, camisa=True, sapatos="sapatos", decote=1.430):
     """veste um conjunto. decote: a altura a que a gravata se mete por baixo do que está à frente dela"""
     ABERTA.clear()
     J, K, B, X = [le(n) for n in (casaco, "calcas", "cinto", sapatos)]
@@ -193,13 +193,6 @@ def veste(casaco="casaco", colete=True, pescoco="gravata", lenco=True, camisa=Tr
             K[k][0] = mete(K[k][0], rr, None, 8.0)
         else:
             K[k][0] = mete(mete(K[k][0], rb, zona, 8.0), rr, zona, 8.0)
-    # o laço dos atacadores fica apertado por baixo da calça; à solta, furava a bainha
-    for l in "ed":
-        for p in ("atacador",):
-            k = f"{p}_{l}"
-            if k in X:
-                ABERTA["sapatos/" + k] = X[k][0].copy()
-                X[k][0] = sob(X[k][0], X[k][1], [(K["perna_" + l][0], K["perna_" + l][1], "membro")], 0.0042, 0.034, 5, None, 0.012)
     cos = [(K[k][0], K[k][1]) for k in ("cos_e", "cos_d", "perna_e", "perna_d")]
     rk = limite([(V, F[(V[F][..., 2].mean(1) > 0.86)]) for V, F in cos], 0.0024, 0.0010)
     # a gravata entre a camisa e o que estiver à frente dela: o colete, ou o próprio casaco
@@ -220,7 +213,8 @@ def veste(casaco="casaco", colete=True, pescoco="gravata", lenco=True, camisa=Tr
             w = np.exp(-((d / 0.004) ** 2)) + 1e-9
             yw = (q[i, 1] * w).sum(1) / w.sum(1) if colete else np.max(q[i, 1], 1)
             alvo = yw + (0.0040 if k == "pa" else 0.0066)
-            perto = suave((decote - V[:, 2]) / 0.030) * (d[:, 0] < 0.012)
+            # quanto mais perto da orla, mais recua: a gravata arredonda e mete-se por baixo sem vinco
+            perto = suave((decote - V[:, 2]) / 0.030) * suave((0.026 - d[:, 0]) / 0.020)
             V[:, 1] = np.where(perto > 0, V[:, 1] * (1 - perto) + np.maximum(V[:, 1], alvo) * perto, V[:, 1])
     # a camisa por dentro de tudo
     if camisa:

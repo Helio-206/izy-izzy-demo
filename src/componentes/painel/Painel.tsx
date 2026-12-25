@@ -10,16 +10,17 @@ import { Icone } from "../Icone";
 import { descarregarJson } from "./ficheiros";
 import { PainelArtigos } from "./PainelArtigos";
 import { PainelLojas } from "./PainelLojas";
+import { PainelPedidos } from "./PainelPedidos";
 import { PainelPromocoes } from "./PainelPromocoes";
 
-const SEPARADORES = [{ id: "artigos", nome: "Artigos" }, { id: "promocoes", nome: "Promoções" }, { id: "lojas", nome: "Lojas" }] as const;
+const SEPARADORES = [{ id: "pedidos", nome: "Pedidos" }, { id: "artigos", nome: "Artigos" }, { id: "promocoes", nome: "Promoções" }, { id: "lojas", nome: "Lojas" }] as const;
 type Separador = (typeof SEPARADORES)[number]["id"];
-const doEndereco = (): Separador => SEPARADORES.find((s) => `#${s.id}` === location.hash)?.id ?? "artigos";
+const doEndereco = (): Separador => SEPARADORES.find((s) => `#${s.id}` === location.hash)?.id ?? "pedidos";
 const ouvir = (o: () => void) => { addEventListener("hashchange", o); return () => removeEventListener("hashchange", o); };
 
 export function Painel() {
   const pronto = useNoNavegador();
-  const separador = useSyncExternalStore(ouvir, doEndereco, () => "artigos" as Separador);
+  const separador = useSyncExternalStore(ouvir, doEndereco, () => "pedidos" as Separador);
   const catalogo = useCatalogo();
   const lojas = useLojas();
   const alteracoes = useAlteracoes();
@@ -67,11 +68,11 @@ export function Painel() {
 
       {SEPARADORES.map((s) => (
         <div key={s.id} id={`painel-${s.id}`} role="tabpanel" aria-labelledby={`separador-${s.id}`} hidden={separador !== s.id} className="pt-6">
-          {!pronto ? <div className="espera h-96" /> : separador !== s.id ? null : s.id === "artigos" ? <PainelArtigos /> : s.id === "promocoes" ? <PainelPromocoes /> : <PainelLojas />}
+          {!pronto ? <div className="espera h-96" /> : separador !== s.id ? null : s.id === "pedidos" ? <PainelPedidos /> : s.id === "artigos" ? <PainelArtigos /> : s.id === "promocoes" ? <PainelPromocoes /> : <PainelLojas />}
         </div>
       ))}
 
-      <section aria-labelledby="publicar" className="mt-12 bg-papel p-5 md:p-8">
+      {separador !== "pedidos" && <section aria-labelledby="publicar" className="mt-12 bg-papel p-5 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <div>
             <h2 id="publicar" className="titulo text-[2rem]">Publicar</h2>
@@ -86,7 +87,7 @@ export function Painel() {
         </div>
         <p className="mt-3 max-w-[70ch] text-[0.9375rem] text-noite-2">Na loja verdadeira haveria aqui um botão “Publicar” e uma palavra-passe por pessoa. Na demonstração, o ficheiro exportado serve para pôr o site em dia.</p>
         {erros && <div role="alert" className="mt-4 bg-branco p-4"><p className="font-semibold text-gravata-2">O ficheiro não foi importado. Ficou tudo como estava.</p><ul className="mt-1.5 list-disc pl-5">{erros.map((e) => <li key={e}>{e}</li>)}</ul></div>}
-      </section>
+      </section>}
     </div>
   );
 }

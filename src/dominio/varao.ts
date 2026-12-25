@@ -1,4 +1,5 @@
 /** O varão da loja, em contas: os fatos pendem de lado, e o que chega ao meio vira-se para nós. */
+import { distanciaDeCor } from "./cor";
 import type { Produto } from "./esquemas";
 import type { Rede } from "./percurso";
 
@@ -21,12 +22,17 @@ export type Medidas = { abre: number; junto: number };
 /** A quantos píxeis do meio fica um fato que está a `p` lugares dele. */
 export const lugar = (p: number, { abre, junto }: Medidas): number => (p < 0 ? -1 : 1) * (Math.min(1, Math.abs(p)) * abre + Math.max(0, Math.abs(p) - 1) * junto) || 0;
 
-/** Em que fato se tocou, a `x` píxeis do meio. */
-export function qualEsta(x: number, meio: number, quantos: number, m: Medidas): number {
+/** Em que fato se tocou, a `x` píxeis do meio. null: tocou-se no vazio. */
+export function qualEsta(x: number, meio: number, quantos: number, m: Medidas): number | null {
+  const longe = (i: number) => Math.abs(lugar(i - meio, m) - x);
   let melhor = 0;
-  for (let i = 1; i < quantos; i++) if (Math.abs(lugar(i - meio, m) - x) < Math.abs(lugar(melhor - meio, m) - x)) melhor = i;
-  return melhor;
+  for (let i = 1; i < quantos; i++) if (longe(i) < longe(melhor)) melhor = i;
+  // O do meio está aberto e ocupa mais; os outros, de lado, são estreitos.
+  return quantos && longe(melhor) <= (Math.abs(melhor - meio) < 0.5 ? m.abre * 0.62 : m.junto * 0.95) ? melhor : null;
 }
+
+/** Um fato que só tem a imagem de frente não roda: estreita ao virar-se, como uma fotografia pendurada. */
+export const larguraDeLado = (q: number, { quantos, frente }: Volta): number => Math.max(0.26, Math.cos((Math.abs(q - frente) / Math.max(frente, quantos - 1 - frente)) * 1.36));
 
 /** Em que fato se abre o varão: um que tenha outros dos dois lados, para se ver logo cheio. */
 export const comeco = (quantos: number): number => Math.min(2, Math.floor(quantos / 2));
@@ -65,14 +71,30 @@ export function cargaDoVarao(actual: number, quantosFatos: number, { quantos, fr
   return lista;
 }
 
-type NoCatalogo = Pick<Produto, "id" | "figura" | "categoria" | "ocasioes" | "cores" | "visivel">;
-/** Os artigos que estão no varão, pela ordem dele. Cada um foi fotografado numa cor: sem ela no catálogo, não se pendura. */
-export function noVarao<P extends NoCatalogo>(produtos: P[], fatos: { figura: string; tecido: string }[]): { produto: P; cor: P["cores"][number]; figura: string }[] {
-  return fatos.flatMap(({ figura, tecido }) => {
-    const produto = produtos.find((p) => p.visivel && p.figura === figura);
-    const cor = produto?.cores.find((c) => c.tecido.toLowerCase() === tecido && !c.imagem);
-    return produto && cor ? [{ produto, cor, figura }] : [];
+type NoCatalogo = Pick<Produto, "id" | "figura" | "categoria" | "ocasioes" | "cores" | "visivel" | "destaque" | "grelha">;
+export type Pendurado<P extends NoCatalogo> = { produto: P; cor: P["cores"][number]; /** O modelo de base, se não se mostrar uma fotografia. */ figura: string | null; /** Foi fotografado a rodar, nesta cor. Os outros só têm a frente. */ roda: boolean };
+
+/**
+ * O que está no varão: tudo o que se veste e tem ligado "No varão da página inicial". Primeiro os que rodam, pela ordem do varão;
+ * os que a loja juntou entram logo ao meio, que é onde se olha.
+ */
+export function noVarao<P extends NoCatalogo>(produtos: P[], fatos: { figura: string; tecido: string }[]): Pendurado<P>[] {
+  const aVista = produtos.filter((p) => p.visivel && p.destaque && (p.grelha === "fato" || p.grelha === "safari"));
+  const doFim = [...aVista].reverse();
+  const rodam: Pendurado<P>[] = [];
+  const naCor = (p: P, tecido: string) => p.cores.find((c) => !c.imagem && distanciaDeCor(c.tecido, tecido) < 0.06);
+  for (const { figura, tecido } of fatos) {
+    // Com dois artigos do mesmo modelo e da mesma cor, roda o que já cá estava: os novos entram no princípio da lista.
+    const produto = doFim.find((p) => p.figura === figura && naCor(p, tecido) && !rodam.some((x) => x.produto === p));
+    if (produto) rodam.push({ produto, cor: naCor(produto, tecido)!, figura, roda: true });
+  }
+  const parados = aVista.flatMap((produto): Pendurado<P>[] => {
+    const cor = produto.cores[0];
+    if (!cor || rodam.some((x) => x.produto === produto) || (!cor.imagem && !produto.figura)) return [];
+    return [{ produto, cor, figura: cor.imagem ? null : produto.figura, roda: false }];
   });
+  const meio = comeco(rodam.length + parados.length);
+  return [...rodam.slice(0, meio), ...parados, ...rodam.slice(meio)];
 }
 
 /** Para onde se vai, dito como as pessoas falam. */

@@ -123,6 +123,7 @@ export function PaginaPedido() {
         </div>
         <button type="button" onClick={copiar} className="botao mt-1 w-full hover:underline"><Icone nome="copiar" className="size-5" />Copiar a mensagem</button>
         <p className="text-sm text-noite-2">O pedido só sai daqui quando carregas em enviar no WhatsApp. O número é o verdadeiro da marca e a primeira linha avisa que é uma demonstração.</p>
+        <p className="mt-2 text-[0.9375rem]">És da loja? <Link href="/painel/" className="ligacao">Ver este pedido do lado da loja</Link></p>
       </section>
     </div>
   );

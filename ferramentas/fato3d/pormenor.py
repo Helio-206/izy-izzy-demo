@@ -73,6 +73,14 @@ def fita(F, s0, l, a, h=0.0016, nu=64, nv=8, v0=0.0):
     return P.reshape(-1, 3), faces(nv, nu), np.stack([U, -V * a], -1).reshape(-1, 2)
 
 
+def vivo_do_peito(F, s0, l, a, h=0.0042, nu=96, nv=24, v0=0.0, roda=0.0022):
+    """a tira de onde sai o lenço: cosida dos lados e em baixo, onde desce até ao pano para se lhe ver o contorno, e aberta em cima"""
+    U, V = np.meshgrid(np.linspace(-l / 2, l / 2, nu), np.linspace(0, 1, nv))
+    q = np.clip(np.minimum(l / 2 - np.abs(U), (1 - V) * a) / roda, 0, 1)
+    P = F.p(s0 + U, v0 - V * a, 0.0003 + (h - 0.0003) * np.sqrt(q * (2 - q)), s0)
+    return P.reshape(-1, 3), faces(nv, nu), np.stack([U, -V * a], -1).reshape(-1, 2)
+
+
 def base_em(T, P, cima=(0, 0, 1.0)):
     """referencial pousado na superfície em P: (x para o lado, y para cima, n para fora)"""
     n = T.grad(np.asarray(P, float)[None])[0]
