@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 import bpy
 from cena import *
+import pormenor as D_
 from mathutils import Matrix
 
 OURO = "#d9b563"
@@ -165,6 +166,11 @@ def monta(so=None, sem=(), cor="#1f3768", forro="#a3202c", gravata="#a5141f", ar
             elif p.startswith("manga"):
                 m = V[F].mean(1)
                 o = pano_ob(k, V, F, uv, LA(), FO(), 0.0024, sub, None, m[:, 2] > 0.98)
+                anel = V.reshape(-1, 88, 3)[0]  # o cordão da cava fecha a frincha entre a manga e o corpo
+                v, a = D_.tubinho(np.r_[anel, anel[:3]], 0.0030, 10, False)
+                cordao = malha(k + "_cordao", v, a, v[:, [1, 2]], LA())
+                cordao.parent = pais[g]
+                O[g].append(cordao)
             elif p in ("botoes",):
                 o = malha(k, V, F, uv, BT())
             elif p in ("linha", "casa"):

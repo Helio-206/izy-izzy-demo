@@ -45,7 +45,7 @@ export function PalcoDaPeca({ produto, cor, toque, etiqueta }: { produto: Produt
       <div ref={palco} className="absolute inset-0" data-vista={aberto ? "perto" : "inteiro"} style={zoom}>
         <ViewTransition name={`peca-${produto.id}`} share="peca" default="none">
           {/* Um laço é baixo e largo: desce mais na linha, para ficar a meio do palco. */}
-          <div className={cor.imagem ? "absolute inset-0" : `palco__peca ${f?.fio ? "" : "palco__chao"}`} style={{ "--feitio": feitio, ...(feitio > 1 && { "--linha-do-palco": "30cqh" }) } as CSSProperties}>
+          <div className={cor.imagem ? "absolute inset-0" : `palco__peca ${f?.fio ? "" : "palco__chao"} ${feitio > 0.7 && produto.cores.length > 1 ? "palco__largo" : ""}`} style={{ "--feitio": feitio, ...(feitio > 1 && { "--linha-do-palco": "30cqh" }) } as CSSProperties}>
             <NoSitio produto={produto} cor={cor} medida="(min-width: 64rem) 24rem, 60vw" prioridade toque={toque} />
           </div>
         </ViewTransition>
@@ -55,7 +55,7 @@ export function PalcoDaPeca({ produto, cor, toque, etiqueta }: { produto: Produt
           </button>
         )}
       </div>
-      {etiqueta && <p className="absolute top-[calc(var(--topo)+0.75rem)] right-(--margem) z-5 rounded-full bg-gravata px-3.5 py-2 text-sm leading-none font-semibold text-branco lg:top-6">{etiqueta}</p>}
+      {etiqueta && <p className="absolute top-[calc(var(--topo)+0.75rem)] left-(--margem) z-5 rounded-full bg-gravata px-3.5 py-2 text-sm leading-none font-semibold text-branco lg:top-6">{etiqueta}</p>}
       {!cor.imagem && (
         <div className="absolute inset-x-(--margem) bottom-4 z-5 flex items-end justify-between gap-3 lg:bottom-8">
           {perto ? (

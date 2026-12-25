@@ -23,7 +23,7 @@ export function Cartao({ produto, prioridade = false, nivel: Titulo = "h2", fami
   const preco = precoDe(produto, promocoes, agora);
   return (
     <article className="group relative flex flex-col">
-      <Estudio cor={cor.cenario} luz={produto.categoria === "noivos" ? "noite" : "dia"} className="aspect-[5/9] overflow-hidden md:aspect-[5/8.4]">
+      <Estudio cor={cor.cenario} luz={produto.categoria === "noivos" ? "noite" : "dia"} className="aspect-[5/9] overflow-hidden">
         <span className="vara" aria-hidden="true" />
         <ViewTransition name={`peca-${produto.id}`} share="peca" default="none">
           <NoSitio produto={produto} cor={cor} prioridade={prioridade} toque={toque} />

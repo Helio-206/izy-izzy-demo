@@ -1,35 +1,45 @@
 {
- "abertura": {
-  "largura": 1121,
-  "altura": 2651,
-  "larguras": [
-   520,
-   760,
-   1080
-  ],
-  "panos": [
-   "p",
-   "g",
-   "l",
-   "c",
-   "b"
-  ],
+ "umbotao": {
+  "nome": "Fato de um botão",
   "laco": "#7d1522",
-  "nome": "Homem de frente, com laço"
- },
- "classico": {
-  "largura": 1301,
-  "altura": 2316,
+  "fio": [
+   0.5046,
+   0.0093
+  ],
+  "largura": 1080,
+  "altura": 2382,
   "larguras": [
-   520,
-   760,
+   360,
+   560,
+   820,
    1080
   ],
   "panos": [
+   "g",
    "p"
   ],
-  "laco": null,
-  "nome": "Homem a ajeitar o lenço"
+  "brilho": true
+ },
+ "doisbotoes": {
+  "nome": "Fato de dois botões",
+  "laco": "#1c2f66",
+  "fio": [
+   0.5046,
+   0.0093
+  ],
+  "largura": 1080,
+  "altura": 2382,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [
+   "g",
+   "p"
+  ],
+  "brilho": true
  },
  "trespassado": {
   "nome": "Fato trespassado, de riscas",
@@ -73,51 +83,49 @@
   ],
   "brilho": true
  },
- "debrum": {
-  "largura": 888,
-  "altura": 2512,
+ "claro": {
+  "nome": "Três peças de quadrados",
+  "laco": "#6b4a2c",
+  "fio": [
+   0.5046,
+   0.0093
+  ],
+  "largura": 1080,
+  "altura": 2382,
   "larguras": [
-   520,
-   888
+   360,
+   560,
+   820,
+   1080
   ],
   "panos": [
+   "g",
    "p"
   ],
-  "laco": null,
-  "nome": "Homem de fato com debrum"
+  "brilho": true
  },
- "marfim": {
-  "largura": 1481,
-  "altura": 4495,
+ "debrum": {
+  "nome": "Fato com debrum, sem gravata",
+  "laco": null,
+  "fio": [
+   0.5046,
+   0.0093
+  ],
+  "largura": 1080,
+  "altura": 2382,
   "larguras": [
-   520,
-   760,
+   360,
+   560,
+   820,
    1080
   ],
   "panos": [
    "p"
   ],
-  "laco": null,
-  "nome": "Homem de corpo inteiro"
+  "brilho": true
  },
- "noivo": {
-  "largura": 1027,
-  "altura": 2831,
-  "larguras": [
-   520,
-   760,
-   1027
-  ],
-  "panos": [
-   "p",
-   "l",
-   "b"
-  ],
-  "laco": null,
-  "nome": "Noivo de lapela redonda"
- },
- "gala": {
-  "nome": "Smoking trespassado",
+ "xaile": {
+  "nome": "Smoking de lapela redonda",
   "laco": "#1f2024",
   "fio": [
    0.5046,
@@ -140,117 +148,8 @@
   ],
   "brilho": true
  },
- "safari": {
-  "largura": 640,
-  "altura": 1680,
-  "larguras": [
-   520,
-   640
-  ],
-  "panos": [
-   "p"
-  ],
-  "laco": null,
-  "nome": "Homem de safari e chapéu"
- },
- "laco": {
-  "largura": 784,
-  "altura": 604,
-  "larguras": [
-   520,
-   784
-  ],
-  "panos": [
-   "p"
-  ],
-  "laco": null,
-  "nome": "Laço"
- },
- "gravata": {
-  "largura": 1126,
-  "altura": 1547,
-  "larguras": [
-   520,
-   760,
-   1080
-  ],
-  "panos": [
-   "p"
-  ],
-  "laco": null,
-  "nome": "Gravata enrolada"
- },
- "oxford": {
-  "largura": 1047,
-  "altura": 1342,
-  "larguras": [
-   520,
-   760,
-   1047
-  ],
-  "panos": [],
-  "laco": null,
-  "nome": "Par de sapatos Oxford"
- },
- "fivelas": {
-  "largura": 1166,
-  "altura": 1568,
-  "larguras": [
-   520,
-   760,
-   1080
-  ],
-  "panos": [],
-  "laco": null,
-  "nome": "Par de sapatos de fivelas"
- },
- "cinto": {
-  "largura": 1553,
-  "altura": 806,
-  "larguras": [
-   520,
-   760,
-   1080
-  ],
-  "panos": [],
-  "laco": null,
-  "nome": "Cintos enrolados"
- },
- "botoes": {
-  "largura": 1396,
-  "altura": 1406,
-  "larguras": [
-   520,
-   760,
-   1080
-  ],
-  "panos": [],
-  "laco": null,
-  "nome": "Caixa com botões de punho"
- },
- "umbotao": {
-  "nome": "Fato de um botão",
-  "laco": "#7d1522",
-  "fio": [
-   0.5046,
-   0.0093
-  ],
-  "largura": 1080,
-  "altura": 2382,
-  "larguras": [
-   360,
-   560,
-   820,
-   1080
-  ],
-  "panos": [
-   "g",
-   "p"
-  ],
-  "brilho": true
- },
- "xaile": {
-  "nome": "Smoking de lapela redonda",
+ "gala": {
+  "nome": "Smoking trespassado",
   "laco": "#1f2024",
   "fio": [
    0.5046,
@@ -297,9 +196,9 @@
   ],
   "brilho": true
  },
- "claro": {
-  "nome": "Três peças de quadrados",
-  "laco": "#6b4a2c",
+ "safari": {
+  "nome": "Safari de manga curta",
+  "laco": null,
   "fio": [
    0.5046,
    0.0093
@@ -313,9 +212,104 @@
    1080
   ],
   "panos": [
-   "g",
    "p"
   ],
   "brilho": true
+ },
+ "laco": {
+  "nome": "Laço de veludo",
+  "laco": null,
+  "fio": [
+   0.5926,
+   0.0056
+  ],
+  "largura": 1080,
+  "altura": 832,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [
+   "p"
+  ],
+  "brilho": true
+ },
+ "gravata": {
+  "nome": "Gravata de quadrados",
+  "laco": null,
+  "fio": [
+   0.575,
+   0.0074
+  ],
+  "largura": 1080,
+  "altura": 1500,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [
+   "p"
+  ],
+  "brilho": true
+ },
+ "oxford": {
+  "nome": "Par de sapatos Oxford",
+  "laco": null,
+  "largura": 1080,
+  "altura": 1080,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [],
+  "brilho": false
+ },
+ "fivelas": {
+  "nome": "Par de sapatos de fivelas",
+  "laco": null,
+  "largura": 1080,
+  "altura": 1080,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [],
+  "brilho": false
+ },
+ "cinto": {
+  "nome": "Três cintos enrolados",
+  "laco": null,
+  "largura": 1080,
+  "altura": 810,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [],
+  "brilho": false
+ },
+ "botoes": {
+  "nome": "Botões de punho na caixa",
+  "laco": null,
+  "largura": 1080,
+  "altura": 940,
+  "larguras": [
+   360,
+   560,
+   820,
+   1080
+  ],
+  "panos": [],
+  "brilho": false
  }
 }

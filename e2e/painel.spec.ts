@@ -52,7 +52,7 @@ test("um artigo novo aparece no catálogo e tem página", async ({ page }) => {
   await expect(page.getByRole("dialog").getByRole("alert").first()).toContainText("escreva pelo menos 2 letras");
   await page.getByLabel("Nome", { exact: true }).fill("Fato Benguela");
   await page.getByLabel("Preço em kwanzas").fill("105000");
-  await page.getByRole("button", { name: "Homem de fato trespassado" }).click();
+  await page.getByRole("button", { name: "Fato trespassado, de riscas" }).click();
   await page.getByRole("button", { name: "Guardar artigo" }).click();
   await abrir(page, "catalogo/social/");
   await page.getByRole("link", { name: "Fato Benguela" }).click();

@@ -38,6 +38,10 @@
   {
    "figura": "trespecas",
    "tecido": "#1f4aa6"
+  },
+  {
+   "figura": "doisbotoes",
+   "tecido": "#a7a8b0"
   }
  ]
 }

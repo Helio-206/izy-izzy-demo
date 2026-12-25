@@ -6,10 +6,11 @@ import { ImagemDaCor } from "./ImagemDaCor";
 type Props = { figura: string; children: ReactNode; /** Muda quando a peça leva um toque, para ela baloiçar. */ toque?: number; className?: string; style?: CSSProperties };
 
 /** Quanto da largura do quadro ocupa cada feitio de peça, e quanta linha se vê por cima dela. */
-function assento(razao: number) {
+function assento(razao: number): Record<string, string | number> {
   if (razao < 0.6) return { "--larga": "71%", "--linha": "8%" };
-  if (razao < 1) return { "--larga": "104%", "--linha": "5%" };
-  return { "--larga": "92%", "--linha": "31%" };
+  // Uma gravata e um laço não chegam ao chão, e por isso não têm lá sombra.
+  if (razao < 1) return { "--larga": "100%", "--linha": "12.5%", "--sombra": 0 };
+  return { "--larga": "92%", "--linha": "31%", "--sombra": 0 };
 }
 
 /** Pendura uma figura do varão, pela linha vermelha que ela já traz. */
